@@ -1128,6 +1128,8 @@ const esKit=a=>a&&a.mod==='percha'&&(a.acts||[]).includes('Kits agrícolas');
 const hAct=a=>esKit(a)&&a.kit_hi?[a.kit_hi,a.kit_hf||'']:[a.hi||'',a.hf||''];
 const tAct=a=>a&&a.libre?'Día libre':esKit(a)?'Kits agrícolas':(MODS[a.mod]?MODS[a.mod].t:'');
 const diasLibre=a=>{if(!a.libre)return 0;const d1=new Date(a.lib_de+'T12:00:00'),d2=new Date((a.lib_ha||a.lib_de)+'T12:00:00');return Math.round((d2-d1)/864e5)+1};
+const diasDe=a=>{const L=[];if(!a.libre)return L;let d=new Date(a.lib_de+'T12:00:00');const fin=new Date((a.lib_ha||a.lib_de)+'T12:00:00');let g=0;while(d<=fin&&g++<400){L.push(d.toISOString().slice(0,10));d.setDate(d.getDate()+1)}return L};
+const libreEn=(a,f)=>a.libre&&f>=a.lib_de&&f<=(a.lib_ha||a.lib_de);
 const txtLibre=a=>{const n=diasLibre(a);return(a.lib_ha&&a.lib_ha!==a.lib_de?`Del ${fmtF(a.lib_de)} al ${fmtF(a.lib_ha)}`:fmtF(a.lib_de))+` (${n} día${n>1?'s':''})`+(a.lib_mot?' · '+a.lib_mot:'')};
 const minAct=a=>{const[h1,h2]=hAct(a);return minutos(h1,h2)};
 function ocupados(fecha,excl={}){const o=[];
@@ -1265,7 +1267,7 @@ function pintarPend(){$('#pnSeg').querySelectorAll('button').forEach(x=>x.classL
   $('#pnLista').querySelectorAll('[data-o]').forEach(e=>e.onclick=async()=>{const x=L[+e.dataset.o];if(x.src==='v')return ficha(x.v);
     await abrirMod(x.a.mod);nuevoMod(x.a);$('#borrM').hidden=true;verVista('form');scrollTo(0,0)})}
 $('#btnActs').onclick=()=>{$('#aPer').value='hoy';$('#aPer').onchange();irA('actsSec')};
-function pintarInicio(){{const h=hoy(),n=cache.filter(v=>v.fecha===h&&!v.importado).length+acts.filter(a=>a.fecha===h).length;$('#nActs').textContent=n?String(n):'';const[np,nv]=contarPend();$('#nPend').textContent=np?String(np):'';$('#nPend').classList.toggle('venc',nv>0)}
+function pintarInicio(){{const h=hoy(),n=cache.filter(v=>v.fecha===h&&!v.importado).length+acts.filter(a=>a.libre?libreEn(a,h):a.fecha===h).length;$('#nActs').textContent=n?String(n):'';const[np,nv]=contarPend();$('#nPend').textContent=np?String(np):'';$('#nPend').classList.toggle('venc',nv>0)}
   $('#home').innerHTML=APPS.map(([k,t,g,c])=>{const m=MODS[k];t=t||m.t;g=g||m.g;c=(c||m.c).split(',');
     const nInc=k==='lista'?incompletas().length:0;return`<button type="button" class="app" data-k="${k}">${nInc?`<em class="insignia">${nInc}</em>`:''}<span class="ico" style="background:linear-gradient(160deg,${c[0]},${c[1]})">${k==='perfilSec'&&PERFIL.foto?`<img src="${PERFIL.foto}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:svgG(g)}</span><span>${t}</span></button>`}).join('');
   $('#home').querySelectorAll('.app').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(MODS[k])return abrirMod(k);
@@ -1554,7 +1556,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='6.7';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='6.8';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Logroño','Méndez','Limón Indanza','Gualaquiza'],foto:'',meta:''};
@@ -1931,7 +1933,7 @@ const TIPOS_AG={vis:['Visita de campo','#3B7550'],rem:['Receta a distancia','#1F
 function itemsAgenda(){const L=[];
   cache.filter(v=>!v.importado).forEach(v=>L.push({k:v.remota?'rem':'vis',f:v.fecha,hi:v.horaInicio||'',hf:v.horaFin||'',suc:v.sucursal,tit:v.productor,
     det:[(v.cultivos||[]).map(c=>nomCult(c)+(c.area?' '+fmtArea(c):'')).join(', '),(v.comunidad||'').split('\n')[0]].filter(Boolean).join(' · '),v}));
-  acts.forEach(a=>{const m=MODS[a.mod];if(!m)return;const[h1,h2]=hAct(a);L.push({k:a.mod,tipo:tAct(a),f:a.fecha,hi:h1,hf:h2,suc:a.sucursal,tit:a.libre?'Día libre':esKit(a)?'Kits agrícolas'+(a.kit_lugar?' · '+a.kit_lugar:''):m.titulo(a),det:resumenAct(a),a})});
+  acts.forEach(a=>{const m=MODS[a.mod];if(!m)return;if(a.libre){const T=diasDe(a);T.forEach((f,i)=>L.push({k:a.mod,tipo:'Día libre',f,hi:'',hf:'',suc:'',tit:'Día libre'+(T.length>1?` · día ${i+1} de ${T.length}`:''),det:txtLibre(a),a}));return}const[h1,h2]=hAct(a);L.push({k:a.mod,tipo:tAct(a),f:a.fecha,hi:h1,hf:h2,suc:a.sucursal,tit:a.libre?'Día libre':esKit(a)?'Kits agrícolas'+(a.kit_lugar?' · '+a.kit_lugar:''):m.titulo(a),det:resumenAct(a),a})});
   return L}
 ['#aTipo','#aDia','#aDe','#aHa'].forEach(x=>{$(x).onchange=pintarActs});
 $('#aPer').onchange=()=>{const t=$('#aPer').value;$('#aDiaW').hidden=t!=='dia';$('#aRgW').hidden=t!=='rango';
@@ -2104,14 +2106,14 @@ $('#mRec').onclick=e=>{if(e.target.id==='mRec')e.target.style.display='none'};
 function tabla(obj,h){const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);return e.length?`<table><tr><th>${h}</th><th>N.º</th></tr>${e.map(([k,n])=>`<tr><td>${esc(k)}</td><td>${n}</td></tr>`).join('')}</table>`:'<p class="nota">Sin datos</p>'}
 const perDe=m=>typeof m==='string'?(m.length===7?{d:m+'-01',h:m+'-31'}:{d:m,h:m}):m;
 const enPer=(f,P)=>{f=String(f||'').slice(0,10);return f.length===10&&f>=P.d&&f<=P.h};
-function datosMes(mes){const P=perDe(mes);const T=cache.filter(v=>enPer(v.fecha,P)&&!v.importado),V=T.filter(v=>!v.remota),R=T.filter(v=>v.remota),A=acts.filter(a=>enPer(a.fecha,P));
+function datosMes(mes){const P=perDe(mes);const T=cache.filter(v=>enPer(v.fecha,P)&&!v.importado),V=T.filter(v=>!v.remota),R=T.filter(v=>v.remota),A=acts.filter(a=>a.libre?diasDe(a).some(f=>enPer(f,P)):enPer(a.fecha,P));
   const suc={};const add=(s,k,min)=>{s=s||'Sin sucursal';suc[s]=suc[s]||{percha:0,mperc:0,nueva:0,remota:0,charla:0,ensayo:0,activ:0,evento:0,min:0};suc[s][k]++;suc[s].min+=min;if(k==='percha')suc[s].mperc+=min};
   V.forEach(v=>add(v.sucursal,'nueva',minutos(v.horaInicio,v.horaFin)));R.forEach(v=>add(v.sucursal,'remota',0));A.forEach(a=>add(a.sucursal,a.mod,minAct(a)));
   const dias=new Set([...V.map(v=>v.fecha),...A.map(a=>a.fecha)]);
   const min=V.reduce((s,v)=>s+minutos(v.horaInicio,v.horaFin),0)+A.reduce((s,a)=>s+minAct(a),0);
   const n=k=>A.filter(a=>a.mod===k&&!a.libre);const libres=A.filter(a=>a.libre);
   return{V,R,A,suc,dias:dias.size,min,mperc:n('percha').reduce((s,a)=>s+minAct(a),0),
-    charlas:n('charla').length,asist:n('charla').reduce((s,a)=>s+(+a.asist||0),0),ensayos:n('ensayo').length,activ:n('activ').length,eventos:n('evento').length,percha:n('percha').length,imprev:n('imprev'),libres,diasLib:libres.reduce((s,a)=>s+diasLibre(a),0),clientesP:n('percha').reduce((s,a)=>s+(+a.clientes||0),0),kits:n('percha').filter(a=>(a.acts||[]).includes('Kits agrícolas')).length+n('evento').filter(a=>a.tipoE==='Kits agrícolas').length}}
+    charlas:n('charla').length,asist:n('charla').reduce((s,a)=>s+(+a.asist||0),0),ensayos:n('ensayo').length,activ:n('activ').length,eventos:n('evento').length,percha:n('percha').length,imprev:n('imprev'),libres,diasLib:libres.reduce((s,a)=>s+diasDe(a).filter(f=>enPer(f,P)).length,0),clientesP:n('percha').reduce((s,a)=>s+(+a.clientes||0),0),kits:n('percha').filter(a=>(a.acts||[]).includes('Kits agrícolas')).length+n('evento').filter(a=>a.tipoE==='Kits agrícolas').length}}
 function tablaSuc(D,full){const e=Object.entries(D.suc).sort((a,b)=>b[1].min-a[1].min);
   if(!e.length)return'<p class="nota">Sin registros este mes.</p>';
   return`<div class="tw" style="overflow-x:auto"><table><tr><th>Sucursal</th><th class="n">Atención (h)</th><th class="n">Visitas</th><th class="n">Recetas dist.</th><th class="n">Charlas</th>${full?'<th class="n">Ensayos</th><th class="n">Activ.</th><th class="n">Eventos</th>':''}<th class="n">Horas</th></tr>
@@ -2183,7 +2185,8 @@ function informe(mes){const P=typeof mes==='string'?{...perDe(mes),t:'mes',txt:n
   Object.entries(area).forEach(([k,ha])=>{const c=k.split('|')[1];if(cul[c])cul[c].ha+=ha});
   // registro diario
   const items=[...D.V.map(v=>({f:v.fecha,hi:v.horaInicio,hf:v.horaFin,tipo:'Visita de campo',suc:v.sucursal,det:[v.productor,(t=>t?'Tel. '+t:'')(v.telefono||(cache.find(x=>x.telefono&&key(x.productor)===key(v.productor))||{}).telefono||''),(v.cultivos||[]).map(c=>nomCult(c)+(c.area?' '+fmtArea(c):'')).join(', '),(v.comunidad||'').split('\n')[0]].filter(Boolean).join(' · ')})),
-    ...D.A.map(a=>({f:a.fecha,hi:hAct(a)[0],hf:hAct(a)[1],tipo:a.mod==='evento'?(a.titulo||'Evento'):tAct(a),suc:a.sucursal,det:[MODS[a.mod]&&a.mod!=='percha'&&a.mod!=='evento'?MODS[a.mod].titulo(a):'',resumenAct(a)].filter(Boolean).join(' · ')}))]
+    ...D.A.flatMap(a=>{if(a.libre){const T=diasDe(a);return T.filter(f=>enPer(f,P)).map(f=>({f,hi:'',hf:'',tipo:'Día libre',suc:'',det:[a.lib_mot||'',T.length>1?'día '+(T.indexOf(f)+1)+' de '+T.length+' (del '+fmtF(a.lib_de)+' al '+fmtF(a.lib_ha)+')':''].filter(Boolean).join(' · ')}))}
+      return[{f:a.fecha,hi:hAct(a)[0],hf:hAct(a)[1],tipo:a.mod==='evento'?(a.titulo||'Evento'):tAct(a),suc:a.sucursal,det:[MODS[a.mod]&&a.mod!=='percha'&&a.mod!=='evento'?MODS[a.mod].titulo(a):'',resumenAct(a)].filter(Boolean).join(' · ')}]})]
     .sort((a,b)=>(a.f+(a.hi||'')).localeCompare(b.f+(b.hi||'')));
   const porDia={};items.forEach(x=>(porDia[x.f]=porDia[x.f]||[]).push(x));
   const nomDia=f=>{const d=new Date(f+'T12:00:00');const n=DIAS[d.getDay()];return n[0].toUpperCase()+n.slice(1)+' '+fmtF(f)};
