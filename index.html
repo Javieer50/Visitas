@@ -1269,7 +1269,7 @@ const minAct=a=>{const[h1,h2]=hAct(a);return minutos(h1,h2)};
 function ocupados(fecha,excl={}){const o=[];
   cache.forEach(v=>{if(v.fecha!==fecha||(excl.k==='v'&&v.id==excl.id))return;const i=aMin(v.horaInicio);if(i==null)return;
     const f=aMin(v.horaFin);o.push({ini:i,fin:f!=null&&f>i?f:i+1,hi:v.horaInicio,hf:v.horaFin,txt:'Visita a '+v.productor})});
-  acts.forEach(a=>{if(a.mod==='imprev'||a.fecha!==fecha||(excl.k==='a'&&a.id==excl.id))return;const[h1,h2]=hAct(a);const i=aMin(h1);if(i==null)return;
+  acts.forEach(a=>{if(a.mod==='imprev'||a.mod==='vehiculo'||a.fecha!==fecha||(excl.k==='a'&&a.id==excl.id))return;const[h1,h2]=hAct(a);const i=aMin(h1);if(i==null)return;
     const f=aMin(h2);o.push({ini:i,fin:f!=null&&f>i?f:i+1,hi:h1,hf:h2,txt:(tAct(a)||'Actividad')+(a.sucursal?' · '+a.sucursal:'')})});
   return o.sort((a,b)=>a.ini-b.ini)}
 function choque(fecha,hi,hf,excl){const i=aMin(hi);if(i==null)return null;const f0=aMin(hf),f=f0!=null&&f0>i?f0:i+1;
@@ -1587,7 +1587,7 @@ function campoHTML(f,val){if(f.ty==='libre')return`<div class="keep-libre libre-
 const OPCIONALES={percha:['consultas','prods','pends'],charla:['cultivo','org','prods','pends'],ensayo:['area','proxEval','pends'],activ:['acomp','personas','material','pends'],
   evento:['personas','acomps','pends'],kits:['acomp','pends'],capint:['dirigida','personas','prods','pends'],vehiculo:['valor','pends'],imprev:['afecto','quien','pends']};
 function nuevoMod(a){const m=MODS[modK];const ed=!!(a&&a.id);modEdit=ed?a.id:null;modFotos=a?(a.fotos||[]).slice():[];
-  const val=k=>a?a[k]:(k==='fecha'?hoy():k==='hi'&&!m.sinHora?libreDesde(hoy(),ahora(),{}):undefined);
+  const val=k=>a?a[k]:(k==='fecha'?hoy():k==='hi'&&!m.sinHora?(modK==='vehiculo'?ahora():libreDesde(hoy(),ahora(),{})):undefined);
   let html='',cs=m.campos,i=0;const grupos=[],extras=[],OPT=OPCIONALES[modK]||[];
   while(i<cs.length){const f=cs[i];
     if(OPT.includes(f.k)&&!f.half){extras.push(campoHTML(f,val(f.k)));i++;continue}
@@ -1619,7 +1619,7 @@ function nuevoMod(a){const m=MODS[modK];const ed=!!(a&&a.id);modEdit=ed?a.id:nul
   {const hg=$('#modForm .row-btns');if(hg&&$('#m_hi')&&$('#m_hf')){hg.insertAdjacentHTML('afterend',durHTML());ligarDur($('#modForm'),$('#m_hi'),$('#m_hf'))}}
   ['m_lugar','m_tema','m_titulo','m_acomp','m_nombre','m_tecMag','m_entidad','m_quien','m_productor','m_cultivo'].forEach(k=>recientes($('#'+k)));
   if($('#m_jornada')){const hj=()=>{const td=$('#m_jornada').value==='Todo el día',h=$('#m_hi').closest('.horas');[h,h&&h.nextElementSibling,$('#ocupM')].forEach(e=>{if(e)e.hidden=td})};$('#m_jornada').addEventListener('change',hj);hj()}
-  const om=()=>pintarOcup($('#ocupM'),$('#m_fecha').value,{k:'a',id:modEdit||-1});if($('#m_fecha')){$('#m_fecha').addEventListener('change',om);om()}
+  const om=()=>{if(modK==='vehiculo'){const o=$('#ocupM');if(o)o.hidden=true;return}pintarOcup($('#ocupM'),$('#m_fecha').value,{k:'a',id:modEdit||-1})};if($('#m_fecha')){$('#m_fecha').addEventListener('change',om);om()}
   $('#mGuardar').onclick=guardarMod;if(ed)$('#mCancelar').onclick=()=>{borrBorrar('m-'+modK);nuevoMod();verVista('hist')};
   if(m.fotos){$('#mFoto').onchange=async e=>{for(const f of e.target.files){try{modFotos.push(await comprimir(f))}catch(x){}}e.target.value='';pintarMFotos()};pintarMFotos()}
   ['input','change','click'].forEach(ev=>$('#modForm').addEventListener(ev,programarBorradorM));
@@ -1638,7 +1638,7 @@ async function guardarMod(){const m=MODS[modK],f=$('#fm');reqKits();modoLibre();
   if(r.productor)r.productor=nombrePropio(r.productor);
   if(r.mod!=='imprev'&&!r.libre&&r.hi&&!r.hf&&r.fecha===hoy()&&!modEdit&&aMin(ahora())>aMin(r.hi)&&aMin(ahora())-aMin(r.hi)<=180)r.hf=ahora();
   if(esKit(r)&&r.kit_hi&&!r.hi){r.hi=r.kit_hi;r.hf=r.kit_hf}
-  if(r.mod!=='imprev'&&!r.libre&&!validarHorario(r.fecha,hAct(r)[0],hAct(r)[1],{k:'a',id:modEdit||-1}))return;
+  if(r.mod!=='imprev'&&r.mod!=='vehiculo'&&!r.libre&&!validarHorario(r.fecha,hAct(r)[0],hAct(r)[1],{k:'a',id:modEdit||-1}))return;
   if(r.mod==='imprev'&&r.jornada==='Todo el día'){r.hi='';r.hf=''}
   if(m.fotos)r.fotos=modFotos.slice();r.actualizado=new Date().toISOString();
   try{await guardarA(r);await recargarA();borrBorrar('m-'+modK);toast(modEdit?'Registro actualizado ✔':'Registro guardado ✔');nuevoMod();verVista('hist')}catch(e){alert('Error al guardar: '+e.message)}}
@@ -1814,7 +1814,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='11.0';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='11.1';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Logroño','Méndez','Limón Indanza','Gualaquiza'],foto:'',meta:''};
