@@ -1476,6 +1476,16 @@ main,.sec{max-width:100vw;overflow-x:clip}
 .mg-borr{background:rgba(245,158,11,.14);border-radius:14px;padding:12px;margin:10px 0;font-size:14.5px;line-height:1.4}
 .mg-borr .btn{margin-top:10px}.mg-borr.ok{background:rgba(52,199,89,.14);color:#1F8A4C}
 
+.kc-ya{background:rgba(52,199,89,.12);border-radius:14px;padding:10px 12px!important;margin-top:10px;border:0!important}.kc-ya b{color:#1F8A4C}
+.kc-pg{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px;margin-bottom:8px;box-shadow:var(--sombra);cursor:pointer}
+.kc-pg img{width:56px;height:56px;object-fit:cover;border-radius:10px;flex:none}.kc-pg .sf{width:56px;height:56px;border-radius:10px;background:var(--fill);font-size:11px;display:grid;place-items:center;color:var(--txt2);flex:none;text-align:center}
+.kc-pg b{font-size:17px}.kc-pg small{display:block;font-size:12.5px;color:var(--txt2)}
+.pg-lis{max-height:46vh;overflow-y:auto;border-radius:14px;background:var(--fill2);padding:6px}.pg-lis .kc-r{margin-bottom:6px}.pg-v{font-size:14px;white-space:nowrap;align-self:center}
+.pg-tot{position:sticky;bottom:0;background:var(--tintbg);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14.5px}
+.pg-fotos img{width:100%;max-height:60vh;object-fit:contain;border-radius:12px;background:var(--fill)}
+#kcSeg button{font-size:13.5px!important;padding:8px 2px!important}
+.pg-lis .kc-r.sel{flex-wrap:nowrap}.pg-lis .kc-r.sel .kc-n{flex:1 1 auto}
+
 </style>
 </head>
 <body>
@@ -1512,7 +1522,7 @@ main,.sec{max-width:100vw;overflow-x:clip}
   <div id="esBox"></div>
 </section>
 <section id="kitsCtl" class="sec">
-  <div class="seg ag-seg" id="kcSeg"><button type="button" data-k="res" class="on">Resumen</button><button type="button" data-k="lis">Productores</button><button type="button" data-k="ent">Por entregar</button></div>
+  <div class="seg ag-seg" id="kcSeg"><button type="button" data-k="res" class="on">Resumen</button><button type="button" data-k="lis">Productores</button><button type="button" data-k="ent">Entregas</button><button type="button" data-k="seg">Seguros</button></div>
   <div id="kcBox"></div>
   <div hidden>
   <div class="filtros"><select id="kcEst"><option value="">Todos</option><option value="pag">Falta pagar</option><option value="seg">Falta liquidar seguro</option><option value="ok">Completos</option></select><select id="kcProg"><option value="">Todos los programas</option><option>ECUAQUIMICA</option><option>FARMAGRO</option><option>Otro</option></select></div>
@@ -2703,7 +2713,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='12.7';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='12.8';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Logroño','Méndez','Limón Indanza','Gualaquiza'],foto:'',meta:''};
@@ -3458,9 +3468,9 @@ function csvDe(lista,nombre){if(!lista.length)return toast('No hay visitas');
     c.labores,fmtF(v.proxima),v.compromiso,v.obsGen,(v.fotos||[]).length].map(q).join(';'))}));
   descargar(nombre,'\ufeff'+[cab.map(q).join(';'),...filas].join('\r\n'),'text/csv;charset=utf-8');toast('Archivo Excel generado')}
 $('#expCsv').onclick=()=>csvDe(cache,`Visitas_AGROLEON_${hoy()}.csv`);
-$('#expJson').onclick=()=>{descargar(`Respaldo_AGROLEON_${hoy()}.json`,JSON.stringify({app:'visitasAgroleon',v:3,fecha:new Date().toISOString(),visitas:cache,actividades:acts,perfil:PERFIL,catalogo:CATP,ruta:RUTA,kitsFact:{filas:FACT,meta:FMETA}}),'application/json');toast('Respaldo generado')};
+$('#expJson').onclick=()=>{descargar(`Respaldo_AGROLEON_${hoy()}.json`,JSON.stringify({app:'visitasAgroleon',v:3,fecha:new Date().toISOString(),visitas:cache,actividades:acts,perfil:PERFIL,catalogo:CATP,ruta:RUTA,kitsFact:{filas:FACT,meta:FMETA},kitsPagos:PAGOS}),'application/json');toast('Respaldo generado')};
 $('#impJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d&&d.tipo==='kitsFact'){toast(await importarFact(d));e.target.value='';return}const vs=d.visitas||d;let n=0;
-  for(const v of (Array.isArray(vs)?vs:[])){if(v&&v.id&&v.productor){await guardarDB(v);n++}}let na=0;for(const a of (d.actividades||[])){if(a&&a.id&&a.mod){await guardarA(a);na++}}if(d.perfil){PERFIL={...PERFIL_DEF,...d.perfil};await guardarPerfil();aplicarSol()}if(Array.isArray(d.catalogo)&&d.catalogo.length){d.catalogo.forEach(p=>{if(p&&p.nom&&!CATP.some(x=>normNom(x.nom)===normNom(p.nom)))CATP.push(p)});await guardarCat()}if(d.ruta&&typeof d.ruta==='object'){RUTA={...d.ruta,...RUTA};await guardarRuta()}if(d.kitsFact&&Array.isArray(d.kitsFact.filas)&&!FACT.length){FACT=d.kitsFact.filas;FMETA=d.kitsFact.meta||{};await guardarFact()}await recargar();await recargarA();pintarResumen();toast(`${n} visitas y ${na} actividades restauradas`)}catch(x){alert('Archivo no válido')}e.target.value=''};
+  for(const v of (Array.isArray(vs)?vs:[])){if(v&&v.id&&v.productor){await guardarDB(v);n++}}let na=0;for(const a of (d.actividades||[])){if(a&&a.id&&a.mod){await guardarA(a);na++}}if(d.perfil){PERFIL={...PERFIL_DEF,...d.perfil};await guardarPerfil();aplicarSol()}if(Array.isArray(d.catalogo)&&d.catalogo.length){d.catalogo.forEach(p=>{if(p&&p.nom&&!CATP.some(x=>normNom(x.nom)===normNom(p.nom)))CATP.push(p)});await guardarCat()}if(d.ruta&&typeof d.ruta==='object'){RUTA={...d.ruta,...RUTA};await guardarRuta()}if(d.kitsFact&&Array.isArray(d.kitsFact.filas)&&!FACT.length){FACT=d.kitsFact.filas;FMETA=d.kitsFact.meta||{};await guardarFact()}if(Array.isArray(d.kitsPagos)&&!PAGOS.length){PAGOS=d.kitsPagos;await guardarPagos()}await recargar();await recargarA();pintarResumen();toast(`${n} visitas y ${na} actividades restauradas`)}catch(x){alert('Archivo no válido')}e.target.value=''};
 
 /* ---------- Inicio ---------- */
 async function migrarKits(){for(const a of acts.filter(a=>a.mod==='percha'&&(a.acts||[]).includes('Kits agrícolas'))){
@@ -3803,7 +3813,8 @@ function editarProducto(i,seed){const p=i>=0?CATP[i]:{nom:'',cat:'',marca:'',ing
 /* ---------- Kits agrícolas: facturación, pagos, entregas y seguros ---------- */
 // Cada fila: {id,emp,lugar,kit,fecha,nom,ced,tel,valor,seguro,pago:'si'|'no'|'atc',ent,liq,obs}
 let FACT=[],FMETA={},kcVista='res',kcEmp='',kcLug='',kcKit='',kcEst='',kcQ='';
-async function cargarFact(){const d=await borrLeer('kitsFact');FACT=d&&Array.isArray(d.filas)?d.filas:[];FMETA=d&&d.meta||{};
+let PAGOS=[];const guardarPagos=()=>borrGuardar('kitsPagos',{lista:PAGOS});
+async function cargarFact(){const dp=await borrLeer('kitsPagos');PAGOS=dp&&Array.isArray(dp.lista)?dp.lista:[];const d=await borrLeer('kitsFact');FACT=d&&Array.isArray(d.filas)?d.filas:[];FMETA=d&&d.meta||{};
   let c=0;FACT.forEach(f=>{if(normNom(f.lugar)==='pablo sexto'){f.lugar='Macas';c++}});if(c)await guardarFact()}
 const guardarFact=()=>borrGuardar('kitsFact',{filas:FACT,meta:FMETA});
 const money=n=>'$'+(+n||0).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -3819,7 +3830,7 @@ const todasFilas=()=>[...FACT.filter(f=>!f.anul),...filasJornadas()];
 function sumar(L){return{n:L.length,v:L.reduce((s,f)=>s+(+f.valor||0),0),s:L.reduce((s,f)=>s+(+f.seguro||0),0),pag:L.filter(f=>f.pago!=='no').length,np:L.filter(f=>f.pago==='no').length,
   ent:L.filter(f=>f.ent).length,pe:L.filter(f=>!f.ent).length}}
 function custodia(L){const E=L.filter(f=>esEmpEcq(f.emp));const mio=E.filter(f=>f.pago==='si'&&!f.liq),atc=E.filter(f=>f.pago==='atc'&&!f.liq),suc=E.filter(f=>f.pago==='suc'&&!f.liq);
-  const sg=X=>X.reduce((s,f)=>s+(+f.seguro||0),0);return{mio,atc,suc,vm:sg(mio),vs:sg(suc),va:atc.reduce((s,f)=>s+(+f.valor||0)+(+f.seguro||0),0)}}
+  const sg=X=>X.reduce((s,f)=>s+(+f.seguro||0),0);return{mio,atc,suc,vm:sg(mio),vs:sg(suc),va:sg(atc)}}
 async function guardarFilas(L){let fx=false;for(const f of L){if(f.src==='j'){await guardarFila(f);continue}const i=FACT.findIndex(x=>x.id===f.id);if(i>=0)FACT[i]=f;else FACT.push(f);fx=true}if(fx)await guardarFact()}
 async function guardarFila(f){if(f.src==='j'){const a={...f.a,benef:f.a.benef.map((y,i)=>i===f.i?{...y,pag:f.pago!=='no',seg:!!f.liq,ent:!!f.ent}:y)};await guardarA(a);await recargarA()}
   else{const i=FACT.findIndex(x=>x.id===f.id);if(i>=0)FACT[i]=f;else FACT.push(f);await guardarFact()}}
@@ -3827,7 +3838,7 @@ function pintarKitsCtl(){const box=$('#kcBox');if(!box)return;
   $('#kcSeg').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.k===kcVista);b.onclick=()=>{kcVista=b.dataset.k;pintarKitsCtl();scrollTo(0,0)}});
   const T=todasFilas();
   if(!T.length){box.innerHTML=`<div class="vacio">Aún no hay kits facturados.<br>Importe el archivo de facturación o agregue productores uno por uno.</div>${kcBotones()}`;ligarKcBotones();return}
-  if(kcVista==='res')kcResumen(T);else if(kcVista==='lis')kcLista(T);else kcEntregas(T)}
+  if(kcVista==='res')kcResumen(T);else if(kcVista==='lis')kcLista(T);else if(kcVista==='seg')kcSeguros(T);else kcEntregas(T)}
 function kcBotones(){return`<label class="btn full kc-mag">📥 Subir Excel del ministerio<input type="file" id="kcMag" hidden></label><div class="kc-acc"><button type="button" class="btn sec2 peq" id="kcNuevo">+ Agregar productor</button><label class="btn sec2 peq">Importar archivo<input type="file" id="kcImp" accept=".json,application/json" hidden></label>
   <button type="button" class="btn sec2 peq" id="kcXls">Excel</button><button type="button" class="btn sec2 peq" id="kcPdf2">Informe PDF</button></div>
   <button type="button" class="lnk-limpiar" id="kcDel" style="color:var(--rojo);margin-top:14px">🗑 Eliminar kits</button>`}
@@ -3850,13 +3861,16 @@ function kcResumen(T){const s=sumar(T),C=custodia(T),E=empresas(T);
    ${C.mio.length||C.atc.length||C.suc.length?`<div class="kc-cus"><h3>💵 Dinero por liquidar a ECUAQUIMICA</h3>
      ${C.mio.length?`<div class="kc-cr" data-f="mio"><span>Seguros cobrados en su poder<small>${C.mio.length} productor${C.mio.length>1?'es':''}</small></span><b>${money(C.vm)}</b></div>`:''}
      ${C.suc.length?`<div class="kc-cr" data-f="suc"><span>Seguros cobrados en sucursal AGROLEON<small>${C.suc.length} productor${C.suc.length>1?'es':''} · por recoger</small></span><b>${money(C.vs)}</b></div>`:''}
-     ${C.atc.length?`<div class="kc-cr" data-f="atc"><span>En poder del ${esc(atcNom())}<small>${C.atc.length} productor${C.atc.length>1?'es':''} · kit + seguro</small></span><b>${money(C.va)}</b></div>`:''}
-     <p class="nota" style="margin:6px 0 0">Al entregar el dinero, marque <b>Seguro liquidado</b> en cada productor. Los seguros FARMAGRO quedan en AGROLEON.</p></div>`:''}
+     ${C.atc.length?`<div class="kc-cr" data-f="atc"><span>En poder del ${esc(atcNom())}<small>${C.atc.length} productor${C.atc.length>1?'es':''} · seguros</small></span><b>${money(C.va)}</b></div>`:''}
+     <button type="button" class="btn full" id="kcLiqN" style="margin-top:10px">💳 Registrar pago a ECUAQUIMICA</button>
+     <p class="nota" style="margin:6px 0 0">Los seguros FARMAGRO quedan en AGROLEON.</p></div>`:''}
+   ${PAGOS.length?`<div class="kc-cr kc-ya" data-f="pagos"><span>Ya pagado a ECUAQUIMICA<small>${PAGOS.length} pago${PAGOS.length>1?'s':''} · ${FACT.filter(f=>f.liq&&!f.anul).length} productores</small></span><b>${money(PAGOS.reduce((s,p)=>s+(+p.monto||0),0))}</b></div>`:''}
    <h3 class="ag-t">Por empresa</h3>${tablaRes([...E.map(e=>[e,T.filter(f=>(f.emp||'Sin empresa')===e)]),['TOTAL',T,'tot']],'Empresa')}
    ${E.map(e=>{const X=T.filter(f=>(f.emp||'Sin empresa')===e),Lg=[...new Set(X.map(f=>f.lugar||'Sin lugar'))];
      return`<h3 class="ag-t">${esc(e)} por lugar</h3>${tablaRes([...Lg.map(l=>[l,X.filter(f=>(f.lugar||'Sin lugar')===l)]),['Subtotal',X,'tot']],'Lugar')}`}).join('')}
    ${kcBotones()}`;
-  ligarKcBotones();$('#kcBox').querySelectorAll('[data-f]').forEach(r=>r.onclick=()=>{kcVista='lis';kcEmp='ECUAQUIMICA';kcEst=r.dataset.f==='mio'?'liq':r.dataset.f;pintarKitsCtl()})}
+  ligarKcBotones();if($('#kcLiqN'))$('#kcLiqN').onclick=()=>nuevoPagoSeg(null);
+  $('#kcBox').querySelectorAll('[data-f]').forEach(r=>r.onclick=()=>{if(r.dataset.f==='pagos'){kcVista='seg';return pintarKitsCtl()}kcVista='lis';kcEmp='ECUAQUIMICA';kcEst=r.dataset.f==='mio'?'liq':r.dataset.f;pintarKitsCtl()})}
 function filtrar(T){const q=normNom(kcQ);return T.filter(f=>(!kcEmp||f.emp===kcEmp)&&(!kcLug||f.lugar===kcLug)&&(!kcKit||f.kit===kcKit)&&
   (!kcEst||(kcEst==='np'?f.pago==='no':kcEst==='atc'||kcEst==='suc'?f.pago===kcEst&&(!esEmpEcq(f.emp)||!f.liq||kcEst==='atc'):kcEst==='mi'?f.pago==='si':kcEst==='pe'?!f.ent:kcEst==='en'?f.ent:kcEst==='liq'?esEmpEcq(f.emp)&&f.pago==='si'&&!f.liq:true))&&
   (!q||normNom([f.nom,f.nomMag,f.ced,f.tel,f.lugar,f.kit,f.parroquia,f.factura].join(' ')).includes(q)))}
@@ -3879,20 +3893,22 @@ function kcLista(T){const op=(arr,v,t)=>`<option value="">${t}</option>`+arr.map
        <button type="button" data-id="${esc(f.id)}" data-c="ent" class="${f.ent?'on':''}">${f.ent?'✓ Entregado':'Por entregar'}</button>
        ${ecq?`<button type="button" data-id="${esc(f.id)}" data-c="liq" class="${f.liq?'on':''}">${f.liq?'✓ Seguro liquidado':'Seguro por liquidar'}</button>`:'<span class="kc-ag">Seguro queda en AGROLEON</span>'}</div></div>`}`}).join('')||'<div class="vacio" style="padding:30px 10px">Nadie coincide con el filtro.</div>'}
    ${kcSelMode?'':kcBotones()}
-   ${kcSelMode==='del'?`<div class="kc-bar del"><b>${kcSel.size} seleccionado${kcSel.size!==1?'s':''}</b><div><button type="button" data-m="del" class="rojo">🗑 Eliminar${kcSel.size?' ('+kcSel.size+')':''}</button></div></div>`
-    :kcSelMode?`<div class="kc-bar"><b>${kcSel.size} selec.</b><div><button type="button" data-m="pago">Pago</button><button type="button" data-m="ent">Entrega</button><button type="button" data-m="liq">Seguro</button><button type="button" data-m="del" class="rojo" aria-label="Eliminar">🗑</button></div></div>`:''}`;
+   ${kcSelMode==='del'?`<div class="kc-bar del"><b>${F.filter(f=>kcSel.has(String(f.id))).length} seleccionados</b><div><button type="button" data-m="del" class="rojo">🗑 Eliminar (${F.filter(f=>kcSel.has(String(f.id))).length})</button></div></div>`
+    :kcSelMode?`<div class="kc-bar"><b>${F.filter(f=>kcSel.has(String(f.id))).length} selec.</b><div><button type="button" data-m="pago">Pago</button><button type="button" data-m="ent">Entrega</button><button type="button" data-m="liq">Seguro</button><button type="button" data-m="del" class="rojo" aria-label="Eliminar">🗑</button></div></div>`:''}`;
   if(!kcSelMode)ligarKcBotones();const re=()=>{kcVista='lis';pintarKitsCtl()};
   $('#kcSelM').onclick=()=>{kcSelMode=!kcSelMode;kcSel.clear();const y=scrollY;re();scrollTo(0,y)};
   if($('#kcTodos'))$('#kcTodos').onclick=()=>{const all=F.every(f=>kcSel.has(String(f.id)));F.forEach(f=>all?kcSel.delete(String(f.id)):kcSel.add(String(f.id)));const y=scrollY;re();scrollTo(0,y)};
   if(kcSelMode){$('#kcBox').querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>{const id=r.dataset.r;kcSel.has(id)?kcSel.delete(id):kcSel.add(id);const y=scrollY;re();scrollTo(0,y)});
-    $('#kcBox').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>accionMasiva(b.dataset.m,T))}
+    $('#kcBox').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>accionMasiva(b.dataset.m,F))}
   $('#kcQ').oninput=e=>{kcQ=e.target.value;clearTimeout(window._kq);window._kq=setTimeout(()=>{re();const i=$('#kcQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},350)};
-  $('#kcE').onchange=e=>{kcEmp=e.target.value;kcLug='';kcKit='';re()};$('#kcL').onchange=e=>{kcLug=e.target.value;re()};$('#kcK').onchange=e=>{kcKit=e.target.value;re()};$('#kcS').onchange=e=>{kcEst=e.target.value;re()};
+  $('#kcE').onchange=e=>{kcEmp=e.target.value;kcLug='';kcKit='';kcSel.clear();re()};$('#kcL').onchange=e=>{kcLug=e.target.value;kcSel.clear();re()};$('#kcK').onchange=e=>{kcKit=e.target.value;kcSel.clear();re()};$('#kcS').onchange=e=>{kcEst=e.target.value;kcSel.clear();re()};
   const fila=id=>T.find(f=>String(f.id)===id);
   if(kcSelMode)return;
   $('#kcBox').querySelectorAll('.kc-n').forEach(n=>n.onclick=()=>editarFila(fila(n.dataset.id)));
   $('#kcBox').querySelectorAll('[data-c]').forEach(b=>b.onclick=async()=>{const f={...fila(b.dataset.id)},c=b.dataset.c;const fin=async()=>{await guardarFila(f);const y=scrollY;re();scrollTo(0,y)};
     if(c==='pago')return dialogo('Pago de '+f.nom,'¿Quién recibió el dinero?',[...Object.entries(PAGO).map(([v,t])=>[(v===f.pago?'✓ ':'')+t,()=>{f.pago=v;fin()}]),['Cancelar']]);
+    if(c==='liq'){if(!f.liq)return nuevoPagoSeg([f]);const p=PAGOS.find(x=>x.id===f.liqPago);
+      return dialogo('Seguro liquidado',p?`Incluido en el pago del ${fmtF(p.fecha)} por ${money(p.monto)}.`:'Marcado como liquidado.',[...(p?[['Ver pago',()=>verPagoSeg(p.id)]]:[]),['Quitar de ese pago',async()=>{await quitarDePago([f]);re()}],['Cerrar']])}
     f[c]=!f[c];fin()})}
 function accionMasiva(m,T){const L=T.filter(f=>kcSel.has(String(f.id)));if(!L.length)return toast('Seleccione productores primero');
   const hacer=async(campo,val)=>{let X=L;if(campo==='liq')X=L.filter(f=>esEmpEcq(f.emp));if(!X.length)return toast('Ningún seleccionado es de ECUAQUIMICA');
@@ -3901,7 +3917,8 @@ function accionMasiva(m,T){const L=T.filter(f=>kcSel.has(String(f.id)));if(!L.le
   if(m==='del')return dialogo('¿Está seguro?',`Se eliminarán ${n} del control de kits${L.length<=3?': '+L.map(f=>f.nom).join(', '):''}. Si luego sube el Excel del ministerio, podrá elegir volver a cargarlos.`,[['Cancelar'],['Eliminar',async()=>{await eliminarFilas(L);toast(`${L.length} eliminado${L.length>1?'s':''} ✔`);kcSel.clear();kcSelMode=false;pintarKitsCtl()}]]);
   if(m==='pago')dialogo('Pago · '+n,'¿Quién recibió el dinero?',[...Object.entries(PAGO).map(([v,t])=>[t,()=>hacer('pago',v)]),['Cancelar']]);
   if(m==='ent')dialogo('Entrega · '+n,'Marcar el kit como:',[['Entregado',()=>hacer('ent',true)],['Por entregar',()=>hacer('ent',false)],['Cancelar']]);
-  if(m==='liq')dialogo('Seguro · '+n,'Dinero del seguro a ECUAQUIMICA:',[['Liquidado (entregado a la empresa)',()=>hacer('liq',true)],['Por liquidar',()=>hacer('liq',false)],['Cancelar']])}
+  if(m==='liq'){const E=L.filter(f=>esEmpEcq(f.emp)),Y=E.filter(f=>f.liq);if(!E.length)return toast('Ningún seleccionado es de ECUAQUIMICA');
+    dialogo('Seguro · '+n,`${E.length-Y.length} por liquidar${Y.length?' · '+Y.length+' ya liquidados':''}.`,[...(E.length>Y.length?[['💳 Registrar pago a ECUAQUIMICA',()=>{kcSel.clear();kcSelMode=false;nuevoPagoSeg(E.filter(f=>!f.liq))}]]:[]),...(Y.length?[['Quitar de su pago',async()=>{await quitarDePago(Y);kcSel.clear();kcSelMode=false;pintarKitsCtl()}]]:[]),['Cancelar']])}}
 function kcEntregas(T){const P=T.filter(f=>!f.ent);const E=empresas(P);
   $('#kcBox').innerHTML=(P.length?`<p class="nota" style="margin:0 2px 8px">Kits por entregar según kit y lugar. Toque un número para ver los productores; con <b>Entregar todos</b> los marca de una vez.</p>`:'<div class="vacio">Todos los kits están entregados. 👍</div>')
    +E.map(e=>{const X=P.filter(f=>(f.emp||'Sin empresa')===e),Lg=[...new Set(X.map(f=>f.lugar||'Sin lugar'))].sort(),K=[...new Set(X.map(f=>f.kit||'—'))].sort();
@@ -3932,7 +3949,7 @@ function editarFila(f0){const T=todasFilas(),f=f0?{...f0}:{id:'f'+Date.now(),emp
     <label for="fFec">Fecha de facturación</label><input type="date" id="fFec" value="${esc(f.fecha)}">
     <label>Pago</label><div class="cs" id="fPag">${Object.entries(PAGO).map(([v,t])=>`<button type="button" data-v="${v}" class="${v===f.pago?'on':''}">${t}</button>`).join('')}</div>
     <div class="mi-l" style="margin-top:10px"><label class="sw-l"><input type="checkbox" id="fEnt"${f.ent?' checked':''}><span class="sw"></span><span><b>Kit entregado</b></span></label>
-     <label class="sw-l"><input type="checkbox" id="fLiq"${f.liq?' checked':''}><span class="sw"></span><span><b>Seguro liquidado</b><small>Dinero del seguro ya entregado a ECUAQUIMICA</small></span></label></div>
+     <input type="checkbox" id="fLiq"${f.liq?' checked':''} hidden></div>${esEmpEcq(f.emp)?`<p class="nota">${f.liq?'✓ Seguro pagado a ECUAQUIMICA'+(f.liqFecha?' el '+fmtF(f.liqFecha):''):'Seguro aún no pagado a ECUAQUIMICA. Regístrelo en <b>Seguros → Registrar pago</b>.'}</p>`:''}
     <label for="fObs">Observación</label><textarea id="fObs" placeholder="Opcional">${esc(f.obs||'')}</textarea>
     <div class="acciones noprint" style="margin-top:16px"><button type="button" class="btn" id="fOk">Guardar</button><button type="button" class="btn sec2" id="fNo">Cerrar</button></div>
     ${f0&&!jor?'<button type="button" class="lnk-limpiar" id="fDel" style="color:var(--rojo)">Eliminar de la facturación</button>':''}</div>`;
@@ -3962,12 +3979,12 @@ function pdfKits(){const T0=todasFilas(),T=kcEmp?T0.filter(f=>f.emp===kcEmp):T0;
    <h4>1. Resumen por empresa</h4>${tb([...E.map(e=>[e,T.filter(f=>(f.emp||'Sin empresa')===e)]),['TOTAL',T,1]],'Empresa')}
    <h4>2. Resumen por empresa y lugar</h4>${E.map(e=>{const X=T.filter(f=>(f.emp||'Sin empresa')===e);return`<h5>${esc(e)}</h5>`+tb([...[...new Set(X.map(f=>f.lugar||'Sin lugar'))].map(l=>[l,X.filter(f=>(f.lugar||'Sin lugar')===l)]),['Subtotal',X,1]],'Lugar')}).join('')}
    ${C.mio.length||C.atc.length||C.suc.length?`<h4>3. Pendiente de liquidar a ECUAQUIMICA</h4><table><tr><th>Concepto</th><th>Productores</th><th>Valor</th></tr>
-     ${C.mio.length?`<tr><td>Seguros cobrados en poder del promotor</td><td>${C.mio.length}</td><td>${money(C.vm)}</td></tr>`:''}${C.suc.length?`<tr><td>Seguros cobrados en sucursal AGROLEON</td><td>${C.suc.length}</td><td>${money(C.vs)}</td></tr>`:''}${C.atc.length?`<tr><td>Kit + seguro en poder del ${esc(atcNom())}</td><td>${C.atc.length}</td><td>${money(C.va)}</td></tr>`:''}</table>`:''}
+     ${C.mio.length?`<tr><td>Seguros cobrados en poder del promotor</td><td>${C.mio.length}</td><td>${money(C.vm)}</td></tr>`:''}${C.suc.length?`<tr><td>Seguros cobrados en sucursal AGROLEON</td><td>${C.suc.length}</td><td>${money(C.vs)}</td></tr>`:''}${C.atc.length?`<tr><td>Seguros cobrados por el ${esc(atcNom())}</td><td>${C.atc.length}</td><td>${money(C.va)}</td></tr>`:''}</table>`:''}
    <h4>${C.mio.length||C.atc.length||C.suc.length?'4':'3'}. Listado de productores</h4>
    ${E.map(e=>{const X=T.filter(f=>(f.emp||'Sin empresa')===e);let n=0;return`<h5>${esc(e)} · ${X.length} kits</h5>`+[...new Set(X.map(f=>f.lugar||'Sin lugar'))].map(l=>{const Y=X.filter(f=>(f.lugar||'Sin lugar')===l);
      return`<p style="margin:8px 0 4px"><b>${esc(l)}</b> · ${Y.length} kits</p><table><tr><th>N.º</th><th>Fecha</th><th>Productor</th><th>Cédula</th><th>Kit</th><th>Valor kit</th><th>Seguro</th><th>Pago</th><th>Entregado</th></tr>
       ${Y.sort((a,b)=>(a.kit||'').localeCompare(b.kit||'')||(a.fecha||'').localeCompare(b.fecha||'')).map(f=>`<tr><td>${++n}</td><td>${fmtF(f.fecha).slice(0,5)}</td><td>${esc(f.nom)}</td><td>${esc(f.ced||'')}</td><td>${esc(f.kit||'')}</td><td>${money(f.valor)}</td><td>${money(f.seguro)}</td><td>${f.pago==='atc'?'Pagado*':f.pago==='suc'?'Pagado sucursal':f.pago==='si'?'Pagado':PAGO[f.pago]}</td><td>${f.ent?'Sí':'No'}</td></tr>`).join('')}</table>`}).join('')}).join('')}
-   <p style="font-size:11px;margin-top:10px">* Pagado al ${esc(atcNom())} (tiene el dinero del kit y del seguro, pendiente de liquidar). Valor kit = copago del productor (AGROLEON). Seguros ECUAQUIMICA se liquidan con el promotor; seguros FARMAGRO quedan en AGROLEON.</p>
+   <p style="font-size:11px;margin-top:10px">* Pagado al ${esc(atcNom())} (tiene el dinero del seguro, pendiente de liquidar). Valor kit = copago del productor (AGROLEON). Seguros ECUAQUIMICA se liquidan con el promotor; seguros FARMAGRO quedan en AGROLEON.</p>
    <div class="firma" style="display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:70px;text-align:center;font-size:13px">
     <div style="border-top:1px solid #000;padding-top:6px"><b>${esc(firmaNom())}</b><br>${esc(PERFIL.cargo||'')} · ${esc(PERFIL.empresa||'')}</div>
     <div style="border-top:1px solid #000;padding-top:6px"><b>Recibido</b><br>AGROLEON</div></div></div>`;
@@ -3980,6 +3997,69 @@ async function eliminarFilas(L){const B=new Set(FMETA.borrados||[]),ids=new Set(
   L.forEach(f=>{if(f.src==='j'){(J[f.a.id]=J[f.a.id]||{a:f.a,i:new Set()}).i.add(f.i);return}ids.add(f.id);B.add(claveBorr(f));if(f.ced)B.add('c'+f.ced+'|'+codKit(f.kit))});
   FACT=FACT.filter(f=>!ids.has(f.id));FMETA={...FMETA,borrados:[...B]};await guardarFact();
   for(const {a,i} of Object.values(J)){await guardarA({...a,benef:(a.benef||[]).filter((_,k)=>!i.has(k))})}if(Object.keys(J).length)await recargarA()}
+/* ---------- Pagos de seguros a ECUAQUIMICA (con foto del comprobante) ---------- */
+const TIPOP=['Transferencia','Depósito','Efectivo'];
+const QUIEN={si:'Cobrados por mí',atc:'Cobrados por el ATC',suc:'Cobrados en sucursal',no:'Aún no pagan al promotor'};
+async function quitarDePago(L){const ids=new Set(L.map(f=>f.id));await guardarFilas(L.map(f=>({...f,liq:false,liqPago:'',liqFecha:''})));
+  PAGOS.forEach(p=>{p.ids=(p.ids||[]).filter(i=>!ids.has(i))});await guardarPagos();toast('Quitado del pago')}
+function kcSeguros(T){const E=T.filter(f=>esEmpEcq(f.emp)),pend=E.filter(f=>!f.liq),cob=pend.filter(f=>f.pago!=='no'),liq=E.filter(f=>f.liq),sg=X=>X.reduce((s,f)=>s+(+f.seguro||0),0);
+  const G=['si','atc','suc'].map(k=>[k,cob.filter(f=>f.pago===k)]).filter(x=>x[1].length);
+  $('#kcBox').innerHTML=`<p class="nota" style="margin:0 2px 10px">Seguros de los kits ECUAQUIMICA que se pagan a la empresa. Los de FARMAGRO quedan en AGROLEON.</p>
+   <div class="kc-kpi"><div><b>${money(sg(E))}</b><span>Seguros ECUAQUIMICA</span><small>${E.length} productores</small></div>
+    <div><b style="color:#1F8A4C">${money(sg(liq))}</b><span>Ya pagado a la empresa</span><small>${liq.length} productores · ${PAGOS.length} pago${PAGOS.length!==1?'s':''}</small></div>
+    <div><b style="color:#C27400">${money(sg(cob))}</b><span>Cobrado, por pagar</span><small>${cob.length} productores</small></div>
+    <div><b style="color:var(--rojo)">${money(sg(pend.filter(f=>f.pago==='no')))}</b><span>Aún no cobrado</span><small>${pend.filter(f=>f.pago==='no').length} productores</small></div></div>
+   ${G.length?`<div class="kc-cus">${G.map(([k,X])=>`<div class="kc-cr" data-q="${k}"><span>${QUIEN[k]}${k==='atc'?' ('+esc(atcNom().replace('ATC ECUAQUIMICA ',''))+')':''}<small>${X.length} productores · solo seguro</small></span><b>${money(sg(X))}</b></div>`).join('')}</div>`:''}
+   <button type="button" class="btn full" id="kcLiqN" style="margin-top:12px">💳 Registrar pago a ECUAQUIMICA</button>
+   <h3 class="ag-t">Pagos realizados<span>${PAGOS.length}</span></h3>
+   ${PAGOS.length?[...PAGOS].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')).map(p=>`<div class="kc-pg" data-p="${p.id}">${(p.fotos||[])[0]?`<img src="${p.fotos[0]}" alt="">`:'<span class="sf">Sin foto</span>'}<div><b>${money(p.monto)}</b><small>${fmtF(p.fecha)} · ${esc(p.tipo||'')}${p.ref?' · '+esc(p.ref):''}</small><small>${(p.ids||[]).length} productores</small></div></div>`).join('')
+     :'<div class="vacio" style="padding:24px 10px">Aún no registra pagos de seguros a ECUAQUIMICA.</div>'}`;
+  $('#kcLiqN').onclick=()=>nuevoPagoSeg(null);$('#kcBox').querySelectorAll('[data-p]').forEach(d=>d.onclick=()=>verPagoSeg(d.dataset.p));
+  $('#kcBox').querySelectorAll('[data-q]').forEach(d=>d.onclick=()=>{const L=cob.filter(f=>f.pago===d.dataset.q);nuevoPagoSeg(L)})}
+function nuevoPagoSeg(pre){const T=todasFilas().filter(f=>esEmpEcq(f.emp)&&!f.liq&&f.src!=='j');if(!T.length)return toast('No hay seguros pendientes de pagar');
+  const S=new Set((pre||T.filter(f=>f.pago!=='no')).map(f=>f.id));let quien='',fotos=[],tipo='Transferencia',lug='';
+  const pintar=()=>{const V=T.filter(f=>(!quien||f.pago===quien)&&(!lug||f.lugar===lug)),sel=T.filter(f=>S.has(f.id)),tot=sel.reduce((s,f)=>s+(+f.seguro||0),0);
+    $('#pgLis').innerHTML=V.map(f=>`<div class="kc-r sel${S.has(f.id)?' on':''}" data-s="${esc(f.id)}"><span class="kc-ck">${S.has(f.id)?'✓':''}</span><div class="kc-n"><b>${esc(f.nom)}</b><small>${esc([f.lugar,f.kit,PAGO[f.pago]].filter(Boolean).join(' · '))}</small></div><b class="pg-v">${money(f.seguro)}</b></div>`).join('')||'<p class="nota">Nadie con ese filtro.</p>';
+    $('#pgTot').innerHTML=`<b>${sel.length}</b> productor${sel.length!==1?'es':''} · <b>${money(tot)}</b>${sel.some(f=>f.pago==='no')?' <span style="color:var(--rojo)">· incluye productores que aún no pagan</span>':''}`;
+    if(!$('#pgMon').dataset.man)$('#pgMon').value=tot.toFixed(2).replace('.',',');
+    $('#pgTodos').textContent=V.length&&V.every(f=>S.has(f.id))?'Quitar todos':'Seleccionar todos ('+V.length+')';
+    $('#pgLis').querySelectorAll('[data-s]').forEach(r=>r.onclick=()=>{const id=r.dataset.s;S.has(id)?S.delete(id):S.add(id);pintar()})};
+  const lugs=[...new Set(T.map(f=>f.lugar).filter(Boolean))].sort();
+  $('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Pago de seguros</h2><div style="font-size:13px">A ECUAQUIMICA · con foto del comprobante</div></div></div>
+   <div class="cuerpo"><label>1. Productores incluidos</label>
+    <div class="kc-f"><select id="pgQ" class="no-chip"><option value="">Todos</option>${['si','atc','suc','no'].map(k=>`<option value="${k}">${QUIEN[k]}</option>`).join('')}</select><select id="pgL" class="no-chip"><option value="">Todos los lugares</option>${lugs.map(l=>`<option>${esc(l)}</option>`).join('')}</select></div>
+    <button type="button" class="btn sec2 peq" id="pgTodos" style="margin:8px 0"></button><div id="pgLis" class="pg-lis"></div>
+    <div class="pg-tot" id="pgTot"></div>
+    <label>2. Foto de la transferencia o depósito *</label><label class="btn sec2 full" style="margin-top:6px">📷 Tomar o elegir foto<input type="file" id="pgFoto" accept="image/*" multiple hidden></label><div class="fotos" id="pgFotos"></div>
+    <label>3. Datos del pago</label><div class="cs" id="pgTipo">${TIPOP.map(t=>`<button type="button" data-v="${t}" class="${t===tipo?'on':''}">${t}</button>`).join('')}</div>
+    <div class="fila"><div><label for="pgFec">Fecha</label><input type="date" id="pgFec" value="${hoy()}"></div><div><label for="pgMon">Monto ($)</label><input id="pgMon" inputmode="decimal"></div></div>
+    <label for="pgRef">N.º de comprobante / banco</label><input id="pgRef" placeholder="Ej.: 123456 · Pichincha">
+    <label for="pgNot">Nota</label><input id="pgNot" placeholder="Opcional">
+    <div class="acciones noprint" style="margin-top:16px"><button type="button" class="btn" id="pgOk">Guardar pago</button><button type="button" class="btn sec2" onclick="$('#mCult').style.display='none'">Cancelar</button></div></div>`;
+  $('#pgQ').onchange=e=>{quien=e.target.value;pintar()};$('#pgL').onchange=e=>{lug=e.target.value;pintar()};
+  $('#pgTodos').onclick=()=>{const V=T.filter(f=>(!quien||f.pago===quien)&&(!lug||f.lugar===lug));const all=V.every(f=>S.has(f.id));V.forEach(f=>all?S.delete(f.id):S.add(f.id));pintar()};
+  $('#pgMon').oninput=()=>{$('#pgMon').dataset.man='1'};
+  $('#pgTipo').onclick=e=>{const b=e.target.closest('button');if(!b)return;tipo=b.dataset.v;$('#pgTipo').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
+  const pf=()=>{$('#pgFotos').innerHTML=fotos.map((s,i)=>`<div><img src="${s}" alt=""><button type="button" data-i="${i}">×</button></div>`).join('');$('#pgFotos').querySelectorAll('button').forEach(b=>b.onclick=()=>{fotos.splice(+b.dataset.i,1);pf()})};
+  $('#pgFoto').onchange=async e=>{for(const f of e.target.files){try{fotos.push(await comprimir(f,1600))}catch(x){}}e.target.value='';pf()};
+  $('#pgOk').onclick=async()=>{const sel=T.filter(f=>S.has(f.id));if(!sel.length)return toast('Elija al menos un productor');if(!fotos.length)return toast('Agregue la foto del comprobante');
+    const monto=aNum($('#pgMon').value)||0,calc=Math.round(sel.reduce((s,f)=>s+(+f.seguro||0),0)*100)/100;
+    const go=async()=>{const p={id:'p'+Date.now(),fecha:$('#pgFec').value||hoy(),monto:+monto||calc,calc,tipo,ref:$('#pgRef').value.trim(),nota:$('#pgNot').value.trim(),fotos,ids:sel.map(f=>f.id)};
+      PAGOS.push(p);await guardarPagos();await guardarFilas(sel.map(f=>({...f,liq:true,liqPago:p.id,liqFecha:p.fecha})));$('#mCult').style.display='none';toast(`Pago de ${money(p.monto)} registrado · ${sel.length} seguros liquidados ✔`);kcVista='seg';pintarKitsCtl()};
+    if(Math.abs((+monto||calc)-calc)>.009)return dialogo('El monto no coincide',`Los seguros elegidos suman ${money(calc)} y usted puso ${money(monto)}. ¿Guardar así?`,[['Corregir'],['Guardar',go]]);go()};
+  pintar();$('#mCult').style.display='block';$('#mCult').scrollTop=0}
+function verPagoSeg(id){const p=PAGOS.find(x=>x.id===id);if(!p)return;const L=FACT.filter(f=>(p.ids||[]).includes(f.id));
+  $('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Pago de seguros · ${money(p.monto)}</h2><div style="font-size:13px">${fmtF(p.fecha)} · ${esc(p.tipo||'')} · ECUAQUIMICA</div></div></div>
+   <div class="cuerpo">${p.ref?`<p><b>Comprobante:</b> ${esc(p.ref)}</p>`:''}${p.nota?`<p><b>Nota:</b> ${esc(p.nota)}</p>`:''}
+    <div class="fotos pg-fotos">${(p.fotos||[]).map(s=>`<img src="${s}" alt="Comprobante">`).join('')}</div>
+    <h4>${L.length} productores</h4><table><tr><th>Productor</th><th>Lugar</th><th>Kit</th><th>Seguro</th></tr>${L.map(f=>`<tr><td>${esc(f.nom)}${f.ced?'<br><small>C.I. '+esc(f.ced)+'</small>':''}</td><td>${esc(f.lugar||'')}</td><td>${esc(f.kit||'')}</td><td>${money(f.seguro)}</td></tr>`).join('')}
+     <tr><td colspan="3"><b>Total seguros</b></td><td><b>${money(L.reduce((s,f)=>s+(+f.seguro||0),0))}</b></td></tr></table>
+    <p style="font-size:12px;margin-top:10px">${esc(firmaNom())} · ${esc(PERFIL.cargo||'')} · ${esc(PERFIL.empresa||'')}</p>
+    <div class="acciones noprint" style="margin-top:14px"><button type="button" class="btn" id="pgPdf">Compartir comprobante (PDF)</button><button type="button" class="btn sec2" onclick="$('#mCult').style.display='none'">Cerrar</button></div>
+    <button type="button" class="lnk-limpiar noprint" id="pgDel" style="color:var(--rojo)">Eliminar este pago</button></div>`;
+  $('#pgPdf').onclick=()=>compartirPDF($('#perfilC'),`Pago_seguros_ECUAQUIMICA_${p.fecha}.pdf`);
+  $('#pgDel').onclick=()=>dialogo('¿Eliminar este pago?',`Los ${L.length} seguros volverán a quedar por liquidar.`,[['Cancelar'],['Eliminar',async()=>{await guardarFilas(L.map(f=>({...f,liq:false,liqPago:'',liqFecha:''})));PAGOS=PAGOS.filter(x=>x.id!==id);await guardarPagos();$('#mCult').style.display='none';toast('Pago eliminado');pintarKitsCtl()}]]);
+  $('#mCult').style.display='block';$('#mCult').scrollTop=0}
 /* ---------- Excel del ministerio (detalle de ventas PIDARA) ---------- */
 const LUGAR_CANTON={'morona':'Macas','huamboya':'Macas','pablo sexto':'Macas','sucua':'Sucúa','logrono':'Logroño','tiwintza':'Tiwintza','limon indanza':'Limón Indanza','gualaquiza':'Gualaquiza','santiago':'Méndez','san juan bosco':'San Juan Bosco','taisha':'Taisha'};
 const titulo=t=>String(t||'').toLocaleLowerCase('es').replace(/(^|[\s(-])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase('es'));
