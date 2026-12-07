@@ -1524,6 +1524,28 @@ main,.sec{max-width:100vw;overflow-x:clip}
 
 .n-few .mk-n{display:block}.z-lo .mk{transform:scale(.72)}.z-lo .mk-n{top:30px}
 
+/* ECUAQUIMICA en azul (marca de su forma de trabajo); otras marcas en verde */
+.cp-m.e{background:#1565C0!important;color:#fff!important}
+.cp-c.ecq{box-shadow:inset 4px 0 0 #1565C0,var(--sombra)!important}
+.cp-kpi .e b{color:#1565C0!important}
+.cp-alt.e{background:rgba(21,101,192,.10)!important;box-shadow:inset 0 0 0 1.5px #1565C0!important}.cp-alt i{color:#1565C0!important}
+.cp-h.e,#sug small.ecq,.ecq-t{color:#1565C0!important}
+#catTipos [data-e].on{background:#1565C0!important;border-color:#1565C0!important;color:#fff!important}
+/* pedidos */
+.pd-c h3{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.pd-e{font-size:11.5px;font-weight:700;color:#fff;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.pd-sug{display:grid;gap:6px;margin-top:6px}.pd-sug button{display:flex;justify-content:space-between;align-items:center;gap:8px;border:0;border-radius:12px;padding:9px 12px;background:var(--fill);color:var(--txt);font:inherit;text-align:left;cursor:pointer}
+.pd-it{background:var(--card);border-radius:14px;padding:10px;margin-bottom:8px;box-shadow:var(--sombra)}.pd-it.dud{box-shadow:inset 0 0 0 2px #F59E0B}
+.pd-n{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.pd-n b{font-size:15px}
+.pd-f{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;margin-top:8px}
+.pd-f select,.pd-f input.pd-pr{min-height:40px;font-size:14px;padding:6px 10px;margin:0}
+.pd-q{display:flex;align-items:center;border-radius:12px;background:var(--fill);overflow:hidden}
+.pd-q button{border:0;background:none;width:36px;height:40px;font-size:20px;color:var(--acc);cursor:pointer}
+.pd-q input{width:52px;min-height:40px!important;text-align:center;border:0!important;background:var(--card)!important;padding:0!important;font-weight:700;margin:0}
+.pd-env{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.pd-env .btn{margin:0}
+.pd-t tr.ecq td{color:#1565C0}
+.reg-mas{margin-top:12px}.reg-mas summary{font-weight:600;color:var(--acc);padding:8px 2px;cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -1556,6 +1578,7 @@ main,.sec{max-width:100vw;overflow-x:clip}
 
 <!-- ============ CULTIVOS ============ -->
 <section id="estadSec" class="sec">
+  <button type="button" class="btn sec2 full" style="margin:0 0 12px;color:var(--acc)" onclick="irA('cultivosSec')">🌱 Ver cultivos de mis productores</button>
   <div class="filtros"><select id="esPer"><option value="mes">Este mes</option><option value="ant">Mes anterior</option><option value="anio">Este año</option><option value="todo">Todo</option></select><select id="esSuc"><option value="">Todas las sucursales</option></select></div>
   <div id="esBox"></div>
 </section>
@@ -1588,6 +1611,8 @@ main,.sec{max-width:100vw;overflow-x:clip}
     <p class="nota" id="agMapaC" style="margin:8px 4px 0"></p><p class="nota" id="agMapaN" style="margin:4px 4px 0;color:var(--rojo)"></p>
   </div>
 </section>
+<!-- ============ PEDIDOS ============ -->
+<section id="pedSec" class="sec"><div id="pedBox"></div></section>
 <!-- ============ CATÁLOGO ============ -->
 <section id="catSec" class="sec">
   <div class="buscador"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="catBus" type="search" placeholder="Buscar producto, uso o cultivo"></div>
@@ -1694,6 +1719,7 @@ main,.sec{max-width:100vw;overflow-x:clip}
 
 <fieldset><legend id="lgFotos">Observaciones y fotos</legend>
   <label>Observaciones</label><textarea id="obsGen" placeholder="Lo que vio en la finca, estado del cultivo, lo que conversó con el productor…"></textarea>
+  <label>Novedades de la visita (opcional) · agregue la foto abajo</label><div class="chk" id="novedV"><label><input type="checkbox" value="Lluvia">Lluvia</label><label><input type="checkbox" value="Productor ausente">Productor ausente</label><label><input type="checkbox" value="Vía cerrada o derrumbe">Vía cerrada o derrumbe</label><label><input type="checkbox" value="Río crecido">Río crecido</label><label><input type="checkbox" value="Corte de luz">Corte de luz</label><label><input type="checkbox" value="Sin señal">Sin señal</label></div><input type="text" id="noved" hidden><input type="text" id="novedO" placeholder="Otra novedad. Ej.: paro de transporte, finca inundada" style="margin-top:10px">
   <label class="btn sec2 full" style="margin-top:12px;color:var(--acc)"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar o elegir fotos<input type="file" id="inFoto" accept="image/*" multiple hidden></label>
   <div class="fotos" id="fotos"></div>
   <div class="voz" id="vozV"></div>
@@ -1878,7 +1904,7 @@ const minutos=(a,b)=>{if(!a||!b)return 0;const[h1,m1]=a.split(':').map(Number),[
 const fmtDur=m=>m?(Math.floor(m/60)?Math.floor(m/60)+' h ':'')+(m%60?m%60+' min':''):'';
 const nomCult=c=>c.cultivo==='Otro'?(c.otro||'Otro'):c.cultivo;
 const opts=(arr,sel)=>arr.map(x=>`<option${x===sel?' selected':''}>${x}</option>`).join('');
-const CAMPOS=['fecha','horaInicio','horaFin','sucursal','tipo','acomp','productor','telefono','canton','comunidad','lat','lon','alt','prec','proxima','compromiso','obsGen'];
+const CAMPOS=['fecha','horaInicio','horaFin','sucursal','tipo','acomp','productor','telefono','canton','comunidad','lat','lon','alt','prec','proxima','compromiso','obsGen','noved','novedO'];
 
 /* ---------- Pestañas ---------- */
 const TIT={estadSec:'Estadísticas',kitsCtl:'Control de kits',pendSec:'Pendientes',actsSec:'Actividades',perfilSec:'Mi perfil',cultivosSec:'Cultivos',productores:'Productores',inicio:'Inicio',nueva:'Nueva visita',lista:'Mis visitas',datos:'Informe',mod:''};
@@ -1895,7 +1921,7 @@ function irA(t,titulo){secAct=t;document.documentElement.classList.toggle('sin-t
   document.querySelectorAll('.sec').forEach(x=>x.classList.toggle('act',x.id===t));
   $('#btnBack').hidden=t==='inicio';
   $('#barra').style.visibility=(t==='nueva'||(t==='mod'&&modVista==='form'))?'visible':'hidden';
-  if(t==='inicio')pintarInicio();if(t==='productores')pintarProductores();if(t==='cultivosSec')pintarCultivos();if(t==='perfilSec')pintarPerfil();if(t==='lista')pintarLista();if(t==='actsSec')pintarActs();if(t==='pendSec')pintarPend();if(t==='kitsCtl')pintarKitsCtl();if(t==='estadSec')pintarEstad();if(t==='agendaSec')pintarAgenda();if(t==='catSec')pintarCatalogo();if(t==='datos')pintarResumen();window.scrollTo(0,0)}
+  if(t==='inicio')pintarInicio();if(t==='productores')pintarProductores();if(t==='cultivosSec')pintarCultivos();if(t==='perfilSec')pintarPerfil();if(t==='lista')pintarLista();if(t==='actsSec')pintarActs();if(t==='pendSec')pintarPend();if(t==='kitsCtl')pintarKitsCtl();if(t==='estadSec')pintarEstad();if(t==='agendaSec')pintarAgenda();if(t==='catSec')pintarCatalogo();if(t==='pedSec')pintarPedidos();if(t==='datos')pintarResumen();window.scrollTo(0,0)}
 $('#btnBack').onclick=()=>irA('inicio');
 
 /* ---------- Horas ---------- */
@@ -2245,14 +2271,14 @@ kits:'<path d="M3.5 8.5L12 4l8.5 4.5v8L12 21l-8.5-4.5z"/><path d="M3.5 8.5L12 13
  prods:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.7.8 2.8 2.6 3 5.2"/>'};
 const F_FH=[{k:'fecha',l:'Fecha',ty:'date',req:1},{k:'hi',l:'Hora de inicio',ty:'time',req:1},{k:'hf',l:'Hora de fin',ty:'time'}];
 const MODS={
- percha:{t:'Atención a clientes',g:'percha',c:'#2E7D4F,#1F5C38',titulo:a=>a.libre?'Día libre':'Atención a clientes · '+(a.sucursal||''),
+ percha:{t:'Atención a clientes',g:'percha',c:'#2E7D4F,#1F5C38',titulo:a=>a.libre?'Día libre':'Atención a clientes · '+(a.sucursal||''),fotos:1,
   campos:[{k:'libre',ty:'libre'},
    {k:'lib_de',l:'Desde',ty:'date',half:1,keep:1,dep:{k:'libre',v:'1'}},{k:'lib_ha',l:'Hasta',ty:'date',half:1,keep:1,dep:{k:'libre',v:'1'}},
    {k:'lib_mot',l:'Motivo (opcional)',ty:'text',ph:'Ej.: día libre por turno de fin de semana, vacaciones, feriado',keep:1,dep:{k:'libre',v:'1'}},
    ...F_FH,{k:'sucursal',l:'Sucursal',ty:'suc',req:1},
    {k:'acts',l:'Actividades realizadas',ty:'chips',op:['Atención a clientes','Asesoría técnica en mostrador','Exhibición y orden de percha','Revisión de inventario','Capacitación a vendedores','Toma de pedidos','Material POP']},
    {k:'clientes',l:'Clientes atendidos',ty:'num',half:1},{k:'consultas',l:'Consultas técnicas',ty:'num',half:1},
-   {k:'prods',l:'Productos promocionados',ty:'text',ph:'Ej.: Engeo, Ultrasol K'},{k:'pends',l:'Acuerdos o pendientes',ty:'pends'},{k:'obs',l:'Observaciones',ty:'area'}]},
+   {k:'prods',l:'Productos promocionados',ty:'text',ph:'Ej.: Engeo, Ultrasol K'},{k:'pends',l:'Acuerdos o pendientes',ty:'pends'},{k:'obs',l:'Observaciones',ty:'area'},{k:'noved',l:'Novedades del día (opcional) · agregue la foto abajo',ty:'chips',op:['Lluvia','Poca afluencia de clientes','Corte de luz','Vía cerrada o derrumbe','Feriado o fiesta local']},{k:'noved_o',l:'Otra novedad',ty:'text',ph:'Ej.: inundación en la vía, paro de transporte'}]},
  charla:{t:'Charla a productores',g:'charla',c:'#2F6FB3,#1E4F86',titulo:a=>a.tema||'Charla técnica',fotos:1,
   campos:[...F_FH,{k:'sucursal',l:'Sucursal de referencia',ty:'suc'},{k:'lugar',l:'Lugar / comunidad',ty:'text',req:1},
    {k:'tema',l:'Tema',ty:'text',req:1,ph:'Ej.: Manejo de antracnosis en pitahaya'},{k:'cultivo',l:'Cultivo',ty:'cult',half:1},{k:'asist',l:'N.º de asistentes',ty:'num',half:1},
@@ -2443,8 +2469,7 @@ function pintarInicio(){pintarAvatar();{const h=hoy(),n=cache.filter(v=>v.fecha=
   const dias=[...Array(7)].map((_,i)=>sumarDias(h0,i-6)),AG=itemsAgenda(),nD=dias.map(d=>AG.filter(x=>x.f===d&&x.tipo!=='Día libre').length),mx=Math.max(1,...nD),tot=nD.reduce((a,b)=>a+b,0);
   const L1=['D','L','M','M','J','V','S'];
   $('#home').innerHTML=`<div class="home-h">Accesos rápidos</div><div class="qk">${qk}</div>
-   <div class="sem"><h3>Últimos 7 días <b>${tot} registro${tot!==1?'s':''}</b></h3><div class="sem-g">${dias.map((d,i)=>`<button type="button" class="sem-d${d===h0?' es-hoy':''}" data-d="${d}"><i style="height:${nD[i]?Math.max(8,nD[i]/mx*66):4}px;${nD[i]?'':'opacity:.25'}"></i><em>${nD[i]||''}</em><span>${L1[new Date(d+'T12:00:00').getDay()]}</span></button>`).join('')}</div></div>
-   <div class="cons c6">${[['lista','Mis visitas','lista'],['productores','Productores','prods'],['catSec','Catálogo','catal'],['kitsCtl','Control de kits','kitsctl'],['estadSec','Estadísticas','stats'],['cultivosSec','Cultivos','cult']].map(([k,t,g])=>`<button type="button" data-c="${k}">${svgG(g)}${t}</button>`).join('')}</div>`;
+   <div class="cons c6">${[['lista','Mis visitas','lista'],['productores','Productores','prods'],['pedSec','Pedidos','pedido'],['catSec','Catálogo','catal'],['kitsCtl','Control de kits','kitsctl'],['estadSec','Estadísticas','stats']].map(([k,t,g])=>`<button type="button" data-c="${k}">${svgG(g)}${t}</button>`).join('')}</div>`;
   $('#home').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>irRegistro(b.dataset.q));
   $('#home').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>irA(b.dataset.c));
   $('#home').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{$('#aPer').value='dia';$('#aDia').value=b.dataset.d;$('#aPer').onchange();irA('actsSec')});
@@ -2582,7 +2607,7 @@ async function guardarMod(){const m=MODS[modK],f=$('#fm');reqKits();modoLibre();
   try{await guardarA(r);await recargarA();borrBorrar('m-'+modK);toast(modEdit?'Registro actualizado ✔':'Registro guardado ✔');nuevoMod();verVista('hist')}catch(e){alert('Error al guardar: '+e.message)}}
 function resumenAct(a,sinPend){const m=MODS[a.mod];if(!m)return'';if(a.libre)return txtLibre(a);const x=[];
   if(a.mod==='percha'){const solo=(a.acts||[]).length===1&&esKit(a);const kd=solo?[a.kit_lugar?'Lugar: '+a.kit_lugar:'',a.kit_acomp?'Acompañante: '+a.kit_acomp:''].filter(Boolean).join(' · '):'Kits agrícolas'+(a.kit_lugar?' en '+a.kit_lugar:'')+(a.kit_acomp?' con '+a.kit_acomp:'');
-    if((a.acts||[]).length){const t=a.acts.map(z=>z==='Kits agrícolas'?kd:z).filter(Boolean).join(', ');if(t)x.push(t)}if(a.clientes)x.push(a.clientes+' clientes');if(a.consultas)x.push(a.consultas+' consultas');
+    if((a.acts||[]).length){const t=a.acts.map(z=>z==='Kits agrícolas'?kd:z).filter(Boolean).join(', ');if(t)x.push(t)}if(a.clientes)x.push(a.clientes+' clientes');if(a.consultas)x.push(a.consultas+' consultas');{const nv=[...(a.noved||[]),a.noved_o].filter(Boolean);if(nv.length)x.push('Novedad: '+nv.join(', '))}
 }
   if(a.mod==='charla'){x.push(a.lugar);if(a.cultivo)x.push(a.cultivo);if(a.asist)x.push(a.asist+' asistentes');if(a.org)x.push(a.org)}
   if(a.mod==='ensayo'){if(a.productor)x.push(a.productor);if(a.cultivo)x.push(a.cultivo);x.push(tratsEnsayo(a).map(t=>t.testigo?t.nombre+(/testigo/i.test(t.nombre)?'':' (testigo)'):t.nombre+': '+(t.productos.map(p=>p.nom+(p.dosis?' '+p.dosis:'')+(p.para?' '+p.para.replace('para ','/ '):'')).join(' + '))).join(' · '));if(a.estado)x.push(a.estado)}
@@ -2753,10 +2778,10 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='13.2';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='13.6';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
-const PERFIL_DEF={nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
-  telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Logroño','Méndez','Limón Indanza','Gualaquiza'],foto:'',meta:''};
+const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
+  telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
 let PERFIL={...PERFIL_DEF};
 const firmaNom=()=>{const n=(PERFIL.nombre||'').trim().split(/\s+/);const corto=n.length>=4?[n[0],n[2],n[3]].join(' '):n.join(' ');return((PERFIL.titulo?PERFIL.titulo+' ':'')+corto).trim()};
 const firmaCorta=()=>{const n=(PERFIL.nombre||'').trim().split(/\s+/);return((PERFIL.titulo?PERFIL.titulo+' ':'')+[n[0],n.length>=4?n[2]:n[1]].filter(Boolean).join(' ')).trim()};
@@ -3433,7 +3458,7 @@ function informe(mes){const P=typeof mes==='string'?{...perDe(mes),t:'mes',txt:n
   const cul={};D.V.forEach(v=>(v.cultivos||[]).forEach(c=>{const n=nomCult(c);cul[n]=cul[n]||{v:0,p:new Set(),ha:0};cul[n].v++;cul[n].p.add(key(v.productor))}));
   Object.entries(area).forEach(([k,ha])=>{const c=k.split('|')[1];if(cul[c])cul[c].ha+=ha});
   // registro diario
-  const items=[...D.V.map(v=>({f:v.fecha,hi:v.horaInicio,hf:v.horaFin,tipo:'Visita de campo',suc:v.sucursal,det:[v.productor,(t=>t?'Tel. '+t:'')(v.telefono||(cache.find(x=>x.telefono&&key(x.productor)===key(v.productor))||{}).telefono||''),(v.cultivos||[]).map(c=>nomCult(c)+(c.area?' '+fmtArea(c):'')).join(', '),(v.comunidad||'').split('\n')[0]].filter(Boolean).join(' · '),obs:[v.obsGen,...(v.cultivos||[]).flatMap(c=>[c.obs,...(c.tratamientos||[]).map(t=>t.obs)])].filter(x=>x&&String(x).trim()).join('. ')})),
+  const items=[...D.V.map(v=>({f:v.fecha,hi:v.horaInicio,hf:v.horaFin,tipo:'Visita de campo',suc:v.sucursal,det:[v.productor,(t=>t?'Tel. '+t:'')(v.telefono||(cache.find(x=>x.telefono&&key(x.productor)===key(v.productor))||{}).telefono||''),(v.cultivos||[]).map(c=>nomCult(c)+(c.area?' '+fmtArea(c):'')).join(', '),(v.comunidad||'').split('\n')[0]].filter(Boolean).join(' · '),obs:[novTxt(v),v.obsGen,...(v.cultivos||[]).flatMap(c=>[c.obs,...(c.tratamientos||[]).map(t=>t.obs)])].filter(x=>x&&String(x).trim()).join('. ')})),
     ...D.A.flatMap(a=>{if(a.libre){const T=diasDe(a);return T.filter(f=>enPer(f,P)).map(f=>({f,hi:'',hf:'',tipo:'Día libre',suc:'',det:[a.lib_mot||'',T.length>1?'día '+(T.indexOf(f)+1)+' de '+T.length+' (del '+fmtF(a.lib_de)+' al '+fmtF(a.lib_ha)+')':''].filter(Boolean).join(' · ')}))}
       return[{f:a.fecha,hi:hAct(a)[0],hf:hAct(a)[1],tipo:a.mod==='evento'?(a.titulo||'Evento'):tAct(a),suc:a.sucursal,det:[MODS[a.mod]&&a.mod!=='percha'&&a.mod!=='evento'&&a.mod!=='kits'?MODS[a.mod].titulo(a):'',resumenAct(a)].filter(Boolean).join(' · '),obs:a.mod==='imprev'?'':[a.obs,a.resultado].filter(x=>x&&String(x).trim()).join('. ')}]})]
     .sort((a,b)=>(a.f+(a.hi||'')).localeCompare(b.f+(b.hi||'')));
@@ -3456,7 +3481,7 @@ function informe(mes){const P=typeof mes==='string'?{...perDe(mes),t:'mes',txt:n
   ${Object.keys(cul).length?H('Cultivos atendidos en visitas')+`<div class="tw"><table><tr><th>Cultivo</th><th class="n">Visitas</th><th class="n">Productores</th><th class="n">Hectáreas</th></tr>${Object.entries(cul).sort((a,b)=>b[1].v-a[1].v).map(([k,o])=>`<tr><td>${esc(k)}</td><td class="n">${o.v}</td><td class="n">${o.p.size}</td><td class="n">${n1(o.ha)}</td></tr>`).join('')}</table></div>`:''}
   ${items.length?H('Registro diario de actividades'):''}
   ${Object.entries(porDia).map(([f,L])=>`<div class="dia"><h5>${nomDia(f)}</h5>${L.map(x=>`<div class="act"><span class="h">${esc(x.hi||'')}${x.hf?'–'+esc(x.hf):''}</span><span><b>${esc(x.tipo)}</b>${x.suc?' · '+esc(x.suc):''}${x.det?'<br>'+esc(x.det):''}${x.obs?`<br><i class="obs">Obs.: ${esc(x.obs)}</i>`:''}</span></div>`).join('')}</div>`).join('')}
-  ${(()=>{const F=[];D.V.forEach(v=>{if((v.fotos||[]).length)F.push({f:v.fotos[0],fe:v.fecha,h:v.horaInicio||'',t:['Visita',v.productor,v.sucursal].filter(Boolean).join(' · ')});});
+  ${(()=>{const F=[];D.V.forEach(v=>{if((v.fotos||[]).length)F.push({f:v.fotos[0],fe:v.fecha,h:v.horaInicio||'',t:['Visita',v.productor,v.sucursal,novTxt(v)].filter(Boolean).join(' · ')});});
     D.A.forEach(a=>{if(!(a.fotos||[]).length)return;F.push({f:a.fotos[0],fe:a.fecha,h:hAct(a)[0],t:capEvid(a)})});
     if(!F.length)return'';F.sort((a,b)=>(a.fe+a.h).localeCompare(b.fe+b.h));
     return H('Evidencia fotográfica')+`<div class="evid">${F.map(x=>`<figure><img src="${x.f}" alt=""><figcaption><b>${fmtF(x.fe)}</b> · ${esc(x.t)}</figcaption></figure>`).join('')}</div>`})()}
@@ -3508,9 +3533,9 @@ function csvDe(lista,nombre){if(!lista.length)return toast('No hay visitas');
     c.labores,fmtF(v.proxima),v.compromiso,v.obsGen,(v.fotos||[]).length].map(q).join(';'))}));
   descargar(nombre,'\ufeff'+[cab.map(q).join(';'),...filas].join('\r\n'),'text/csv;charset=utf-8');toast('Archivo Excel generado')}
 $('#expCsv').onclick=()=>csvDe(cache,`Visitas_AGROLEON_${hoy()}.csv`);
-$('#expJson').onclick=()=>{descargar(`Respaldo_AGROLEON_${hoy()}.json`,JSON.stringify({app:'visitasAgroleon',v:3,fecha:new Date().toISOString(),visitas:cache,actividades:acts,perfil:PERFIL,catalogo:CATP,ruta:RUTA,kitsFact:{filas:FACT,meta:FMETA},kitsPagos:PAGOS}),'application/json');toast('Respaldo generado')};
+$('#expJson').onclick=()=>{descargar(`Respaldo_AGROLEON_${hoy()}.json`,JSON.stringify({app:'visitasAgroleon',v:3,fecha:new Date().toISOString(),visitas:cache,actividades:acts,perfil:PERFIL,catalogo:CATP,ruta:RUTA,kitsFact:{filas:FACT,meta:FMETA},kitsPagos:PAGOS,pedidos:PEDIDOS}),'application/json');toast('Respaldo generado')};
 $('#impJson').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d&&d.tipo==='kitsFact'){toast(await importarFact(d));e.target.value='';return}const vs=d.visitas||d;let n=0;
-  for(const v of (Array.isArray(vs)?vs:[])){if(v&&v.id&&v.productor){await guardarDB(v);n++}}let na=0;for(const a of (d.actividades||[])){if(a&&a.id&&a.mod){await guardarA(a);na++}}if(d.perfil){PERFIL={...PERFIL_DEF,...d.perfil};await guardarPerfil();aplicarSol()}if(Array.isArray(d.catalogo)&&d.catalogo.length){d.catalogo.forEach(p=>{if(p&&p.nom&&!CATP.some(x=>normNom(x.nom)===normNom(p.nom)))CATP.push(p)});await guardarCat()}if(d.ruta&&typeof d.ruta==='object'){RUTA={...d.ruta,...RUTA};await guardarRuta()}if(d.kitsFact&&Array.isArray(d.kitsFact.filas)&&!FACT.length){FACT=d.kitsFact.filas;FMETA=d.kitsFact.meta||{};await guardarFact()}if(Array.isArray(d.kitsPagos)&&!PAGOS.length){PAGOS=d.kitsPagos;await guardarPagos()}await recargar();await recargarA();pintarResumen();toast(`${n} visitas y ${na} actividades restauradas`)}catch(x){alert('Archivo no válido')}e.target.value=''};
+  for(const v of (Array.isArray(vs)?vs:[])){if(v&&v.id&&v.productor){await guardarDB(v);n++}}let na=0;for(const a of (d.actividades||[])){if(a&&a.id&&a.mod){await guardarA(a);na++}}if(d.perfil){PERFIL={...PERFIL_DEF,...d.perfil};await guardarPerfil();aplicarSol()}if(Array.isArray(d.catalogo)&&d.catalogo.length){d.catalogo.forEach(p=>{if(p&&p.nom&&!CATP.some(x=>normNom(x.nom)===normNom(p.nom)))CATP.push(p)});await guardarCat()}if(d.ruta&&typeof d.ruta==='object'){RUTA={...d.ruta,...RUTA};await guardarRuta()}if(d.kitsFact&&Array.isArray(d.kitsFact.filas)&&!FACT.length){FACT=d.kitsFact.filas;FMETA=d.kitsFact.meta||{};await guardarFact()}if(Array.isArray(d.kitsPagos)&&!PAGOS.length){PAGOS=d.kitsPagos;await guardarPagos()}if(Array.isArray(d.pedidos)&&!PEDIDOS.length){PEDIDOS=d.pedidos;await guardarPed()}await recargar();await recargarA();pintarResumen();toast(`${n} visitas y ${na} actividades restauradas`)}catch(x){alert('Archivo no válido')}e.target.value=''};
 
 /* ---------- Inicio ---------- */
 async function migrarKits(){for(const a of acts.filter(a=>a.mod==='percha'&&(a.acts||[]).includes('Kits agrícolas'))){
@@ -3583,7 +3608,8 @@ const diasEntre=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00
 const fmtDia=f=>{const d=new Date(f+'T12:00:00');return DSEM[(d.getDay()+6)%7]+' '+d.getDate()+' de '+MESL[d.getMonth()]};
 const lunesDe=f=>{const d=new Date(f+'T12:00:00');return sumarDias(f,-((d.getDay()+6)%7))};
 let RUTA={},CATP=[];
-async function initV12(){try{const r=await borrLeer('ruta');RUTA=r&&r.dias||{};const c=await borrLeer('catalogo');CATP=c&&Array.isArray(c.lista)?c.lista:[];await cargarFact()}catch(e){}aplicarSol()}
+async function initV12(){try{const r=await borrLeer('ruta');RUTA=r&&r.dias||{};const c=await borrLeer('catalogo');CATP=c&&Array.isArray(c.lista)?c.lista:[];await cargarFact();const pd=await borrLeer('pedidos');PEDIDOS=pd&&Array.isArray(pd.lista)?pd.lista:[];
+  if(!PERFIL.sucs10){const S=new Set(PERFIL.sucursales||[]);['Santa Ana (Macas)','Yantzaza'].forEach(x=>S.add(x));PERFIL.sucursales=SUCS.filter(x=>S.has(x));PERFIL.sucs10=1;await guardarPerfil()}}catch(e){}aplicarSol()}
 
 /* ---------- Ficha rápida de cada productor (para agenda y mapa) ---------- */
 function infoProd(g){const R=g.regs.filter(v=>!v.importado),V=R.filter(v=>!v.remota),u=R[0]||g.regs[0];
@@ -3618,7 +3644,7 @@ function agHacer(){const h=hoy(),h7=sumarDias(h,7),A=grupos().map(infoProd),P=A.
     :`<div class="vacio">No tiene visitas programadas.<br>Se agregan solas al poner <b>Próxima visita</b> cuando registra una visita, o planifique su ruta en <b>Semana</b>.</div>`}`;
   ligarAg($('#agBox'),A)}
 async function guardarRuta(){const lim=sumarDias(hoy(),-90);Object.keys(RUTA).forEach(d=>{const r=RUTA[d];if(d<lim||(!r.suc&&!(r.prods||[]).length&&!(r.acts||[]).length&&!r.libre&&!r.nota))delete RUTA[d]});await borrGuardar('ruta',{dias:RUTA})}
-const ACT_RUTA=['Percha','Organizar pedidos','Visitas de campo','Toma de pedidos','Charla a productores','Entrega de kits','Facturación de kits','Evento / activación','Capacitación','Reunión','Oficina'];
+const ACT_RUTA=['Percha','Organizar pedidos','Visitas de campo','Toma de pedidos','Charla a productores','Entrega de kits','Facturación de kits','Evento / activación','Capacitación','Reunión','Oficina','Chequeo de vehículo','Lavado de vehículo'];
 const DCORTO=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
 const txtRuta=r=>!r?'':r.libre?'Día libre':[r.suc,(r.acts||[]).join(', ')].filter(Boolean).join(': ');
 const diaCorto=d=>{const x=new Date(d+'T12:00:00');return DCORTO[(x.getDay()+6)%7]+' '+x.getDate()};
@@ -3689,13 +3715,31 @@ function enviarRuta(L0){let n=7;
   $('#enN').onclick=e=>{const b=e.target.closest('button');if(!b)return;n=+b.dataset.v;$('#enN').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));prev()};
   $('#enWa').onclick=()=>{const L=dias().map(linea);if(!L.length)return toast('No hay días planificados');
     compartirTexto([`*Planificación de ruta · ${rango()}*`,`${firmaNom()} · ${PERFIL.cargo||'Promotor'} ${PERFIL.empresa||'ECUAQUIMICA'}`.trim(),'',...L.map(l=>`*${l.dia}* · ${l.suc==='—'?'':l.suc+': '}${l.act}${l.obs?'\n   '+l.obs:''}`)].join('\n'))};
-  $('#enPdf').onclick=()=>{const L=dias().map(linea);if(!L.length)return toast('No hay días planificados');const h=document.createElement('div');h.className='hoja';
-    h.innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Planificación de ruta</h2><div style="font-size:13px">${rango()} · ${esc(firmaNom())}</div></div><img class="lgE" src="${LOGO_E}" alt=""></div>
-     <div class="cuerpo"><table><tr><th>Día</th><th>Sucursal</th><th>Actividades</th><th>Observación</th></tr>${L.map(l=>`<tr><td>${l.dia}</td><td>${esc(l.suc)}</td><td>${esc(l.act)}</td><td>${esc(l.obs)}</td></tr>`).join('')}</table>
-     <div class="firma" style="display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:70px;text-align:center;font-size:13px">
-      <div style="border-top:1px solid #000;padding-top:6px"><b>${esc(firmaNom())}</b><br>${esc(PERFIL.cargo||'')} · ${esc(PERFIL.empresa||'')}</div>
-      <div style="border-top:1px solid #000;padding-top:6px"><b>Recibido</b><br>AGROLEON</div></div></div>`;
-    compartirPDF(h,`Ruta_${L0}.pdf`)};
+  $('#enPdf').onclick=()=>{const D=dias();if(!D.length)return toast('No hay días planificados');const h=document.createElement('div');h.className='hoja';
+    const MC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],V='#2E5E3F';
+    const lab=D.filter(d=>!RUTA[d].libre),lib=D.filter(d=>RUTA[d].libre),sucs=[...new Set(lab.map(d=>RUTA[d].suc).filter(Boolean))];
+    const caja=(n,t)=>`<div style="flex:1;background:#F1F6F2;border-radius:14px;padding:12px 14px"><div style="font-size:26px;font-weight:800;color:${V};line-height:1.1">${n}</div><div style="font-size:12px;color:#4A5D50;margin-top:2px">${t}</div></div>`;
+    const dia=d=>{const r=RUTA[d],x=new Date(d+'T12:00:00'),lb=!!r.libre;
+      return`<div class="dia" style="display:grid;grid-template-columns:86px 1fr;gap:14px;align-items:stretch;margin-top:12px;page-break-inside:avoid">
+       <div style="border-radius:14px;background:${lb?'#E3F2E6':V};color:${lb?V:'#fff'};text-align:center;padding:10px 4px;display:flex;flex-direction:column;justify-content:center">
+        <div style="font-size:12px;font-weight:700;letter-spacing:.08em">${DSEM[(x.getDay()+6)%7].slice(0,3).toUpperCase()}</div><div style="font-size:30px;font-weight:800;line-height:1.05">${p2(x.getDate())}</div><div style="font-size:12px;opacity:.85">${MC[x.getMonth()]}</div></div>
+       <div style="border:1.5px solid ${lb?'#BFDCC6':'#DCE6DE'};border-radius:14px;padding:12px 16px;background:${lb?'#F6FBF7':'#fff'}">
+        ${lb?`<div style="font-size:18px;font-weight:800;color:${V}">🌴 Día libre</div>`
+         :`<div style="font-size:18px;font-weight:800;color:#1C2B21">${r.suc?'📍 '+esc(r.suc):'Sin sucursal'}</div>
+          ${(r.acts||[]).length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${r.acts.map(a=>`<span style="background:#E6F0E8;color:${V};border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700">${esc(a)}</span>`).join('')}</div>`:''}
+          ${(r.prods||[]).length?`<div style="margin-top:8px;font-size:13.5px;color:#33463A"><b>Visitas:</b> ${r.prods.map(esc).join(', ')}</div>`:''}`}
+        ${r.nota?`<div style="margin-top:6px;font-size:13px;color:#5E6E63;font-style:italic">${esc(r.nota)}</div>`:''}</div></div>`};
+    h.innerHTML=`<div style="padding:4px 6px 10px;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1C2B21">
+     <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;border-radius:18px;background:linear-gradient(135deg,#1F4A30,${V} 60%,#3F7A52);color:#fff">
+      <img src="${LOGO_A}" alt="" style="height:62px;width:auto;background:#fff;border-radius:50%;padding:3px">
+      <div style="text-align:center;flex:1"><div style="font-size:12px;font-weight:800;letter-spacing:.18em;opacity:.85">PLANIFICACIÓN DE RUTA</div>
+       <div style="font-size:24px;font-weight:800;margin-top:2px">${esc(rango())} de ${new Date(L0+'T12:00:00').getFullYear()}</div>
+       <div style="font-size:13px;opacity:.85;margin-top:3px">${esc(firmaNom())} · ${esc(PERFIL.cargo||'')} ${esc(PERFIL.empresa||'')}</div></div>
+      <img src="${LOGO_E}" alt="" style="height:30px;width:auto"></div>
+     <div style="display:flex;gap:10px;margin-top:16px">${caja(lab.length,'Días de trabajo')}${caja(sucs.length,sucs.length?esc(sucs.join(' · ')):'Sucursales')}${caja(lib.length,'Días libres')}</div>
+     ${D.map(dia).join('')}
+     <div style="margin-top:18px;padding-top:10px;border-top:1px solid #DCE6DE;font-size:11.5px;color:#8A988E;text-align:center">AGROLEON · Generado el ${fmtF(hoy())}</div></div>`;
+    compartirPDF(h,`Ruta_${rango().replace(/\s+/g,'_')}.pdf`)};
   prev();$('#mCult').style.display='block';$('#mCult').scrollTop=0}
 
 async function compartirTexto(t){if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}
@@ -3924,7 +3968,7 @@ function verProducto(nom){const p=prodBase(nom);if(!p){const i=CATP.findIndex(x=
   const fila=(t,x)=>x?`<tr><th>${t}</th><td>${x}</td></tr>`:'';
   const chips=(L,cls)=>L.map(x=>`<button type="button" class="cp-alt${esEcq(x.m)?' e':''}" data-n="${esc(x.n)}"><b>${esc(x.n)}<i>${A.mismo.includes(x)?'mismo ingrediente':'mismo grupo'}</i></b><small>${esc(x.m)}${x.ia?' · '+esc(x.ia):''}</small></button>`).join('');
   const altE=[...A.mismo,...A.grupo].filter(x=>esEcq(x.m)),altO=A.mismo.filter(x=>!esEcq(x.m));
-  $('#perfilC').innerHTML=`<div class="cab"><span class="xp-ico" style="width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(160deg,${ecq?'#1F8F5A,#0B5A35':'#7C3AED,#4C1D95'})">${svgG('catal')}</span><div><h2>${esc(p.n)}</h2><div style="font-size:13px">${esc(p.m)} · ${esc(p.c)}</div></div></div>
+  $('#perfilC').innerHTML=`<div class="cab"><span class="xp-ico" style="width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(160deg,${ecq?'#1E7FD6,#0D4A8C':'#3B8C57,#1F5C38'})">${svgG('catal')}</span><div><h2>${esc(p.n)}</h2><div style="font-size:13px">${esc(p.m)} · ${esc(p.c)}</div></div></div>
    <div class="cuerpo">${p.g?`<div class="cp-g" style="margin-top:4px">${esc(p.g)}</div>`:''}
     <table class="cp-tb">${fila(p.k?'Composición':'Ingrediente activo','<b>'+esc(p.ia||'')+'</b>')}${fila('Formulación',esc(p.f||''))}${fila(p.k?'Función':'Modo de acción',esc(p.mo||''))}
      ${fila('Uso',esc(p.u||''))}${fila('Toxicología',toxHTML(p.t))}${fila('Presentaciones','<b>'+esc(p.p||'')+'</b>')}</table>
@@ -4384,7 +4428,7 @@ function abrirMiInicio(){const R=REG.map(([k,t,g,c])=>{const m=MODS[k]||{};retur
 {const _pI=pintarInicio;pintarInicio=function(){_pI();const home=$('#home');if(!home)return;const h=hoy(),A=grupos().map(infoProd),P=A.filter(I=>I.prox&&I.prox<=h),at=P.filter(I=>I.prox<h).length,hy=P.length-at,r=RUTA[h],nr=r?(r.prods||[]).length:0;
   const hh=home.querySelector('.home-h');if(hh&&!hh.querySelector('a'))hh.insertAdjacentHTML('beforeend','<a id="miEdit">Editar</a>');const me=$('#miEdit');if(me)me.onclick=abrirMiInicio;
   const qk=home.querySelector('.qk');if(qk){const b=document.createElement('button');b.type='button';b.className='ag-home';
-    b.innerHTML=`<span class="ah-i">${svgG('agenda')}</span><span><b>Visitas por hacer</b><small>${P.length?`${hy} para hoy${at?` · <span class="rj">${at} atrasada${at>1?'s':''}</span>`:''}`:'Nada pendiente para hoy'}${r&&txtRuta(r)?` · Hoy: ${esc(txtRuta(r))}${nr?' ('+nr+' visitas)':''}`:''}</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>`;
+    b.innerHTML=`<span class="ah-i">${svgG('agenda')}</span><span><b>Visitas por hacer</b><small>${P.length?`${hy} para hoy${at?` · <span class="rj">${at} atrasada${at>1?'s':''}</span>`:''}`:'Nada pendiente para hoy'}${r&&txtRuta(r)?` · Hoy: ${esc(txtRuta(r))}${nr?' ('+nr+' visitas)':''}`:''}</small>${(()=>{const K=todasFilas(),pe=K.filter(f=>!f.ent).length,C=custodia(K),sp=C.vm+C.va+C.vs;return K.length&&(pe||sp)?`<small>Kits: ${pe} por entregar${sp?` · ${money(sp)} en seguros por pagar`:''}</small>`:''})()}</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>`;
     b.onclick=()=>{agVista='hacer';irA('agendaSec')};qk.after(b)}}}
 $('#btnSol').onclick=()=>cambiarSol(!PERFIL.sol);
 $('#catBus').oninput=()=>pintarCatalogo();$('#catNuevo').onclick=()=>editarProducto(-1,{nom:$('#catBus').value.trim()});
@@ -4395,7 +4439,7 @@ function capEvid(a){const t=a.mod==='evento'?(a.titulo||'Evento'):tAct(a);let ti
   const P=[t];const add=x=>{x=String(x||'').trim();if(!x)return;const k=normNom(x);if(P.some(y=>normNom(y).includes(k)))return;P.push(x)};
   String(ti).split(' · ').forEach(add);
   if(a.mod==='kits'||esKit(a)){add(a.lugar||a.kit_lugar);add(a.programa);const n=(a.benef||[]).length||+a.nprod||0;if(n)add(n+' productor'+(n>1?'es':''));add(a.tecMag?'MAG: '+a.tecMag:'');add(a.acomp||a.kit_acomp?'Con '+(a.acomp||a.kit_acomp):'')}
-  else{add(a.tema);add(a.lugar);add(a.entidad);add(a.productor);add(a.cultivo);if(a.mod!=='percha')add(a.sucursal);const n=+a.asist||(a.personas||[]).length||0;if(n&&a.mod!=='activ')add(n+' asistentes')}
+  else{add(a.tema);add(a.lugar);add(a.entidad);add(a.productor);add(a.cultivo);if(a.mod!=='percha')add(a.sucursal);{const nv=[...(a.noved||[]),a.noved_o].filter(Boolean);if(nv.length)add('Novedad: '+nv.join(', '))}const n=+a.asist||(a.personas||[]).length||0;if(n&&a.mod!=='activ')add(n+' asistentes')}
   return P.join(' · ')}
 
 /* ---------- Eliminar productores (con confirmación) ---------- */
@@ -4425,6 +4469,114 @@ $('#buscarP').oninput=()=>pintarProductores();$('#fSucP').onchange=()=>pintarPro
 {const _aP2=abrirProductor;abrirProductor=function(k){_aP2(k);const box=$('#perfilP .cuerpo');if(!box||!grupos().some(g=>g.k===k))return;
   const b=document.createElement('button');b.type='button';b.className='lnk-limpiar noprint';b.style.color='var(--rojo)';b.textContent='🗑 Eliminar productor';
   b.onclick=()=>confirmarEliminarProd([k],()=>{$('#mProd').style.display='none';if(secAct==='productores')pintarProductores();else if(secAct==='agendaSec')pintarAgenda()});box.appendChild(b)}}
+
+/* ---------- Pedidos a AGROLEON ---------- */
+let PEDIDOS=[],pedEst='';const guardarPed=()=>borrGuardar('pedidos',{lista:PEDIDOS});
+TIT.pedSec='Pedidos';
+const PED_EST={borrador:['Borrador','#8E8E93'],enviado:['Enviado','#0A84FF'],entregado:['Entregado','#2E9D5B']};
+function presDe(nom){const b=prodBase(nom);if(!b||!b.p)return[];return[...new Set(b.p.split(/\s*[·,;]\s*|\s+-\s+/).map(x=>x.trim()).filter(Boolean))]}
+function buscarProd(q,n){q=normNom(q);if(!q)return[];const M=new Map();
+  AGL.forEach(p=>M.set(normNom(p.n),{nom:p.n,marca:p.m,ia:p.ia||''}));CATP.forEach(p=>{const k=normNom(p.nom);if(!M.has(k))M.set(k,{nom:p.nom,marca:p.marca||'',ia:p.ing||''})});
+  Object.values(memoriaProductos()).forEach(m=>{const k=normNom(m.nom);if(!M.has(k))M.set(k,{nom:m.nom,marca:'',ia:''})});
+  return[...M.values()].map(p=>{const k=normNom(p.nom),pal=k.split(/[\s-]+/);const s=k.startsWith(q)?3:pal.some(w=>w.startsWith(q))?2:k.includes(q)?1:q.length>3&&normNom(p.ia).includes(q)?.5:0;return{...p,s}})
+    .filter(p=>p.s).sort((a,b)=>b.s-a.s||(esEcq(b.marca)-esEcq(a.marca))||a.nom.localeCompare(b.nom,'es')).slice(0,n||8)}
+// Lee una lista escrita o dictada: "12 Guadaña 1 L", "Engeo 100cc x 6", "Cal agrícola 50 kg - 20"
+function leerLista(txt){return txt.split(/\n|;/).map(l=>l.replace(/^[\s•*\-–]+/,'').replace(/^\d+[.)]\s+/,'').trim()).filter(Boolean).map(l=>{let cant='',pres='';
+  const rp=/(\d+(?:[.,]\d+)?)\s*(l|lt|lts|litros?|cc|ml|kg|kilos?|g|gr|grs|gramos|lb|libras?|qq|quintal(?:es)?|sacos?|galon(?:es)?|gal)\b\.?/i;const mp=l.match(rp);
+  if(mp){pres=mp[1].replace(',','.')+' '+mp[2].toLowerCase().replace(/^(lt|lts|litros?)$/,'L').replace(/^l$/,'L').replace(/^(kilos?)$/,'kg').replace(/^(gr|grs|gramos)$/,'g');l=l.replace(mp[0],' ')}
+  let m=l.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x|u|und|unid(?:ades)?|cajas?)?\s+(.+)$/i);if(m){cant=m[1];l=m[2]}
+  else{m=l.match(/^(.+?)\s*(?:x|-|:|=)?\s*(\d+(?:[.,]\d+)?)\s*(?:u|und|unid(?:ades)?)?\s*$/i);if(m){l=m[1];cant=m[2]}}
+  l=l.replace(/\s+/g,' ').replace(/[-–:]+$/,'').trim();const c=buscarProd(l,1)[0],ok=c&&(normNom(c.nom)===normNom(l)||c.s>=2);
+  const nom=ok?c.nom:l.toUpperCase(),P=presDe(nom);if(pres&&P.length){const f=P.find(x=>normNom(x).replace(/\s/g,'')===normNom(pres).replace(/\s/g,''));if(f)pres=f}
+  return{nom,marca:ok?c.marca:'',pres,cant:String(cant||'1').replace(',','.'),dudoso:!ok}})}
+function pintarPedidos(){const L=[...PEDIDOS].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||b.num-a.num).filter(p=>!pedEst||p.estado===pedEst);
+  $('#pedBox').innerHTML=`<div class="rt-top"><button type="button" class="btn peq" id="pdN">＋ Nuevo pedido</button><button type="button" class="btn sec2 peq" id="pdP">📋 Pegar lista</button></div>
+   <div class="cs" id="pdE" style="margin-top:4px">${[['','Todos'],...Object.entries(PED_EST).map(([k,v])=>[k,v[0]])].map(([k,t])=>`<button type="button" data-v="${k}" class="${k===pedEst?'on':''}">${t} (${k?PEDIDOS.filter(p=>p.estado===k).length:PEDIDOS.length})</button>`).join('')}</div>
+   ${L.map(p=>{const e=PED_EST[p.estado]||PED_EST.borrador,ne=(p.items||[]).filter(i=>esEcq(i.marca)).length;
+     return`<div class="card pd-c" data-id="${p.id}" role="button"><h3><span>Pedido N.º ${p.num} · ${esc(p.suc||'')}</span><span class="pd-e" style="background:${e[1]}">${e[0]}</span></h3>
+      <div class="m">${fmtF(p.fecha)}${p.para?' · '+esc(p.para):''}</div><div class="m">${(p.items||[]).length} producto${(p.items||[]).length!==1?'s':''}${ne?` · <b class="ecq-t">${ne} ECUAQUIMICA</b>`:''}</div>
+      <p class="cp-u" style="margin-top:4px">${esc((p.items||[]).slice(0,4).map(i=>i.nom).join(', '))}${(p.items||[]).length>4?'…':''}</p></div>`}).join('')||'<div class="vacio">Aún no hay pedidos.<br>Cree uno con el catálogo o pegue la lista que le dictaron.</div>'}`;
+  $('#pdN').onclick=()=>editarPedido(null);$('#pdP').onclick=()=>pegarLista(null);
+  $('#pdE').onclick=e=>{const b=e.target.closest('button');if(!b)return;pedEst=b.dataset.v;pintarPedidos()};
+  $('#pedBox').querySelectorAll('[data-id]').forEach(c=>c.onclick=()=>editarPedido(PEDIDOS.find(p=>p.id===c.dataset.id)))}
+function pegarLista(ped,volver){$('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Pegar lista</h2><div style="font-size:13px">Escrita, dictada o copiada de WhatsApp</div></div></div>
+   <div class="cuerpo"><p class="nota" style="margin-top:0">Un producto por línea, con cantidad y presentación. Ejemplo:<br><i>12 Guadaña 1 L<br>Engeo 100 cc x 6<br>Cal agrícola 50 kg - 20</i></p>
+    <textarea id="plTxt" rows="9" placeholder="Pegue o dicte aquí la lista"></textarea>
+    <div class="acciones noprint" style="margin-top:12px"><button type="button" class="btn" id="plGo">Leer lista</button><button type="button" class="btn sec2" id="plNo2">Cancelar</button></div></div>`;
+  $('#plNo2').onclick=()=>volver?volver():$('#mCult').style.display='none';
+  $('#plGo').onclick=()=>{const I=leerLista($('#plTxt').value);if(!I.length)return toast('La lista está vacía');const p=ped||nuevoPed();p.items=[...(p.items||[]),...I];editarPedido(p,true);
+    const d=I.filter(i=>i.dudoso).length;toast(`${I.length} producto${I.length>1?'s':''} leído${I.length>1?'s':''}${d?' · revise '+d+' marcado'+(d>1?'s':'')+' en amarillo':''}`)};
+  $('#mCult').style.display='block';$('#mCult').scrollTop=0;setTimeout(()=>{try{$('#plTxt').focus()}catch(e){}},300)}
+function nuevoPed(){const r=RUTA[hoy()];return{id:'pd'+Date.now(),num:(PEDIDOS.reduce((m,p)=>Math.max(m,+p.num||0),0)+1),fecha:hoy(),suc:(r&&r.suc)||PERFIL.sucursales[0]||'',para:'',estado:'borrador',items:[],nota:''}}
+function editarPedido(p0,nuevo){const p=p0?JSON.parse(JSON.stringify(p0)):nuevoPed();const existe=PEDIDOS.some(x=>x.id===p.id);
+  const fila=(it,i)=>{const P=presDe(it.nom),ecq=esEcq(it.marca);return`<div class="pd-it${it.dudoso?' dud':''}" data-i="${i}"><div class="pd-n"><b>${esc(it.nom)}</b>${it.marca?`<span class="cp-m${ecq?' e':''}">${esc(it.marca)}</span>`:it.dudoso?'<span class="cp-m">no está en el catálogo</span>':''}</div>
+    <div class="pd-f">${P.length?`<select class="no-chip pd-pr">${['',...P,...(it.pres&&!P.includes(it.pres)?[it.pres]:[])].map(x=>`<option value="${esc(x)}"${x===it.pres?' selected':''}>${x||'Presentación'}</option>`).join('')}</select>`:`<input class="pd-pr" placeholder="Presentación" value="${esc(it.pres||'')}">`}
+     <div class="pd-q"><button type="button" data-d="-1">−</button><input class="pd-ca" inputmode="decimal" value="${esc(String(it.cant||'').replace('.',','))}"><button type="button" data-d="1">+</button></div><button type="button" class="xq" aria-label="Quitar">×</button></div></div>`};
+  const leer=()=>{p.suc=p.suc;p.para=$('#pdPara').value.trim();p.fecha=$('#pdFe').value||hoy();p.nota=$('#pdNo').value.trim();
+    $('#pdIts').querySelectorAll('.pd-it').forEach(r=>{const it=p.items[+r.dataset.i];if(!it)return;it.pres=r.querySelector('.pd-pr').value.trim();it.cant=String(aNum(r.querySelector('.pd-ca').value)||'').replace(',','.')})};
+  const pintIts=()=>{$('#pdIts').innerHTML=p.items.map(fila).join('')||'<p class="nota">Busque y toque productos para agregarlos.</p>';
+    $('#pdTot').textContent=`${p.items.length} producto${p.items.length!==1?'s':''}${p.items.some(i=>esEcq(i.marca))?' · '+p.items.filter(i=>esEcq(i.marca)).length+' ECUAQUIMICA':''}`;
+    $('#pdIts').querySelectorAll('.pd-it').forEach(r=>{const i=+r.dataset.i;r.querySelector('.xq').onclick=()=>{leer();p.items.splice(i,1);pintIts()};
+      r.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const c=r.querySelector('.pd-ca');const v=Math.max(0,(+aNum(c.value)||0)+(+b.dataset.d));c.value=String(v).replace('.',',')})})};
+  $('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Pedido N.º ${p.num}</h2><div style="font-size:13px">Para AGROLEON</div></div></div>
+   <div class="cuerpo"><label>Sucursal</label><div class="cs" id="pdS">${SUCS.map(s=>`<button type="button" data-v="${esc(s)}" class="${s===p.suc?'on':''}">${esc(s)}</button>`).join('')}</div>
+    <div class="fila"><div><label for="pdFe">Fecha</label><input type="date" id="pdFe" value="${esc(p.fecha)}"></div><div><label for="pdPara">Para</label><input id="pdPara" value="${esc(p.para||'')}" placeholder="Reposición o cliente"></div></div>
+    <label for="pdQ">Agregar producto</label><input id="pdQ" type="search" placeholder="Nombre o ingrediente activo" autocomplete="off"><div id="pdSug" class="pd-sug"></div>
+    <button type="button" class="lnk-limpiar" id="pdPeg" style="margin:6px 0 0;text-align:left;color:#0A84FF">📋 Pegar una lista escrita o dictada</button>
+    <h4 style="display:flex;justify-content:space-between">Productos <small id="pdTot" class="nota"></small></h4><div id="pdIts"></div>
+    <label for="pdNo">Nota</label><input id="pdNo" value="${esc(p.nota||'')}" placeholder="Opcional">
+    <label>Estado</label><div class="cs" id="pdEs">${Object.entries(PED_EST).map(([k,v])=>`<button type="button" data-v="${k}" class="${k===p.estado?'on':''}">${v[0]}</button>`).join('')}</div>
+    <div class="acciones noprint" style="margin-top:16px"><button type="button" class="btn" id="pdOk">Guardar</button><button type="button" class="btn sec2" id="pdX">Cerrar</button></div>
+    <div class="pd-env"><button type="button" class="btn sec2 peq" id="pdWa">WhatsApp</button><button type="button" class="btn sec2 peq" id="pdPdf">PDF</button><button type="button" class="btn sec2 peq" id="pdDup">Repetir</button></div>
+    ${existe?'<button type="button" class="lnk-limpiar" id="pdDel" style="color:var(--rojo)">Eliminar pedido</button>':''}</div>`;
+  pintIts();
+  $('#pdS').onclick=e=>{const b=e.target.closest('button');if(!b)return;p.suc=b.dataset.v;$('#pdS').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
+  $('#pdEs').onclick=e=>{const b=e.target.closest('button');if(!b)return;p.estado=b.dataset.v;$('#pdEs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
+  $('#pdQ').oninput=()=>{const R=buscarProd($('#pdQ').value,8);$('#pdSug').innerHTML=R.map((r,i)=>`<button type="button" data-i="${i}"><b>${esc(r.nom)}</b>${r.marca?`<span class="cp-m${esEcq(r.marca)?' e':''}">${esc(r.marca)}</span>`:''}</button>`).join('')+($('#pdQ').value.trim()?`<button type="button" data-l="1"><b>+ “${esc($('#pdQ').value.trim().toUpperCase())}”</b><span class="cp-m">otro producto</span></button>`:'');
+    $('#pdSug').querySelectorAll('button').forEach(b=>b.onclick=()=>{leer();const r=b.dataset.l?{nom:$('#pdQ').value.trim().toUpperCase(),marca:''}:R[+b.dataset.i];const P=presDe(r.nom);
+      p.items.push({nom:r.nom,marca:r.marca||'',pres:P.length===1?P[0]:'',cant:'1'});$('#pdQ').value='';$('#pdSug').innerHTML='';pintIts();
+      const last=$('#pdIts').lastElementChild;if(last){last.scrollIntoView({block:'center',behavior:'smooth'});const c=last.querySelector('.pd-ca');if(c)setTimeout(()=>c.select(),350)}})};
+  $('#pdPeg').onclick=()=>{leer();pegarLista(p,()=>editarPedido(p,true))};
+  const guardar=async()=>{leer();p.items=p.items.filter(i=>i.nom);p.items.forEach(i=>delete i.dudoso);const i=PEDIDOS.findIndex(x=>x.id===p.id);if(i>=0)PEDIDOS[i]=p;else PEDIDOS.push(p);await guardarPed()};
+  $('#pdOk').onclick=async()=>{if(!p.items.length)return toast('Agregue al menos un producto');await guardar();$('#mCult').style.display='none';toast('Pedido guardado ✔');if(secAct==='pedSec')pintarPedidos()};
+  $('#pdX').onclick=()=>{$('#mCult').style.display='none'};
+  const marcarEnv=async()=>{if(p.estado==='borrador'){p.estado='enviado';$('#pdEs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v==='enviado'))}await guardar();if(secAct==='pedSec')pintarPedidos()};
+  $('#pdWa').onclick=async()=>{leer();if(!p.items.length)return toast('El pedido está vacío');await marcarEnv();compartirTexto(textoPedido(p))};
+  $('#pdPdf').onclick=async()=>{leer();if(!p.items.length)return toast('El pedido está vacío');await marcarEnv();pdfPedido(p)};
+  $('#pdDup').onclick=()=>{leer();const n={...nuevoPed(),suc:p.suc,para:p.para,items:JSON.parse(JSON.stringify(p.items))};editarPedido(n,true);toast('Copia lista: revise cantidades y guarde')};
+  if($('#pdDel'))$('#pdDel').onclick=()=>dialogo('¿Eliminar pedido?',`Pedido N.º ${p.num} · ${p.items.length} productos`,[['Cancelar'],['Eliminar',async()=>{PEDIDOS=PEDIDOS.filter(x=>x.id!==p.id);await guardarPed();$('#mCult').style.display='none';pintarPedidos()}]]);
+  $('#mCult').style.display='block';if(!nuevo)$('#mCult').scrollTop=0}
+const textoPedido=p=>[`*PEDIDO AGROLEON N.º ${p.num}*`,`Sucursal: ${p.suc} · ${fmtF(p.fecha)}`,p.para?`Para: ${p.para}`:'','',
+  ...p.items.map((i,k)=>`${k+1}. ${i.nom}${i.pres?' · '+i.pres:''} → *${String(i.cant||'').replace('.',',')}*`),'',p.nota?'Nota: '+p.nota:'',`${firmaNom()} · ${PERFIL.cargo||''} ${PERFIL.empresa||''}`.trim()].filter((x,i,a)=>x!==''||a[i-1]!=='').join('\n');
+function pdfPedido(p){const h=document.createElement('div');h.className='hoja';
+  h.innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Pedido N.º ${p.num}</h2><div style="font-size:13px">AGROLEON · ${esc(p.suc)} · ${fmtF(p.fecha)}</div></div><img class="lgE" src="${LOGO_E}" alt=""></div>
+   <div class="cuerpo">${p.para?`<p><b>Para:</b> ${esc(p.para)}</p>`:''}
+    <table class="pd-t"><tr><th>N.º</th><th>Producto</th><th>Marca</th><th>Presentación</th><th>Cantidad</th></tr>
+    ${p.items.map((i,k)=>`<tr class="${esEcq(i.marca)?'ecq':''}"><td>${k+1}</td><td><b>${esc(i.nom)}</b></td><td>${esc(i.marca||'')}</td><td>${esc(i.pres||'')}</td><td style="text-align:center"><b>${esc(String(i.cant||'').replace('.',','))}</b></td></tr>`).join('')}</table>
+    <p style="font-size:12px;margin-top:8px">${p.items.length} productos${p.items.some(i=>esEcq(i.marca))?` · <span style="color:#1565C0;font-weight:700">en azul: ECUAQUIMICA</span>`:''}${p.nota?' · Nota: '+esc(p.nota):''}</p>
+    <div class="firma" style="display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:60px;text-align:center;font-size:13px">
+     <div style="border-top:1px solid #000;padding-top:6px"><b>${esc(firmaNom())}</b><br>Elaborado por · ${esc(PERFIL.cargo||'')}</div>
+     <div style="border-top:1px solid #000;padding-top:6px"><b>Recibido</b><br>AGROLEON ${esc(p.suc)}</div></div></div>`;
+  compartirPDF(h,`Pedido_AGROLEON_${p.num}_${p.fecha}.pdf`)}
+
+/* ---------- Simplificar: Registrar con lo diario arriba ---------- */
+const REG_DIARIO=['expres','nueva','percha','remota','kits','charla'];
+abrirRegistrar=function(){const vis=REG.filter(r=>!(PERFIL.ocultos||[]).includes(r[0])),A=vis.filter(r=>REG_DIARIO.includes(r[0])),B=vis.filter(r=>!REG_DIARIO.includes(r[0]));
+  const it=([k,t,g,c])=>{const m=MODS[k]||{};t=t||m.t;g=g||m.g;c=(c||m.c).split(',');return`<button type="button" class="reg-i" data-k="${k}"><span class="ico" style="background:linear-gradient(160deg,${c[0]},${c[1]})">${svgG(g)}</span>${t}</button>`};
+  $('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>¿Qué va a registrar?</h2><div style="font-size:13px">Un toque y empieza</div></div></div>
+   <div class="cuerpo"><div class="reg-g">${A.map(it).join('')}</div>
+    ${B.length?`<details class="reg-mas"><summary>Más actividades (${B.length})</summary><div class="reg-g">${B.map(it).join('')}</div></details>`:''}
+    <div class="acciones noprint"><button type="button" class="btn sec2" onclick="$('#mCult').style.display='none'">Cerrar</button></div></div>`;
+  $('#perfilC').querySelectorAll('.reg-i').forEach(b=>b.onclick=()=>{$('#mCult').style.display='none';irRegistro(b.dataset.k)});$('#mCult').style.display='block';$('#mCult').scrollTop=0};
+
+G.pedido='<rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4M8.5 9.5h7M8.5 13h7M8.5 16.5h4.5"/>';
+
+/* v13.6 novedades en visitas */
+function novTxt(v){const x=[v.noved,v.novedO].filter(z=>z&&String(z).trim());return x.length?'Novedad: '+x.join(', '):''}
+function novSync(){const h=$('#noved');if(!h||!$('#novedV'))return;const L=(h.value||'').split(',').map(z=>z.trim()).filter(Boolean);$('#novedV').querySelectorAll('input').forEach(c=>c.checked=L.includes(c.value))}
+(()=>{const w=$('#novedV');if(w)w.addEventListener('change',e=>{e.stopPropagation&&0;$('#noved').value=[...w.querySelectorAll('input:checked')].map(c=>c.value).join(', ');$('#noved').dispatchEvent(new Event('input',{bubbles:true}))});
+ const c0=cargar;cargar=function(){const r=c0.apply(this,arguments);novSync();return r};
+ const r0=restaurarBorradorV;restaurarBorradorV=async function(){const r=await r0.apply(this,arguments);novSync();return r}})();
 
 </script>
 <script type="text/plain" id="pdflib">/* html2canvas 1.4.1 + jsPDF 2.5.1 (MIT) – generación de PDF sin conexión */
