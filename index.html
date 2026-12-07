@@ -1547,6 +1547,18 @@ main,.sec{max-width:100vw;overflow-x:clip}
 .reg-mas{margin-top:12px}.reg-mas summary{font-weight:600;color:var(--acc);padding:8px 2px;cursor:pointer}
 
 </style>
+<style>
+.fs-nov legend{color:#B45309!important}.fs-nov legend::before{background:none!important;content:"⚠️"!important;width:auto!important;height:auto!important;font-size:12px}
+.nov-abrir{color:#B45309!important;background:#FFF4E5!important}
+.nov-box{margin-top:12px;background:#FFF8EE;border:1.5px solid #F6D3A6;border-radius:18px;padding:12px 14px 14px}
+.nov-box .nov-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#92400E;font-size:14.5px}
+.nov-box .nov-cab button{border:0;background:none;color:#C2410C;font-weight:600;font-size:14px;padding:6px 2px;cursor:pointer}
+.nov-box .chk{margin-top:6px}.nov-box input[type=text]{background:#fff}
+.nov-box .chk input:checked+*,.nov-box .chk label:has(input:checked){background:#D97706!important;color:#fff!important}
+.rec-box{margin-top:12px;background:var(--fill,#F2F5F3);border-radius:18px;padding:4px 14px 14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fs-nov legend{color:#FBBF77!important}:root:not([data-theme=light]) .nov-abrir{color:#FBBF77!important;background:rgba(251,146,60,.14)!important}
+ :root:not([data-theme=light]) .nov-box{background:rgba(251,146,60,.10);border-color:rgba(251,146,60,.35)}:root:not([data-theme=light]) .nov-box .nov-cab{color:#FBBF77}:root:not([data-theme=light]) .nov-box .nov-cab button{color:#FDBA74}:root:not([data-theme=light]) .nov-box input[type=text]{background:rgba(255,255,255,.06)}}
+</style>
 </head>
 <body>
 <div class="topbar" id="topbar"><div class="in"><button type="button" id="btnBack" hidden aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Inicio</button><img class="lgA" alt="AGROLEON"><div class="tt" id="tbTitle">Inicio</div>
@@ -1711,18 +1723,28 @@ main,.sec{max-width:100vw;overflow-x:clip}
 <div id="cultivos"></div>
 <button type="button" class="btn sec2 full" id="addCult" style="margin-top:14px"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Agregar otro cultivo de la finca</button>
 
-<fieldset><legend>Receta en foto (opcional)</legend>
+<fieldset class="fs-rec"><legend>Receta en foto <small style="text-transform:none;letter-spacing:0;font-weight:500;opacity:.8">&nbsp;opcional</small></legend>
+  <button type="button" class="btn sec2 full" id="recAbrir" style="margin-top:12px">＋ Agregar receta en foto</button><div id="recBox" class="rec-box" hidden>
   <p class="nota" style="margin-top:8px">Si escribió la receta a mano o en papel, tómele una foto. Podrá enviarla por WhatsApp igual que la receta de la app.</p>
   <label class="btn sec2 full" style="margin-top:10px;color:var(--acc)"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar foto de la receta<input type="file" id="inFotoRec" accept="image/*" multiple hidden></label>
-  <div class="fotos" id="fotosRec"></div>
+  <div class="fotos" id="fotosRec"></div></div>
 </fieldset>
 
-<fieldset><legend id="lgFotos">Observaciones y fotos</legend>
-  <label>Observaciones</label><textarea id="obsGen" placeholder="Lo que vio en la finca, estado del cultivo, lo que conversó con el productor…"></textarea>
-  <label>Novedades de la visita (opcional) · agregue la foto abajo</label><div class="chk" id="novedV"><label><input type="checkbox" value="Lluvia">Lluvia</label><label><input type="checkbox" value="Productor ausente">Productor ausente</label><label><input type="checkbox" value="Vía cerrada o derrumbe">Vía cerrada o derrumbe</label><label><input type="checkbox" value="Río crecido">Río crecido</label><label><input type="checkbox" value="Corte de luz">Corte de luz</label><label><input type="checkbox" value="Sin señal">Sin señal</label></div><input type="text" id="noved" hidden><input type="text" id="novedO" placeholder="Otra novedad. Ej.: paro de transporte, finca inundada" style="margin-top:10px">
-  <label class="btn sec2 full" style="margin-top:12px;color:var(--acc)"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar o elegir fotos<input type="file" id="inFoto" accept="image/*" multiple hidden></label>
+<fieldset><legend id="lgFotos">Observaciones</legend>
+  <textarea id="obsGen" style="margin-top:12px" placeholder="Lo que vio en la finca, estado del cultivo, lo que conversó con el productor…"></textarea>
+</fieldset>
+
+<fieldset class="fs-nov"><legend>Novedad <small style="text-transform:none;letter-spacing:0;font-weight:500;opacity:.8">&nbsp;opcional</small></legend>
+  <button type="button" class="btn sec2 full nov-abrir" id="novAbrir" style="margin-top:12px">＋ Agregar novedad <small style="font-weight:500;opacity:.75">&nbsp;(lluvia, vía cerrada…)</small></button><div id="novBox" class="nov-box" hidden><div class="nov-cab"><b>⚠️ ¿Qué pasó en la visita?</b><button type="button" id="novQuitar">Quitar</button></div><div class="chk" id="novedV"><label><input type="checkbox" value="Lluvia">Lluvia</label><label><input type="checkbox" value="Productor ausente">Productor ausente</label><label><input type="checkbox" value="Vía cerrada o derrumbe">Vía cerrada o derrumbe</label><label><input type="checkbox" value="Río crecido">Río crecido</label><label><input type="checkbox" value="Corte de luz">Corte de luz</label><label><input type="checkbox" value="Sin señal">Sin señal</label></div><input type="text" id="noved" hidden><input type="text" id="novedO" placeholder="Otra novedad. Ej.: paro de transporte, finca inundada" style="margin-top:10px"><label class="btn sec2 full" style="margin-top:10px;color:var(--acc)"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto de la novedad<input type="file" id="inFotoNov" accept="image/*" multiple hidden></label><div class="fotos" id="fotosNov"></div></div>
+</fieldset>
+
+<fieldset><legend>Fotos de la visita</legend>
+  <label class="btn sec2 full" style="margin-top:12px;color:var(--acc)"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tomar foto de la visita<input type="file" id="inFoto" accept="image/*" multiple hidden></label>
   <div class="fotos" id="fotos"></div>
-  <div class="voz" id="vozV"></div>
+</fieldset>
+
+<fieldset><legend>Nota de voz</legend>
+  <div class="voz" id="vozV" style="margin-top:12px"></div>
 </fieldset>
 <fieldset><legend>Seguimiento</legend>
   <div class="fila">
@@ -1911,7 +1933,7 @@ const TIT={estadSec:'Estadísticas',kitsCtl:'Control de kits',pendSec:'Pendiente
 let secAct='inicio',modoV='visita';
 function setModo(m){modoV=m;const r=m==='remota';$('#f').classList.toggle('remota',r);$('#avisoRem').hidden=!r;
   $('#horaInicio').required=false;$('#lgDatos').textContent=r?'Fecha de la consulta':'Datos de la visita';
-  $('#lgFotos').textContent=r?'Observaciones y fotos enviadas':'Observaciones y fotos';setGuardar(!!$('#id').value)}
+  $('#lgFotos').textContent='Observaciones';setGuardar(!!$('#id').value)}
 const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 {const d=new Date();const dd=DIAS[d.getDay()];$('#hoyTxt').textContent=`${dd[0].toUpperCase()+dd.slice(1)}, ${d.getDate()} de ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][d.getMonth()]}`}
 addEventListener('scroll',()=>$('#topbar').classList.toggle('scrolled',scrollY>40),{passive:true});
@@ -2778,7 +2800,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='13.6';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='13.9';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -3093,7 +3115,7 @@ function resumenDatos(){const f=$('#fecha').value,hi=$('#horaInicio').value,hf=$
   const fe=f===hoy()?'Hoy':fmtF(f)||'Sin fecha';$('#datosTxt').innerHTML=`<b>${esc(fe)}</b>${rem?'':` · ${esc(hi||'--:--')}${hf?' – '+esc(hf):''} · ${esc($('#tipo').value)}${$('#acomp').value.trim()?' · con '+esc($('#acomp').value.trim()):''}`}`}
 function limpiar(){$('#f').reset();if($('#datosMas')){$('#datosMas').hidden=true;$('#datosRes em').textContent='Cambiar'}if($('#borrV')&&!restaurando)$('#borrV').hidden=true;delete $('#tipo').dataset.manual;$('#hist').dataset.auto='';abrirManual(false);$('#id').value='';['lat','lon','alt','prec'].forEach(k=>$('#'+k).value='');
   $('#fecha').value=hoy();$('#horaInicio').value=libreDesde(hoy(),ahora(),{});$('#horaFin').value='';durTxt();ocupV();
-  $('#cultivos').innerHTML='';addCultivo({});$('#hist').innerHTML='';$('#hist').dataset.k='';fotosTmp=[];pintarFotos();fotosRecTmp=[];pintarFotosRec();audiosV=[];pintarVoz('V');mostrarGps();sugerirProd();ajustarTipo(null);setGuardar(false)}
+  $('#cultivos').innerHTML='';addCultivo({});$('#hist').innerHTML='';$('#hist').dataset.k='';fotosTmp=[];pintarFotos();fotosRecTmp=[];fotosNovTmp=[];pintarFotosRec();audiosV=[];pintarVoz('V');mostrarGps();sugerirProd();ajustarTipo(null);setGuardar(false)}
 $('#btnLimpiar').onclick=()=>{if(confirm('¿Limpiar el formulario?')){borrBorrar('v-'+modoV);limpiar();$('#borrV').hidden=true}};
 $('#btnGuardar').onclick=()=>secAct==='mod'?guardarMod():guardarVisita();
 const guardarVisita=async()=>{const f=$('#f');if(chipsFaltan(f))return;if(!f.checkValidity()&&$('#datosMas').hidden&&[...$('#datosMas').querySelectorAll('input,select')].some(x=>!x.checkValidity())){$('#datosMas').hidden=false;$('#datosRes em').textContent='Listo'}if(!f.reportValidity())return;
@@ -3102,7 +3124,7 @@ const guardarVisita=async()=>{const f=$('#f');if(chipsFaltan(f))return;if(!f.che
   if(!rem){if($('#horaInicio').value&&!$('#horaFin').value&&$('#fecha').value===hoy()&&confirm('¿Registrar la hora actual como fin de la visita?'))$('#horaFin').value=ahora();
   if($('#horaInicio').value&&!validarHorario($('#fecha').value,$('#horaInicio').value,$('#horaFin').value,{k:'v',id:+$('#id').value||-1}))return;}
   const v={id:$('#id').value?+$('#id').value:Date.now()};CAMPOS.forEach(k=>v[k]=$('#'+k).value.trim());v.productor=nombrePropio(v.productor);$('#productor').value=v.productor;
-  v.cultivos=leerCultivos();v.fotos=fotosTmp.slice();v.fotosRec=fotosRecTmp.slice();v.audios=audiosV.slice();v.actualizado=new Date().toISOString();
+  v.cultivos=leerCultivos();v.fotos=fotosTmp.slice();v.fotosRec=fotosRecTmp.slice();v.fotosNov=fotosNovTmp.slice();v.audios=audiosV.slice();v.actualizado=new Date().toISOString();
   v.remota=rem;if(rem){v.tipo='Receta a distancia';v.horaInicio='';v.horaFin='';['lat','lon','alt','prec'].forEach(k=>{if(!v[k]){const P=perfil(v.productor);if(P)v[k]=P.vs[0][k]||''}})}
   try{await guardarDB(v);
   borrBorrar('v-'+modoV);$('#borrV').hidden=true;
@@ -3117,14 +3139,14 @@ const guardarVisita=async()=>{const f=$('#f');if(chipsFaltan(f))return;if(!f.che
   else{toast(rem?'Receta guardada ✔':'Visita guardada ✔');if(rem)abrirReceta(v)}}catch(e){alert('Error al guardar: '+e.message)}};
 /* ---------- Borradores automáticos ---------- */
 let tBorr=null,restaurando=false;
-function datosBorradorV(){const d={modo:modoV,id:$('#id').value,campos:{},cultivos:leerCultivos(),fotos:fotosTmp.slice(),fotosRec:fotosRecTmp.slice(),audios:audiosV.slice(),t:Date.now()};
+function datosBorradorV(){const d={modo:modoV,id:$('#id').value,campos:{},cultivos:leerCultivos(),fotos:fotosTmp.slice(),fotosRec:fotosRecTmp.slice(),fotosNov:fotosNovTmp.slice(),audios:audiosV.slice(),t:Date.now()};
   CAMPOS.forEach(k=>d.campos[k]=$('#'+k).value);d.util=!!(d.campos.productor.trim()||d.cultivos.some(c=>c.tratamientos.length)||d.fotos.length||d.fotosRec.length||d.audios.length);return d}
 function guardarBorradorV(){if(secAct!=='nueva'||restaurando)return;const d=datosBorradorV();if(d.util)borrGuardar('v-'+d.modo,d)}
 const programarBorradorV=()=>{clearTimeout(tBorr);tBorr=setTimeout(guardarBorradorV,600)};
 ['input','change','click'].forEach(ev=>$('#f').addEventListener(ev,programarBorradorV));
 async function restaurarBorradorV(m){const d=await borrLeer('v-'+m);if(!d||!d.util)return false;
   restaurando=true;limpiar();setModo(m);$('#id').value=d.id||'';CAMPOS.forEach(k=>{if($('#'+k)&&d.campos[k]!=null)$('#'+k).value=d.campos[k]});
-  $('#cultivos').innerHTML='';(d.cultivos&&d.cultivos.length?d.cultivos:[{}]).forEach(addCultivo);fotosTmp=(d.fotos||[]).slice();pintarFotos();fotosRecTmp=(d.fotosRec||[]).slice();pintarFotosRec();audiosV=(d.audios||[]).slice();pintarVoz('V');
+  $('#cultivos').innerHTML='';(d.cultivos&&d.cultivos.length?d.cultivos:[{}]).forEach(addCultivo);fotosTmp=(d.fotos||[]).slice();pintarFotos();fotosRecTmp=(d.fotosRec||[]).slice();fotosNovTmp=(d.fotosNov||[]).slice();pintarFotosNov();pintarFotosRec();audiosV=(d.audios||[]).slice();pintarVoz('V');
   mostrarGps();durTxt();setGuardar(!!d.id);ocupV();ajustarTipo(perfil($('#productor').value));
   const h=new Date(d.t);$('#borrV').querySelector('span').innerHTML=`<b>Registro recuperado</b> · quedó sin guardar a las ${p2(h.getHours())}:${p2(h.getMinutes())} del ${h.getDate()}/${h.getMonth()+1}`;
   $('#borrV').hidden=false;restaurando=false;return true}
@@ -3135,7 +3157,7 @@ const ocupV=()=>pintarOcup($('#ocupV'),$('#fecha').value,{k:'v',id:+$('#id').val
 $('#fecha').addEventListener('change',ocupV);
 function cargar(v){limpiar();setModo(v.remota?'remota':'visita');$('#id').value=v.id;CAMPOS.forEach(k=>{if($('#'+k))$('#'+k).value=v[k]??''});
   $('#cultivos').innerHTML='';(v.cultivos&&v.cultivos.length?v.cultivos:[{}]).forEach(addCultivo);
-  fotosTmp=(v.fotos||[]).slice();pintarFotos();fotosRecTmp=(v.fotosRec||[]).slice();pintarFotosRec();audiosV=(v.audios||[]).slice();pintarVoz('V');mostrarGps();durTxt();setGuardar(true);ocupV();irA('nueva',v.remota?'Receta a distancia':'Nueva visita')}
+  fotosTmp=(v.fotos||[]).slice();pintarFotos();fotosRecTmp=(v.fotosRec||[]).slice();fotosNovTmp=(v.fotosNov||[]).slice();pintarFotosNov();pintarFotosRec();audiosV=(v.audios||[]).slice();pintarVoz('V');mostrarGps();durTxt();setGuardar(true);ocupV();irA('nueva',v.remota?'Receta a distancia':'Nueva visita')}
 
 /* ---------- Lista ---------- */
 async function recargar(){cache=(await todas()).map(v=>{(v.cultivos||[]).forEach(normCult);return v}).sort((a,b)=>(b.fecha+b.horaInicio).localeCompare(a.fecha+a.horaInicio));
@@ -3481,7 +3503,7 @@ function informe(mes){const P=typeof mes==='string'?{...perDe(mes),t:'mes',txt:n
   ${Object.keys(cul).length?H('Cultivos atendidos en visitas')+`<div class="tw"><table><tr><th>Cultivo</th><th class="n">Visitas</th><th class="n">Productores</th><th class="n">Hectáreas</th></tr>${Object.entries(cul).sort((a,b)=>b[1].v-a[1].v).map(([k,o])=>`<tr><td>${esc(k)}</td><td class="n">${o.v}</td><td class="n">${o.p.size}</td><td class="n">${n1(o.ha)}</td></tr>`).join('')}</table></div>`:''}
   ${items.length?H('Registro diario de actividades'):''}
   ${Object.entries(porDia).map(([f,L])=>`<div class="dia"><h5>${nomDia(f)}</h5>${L.map(x=>`<div class="act"><span class="h">${esc(x.hi||'')}${x.hf?'–'+esc(x.hf):''}</span><span><b>${esc(x.tipo)}</b>${x.suc?' · '+esc(x.suc):''}${x.det?'<br>'+esc(x.det):''}${x.obs?`<br><i class="obs">Obs.: ${esc(x.obs)}</i>`:''}</span></div>`).join('')}</div>`).join('')}
-  ${(()=>{const F=[];D.V.forEach(v=>{if((v.fotos||[]).length)F.push({f:v.fotos[0],fe:v.fecha,h:v.horaInicio||'',t:['Visita',v.productor,v.sucursal,novTxt(v)].filter(Boolean).join(' · ')});});
+  ${(()=>{const F=[];D.V.forEach(v=>{if((v.fotos||[]).length)F.push({f:v.fotos[0],fe:v.fecha,h:v.horaInicio||'',t:['Visita',v.productor,v.sucursal,novTxt(v)].filter(Boolean).join(' · ')});if((v.fotosNov||[]).length)F.push({f:v.fotosNov[0],fe:v.fecha,h:v.horaInicio||'',t:[novTxt(v)||'Novedad',v.productor,v.sucursal].filter(Boolean).join(' · ')});});
     D.A.forEach(a=>{if(!(a.fotos||[]).length)return;F.push({f:a.fotos[0],fe:a.fecha,h:hAct(a)[0],t:capEvid(a)})});
     if(!F.length)return'';F.sort((a,b)=>(a.fe+a.h).localeCompare(b.fe+b.h));
     return H('Evidencia fotográfica')+`<div class="evid">${F.map(x=>`<figure><img src="${x.f}" alt=""><figcaption><b>${fmtF(x.fe)}</b> · ${esc(x.t)}</figcaption></figure>`).join('')}</div>`})()}
@@ -4577,6 +4599,24 @@ function novSync(){const h=$('#noved');if(!h||!$('#novedV'))return;const L=(h.va
 (()=>{const w=$('#novedV');if(w)w.addEventListener('change',e=>{e.stopPropagation&&0;$('#noved').value=[...w.querySelectorAll('input:checked')].map(c=>c.value).join(', ');$('#noved').dispatchEvent(new Event('input',{bubbles:true}))});
  const c0=cargar;cargar=function(){const r=c0.apply(this,arguments);novSync();return r};
  const r0=restaurarBorradorV;restaurarBorradorV=async function(){const r=await r0.apply(this,arguments);novSync();return r}})();
+
+/* v13.7 receta en foto y novedades plegadas */
+function plegarVisita(){const R=$('#recBox'),N=$('#novBox');if(R){const o=!!fotosRecTmp.length;R.hidden=!o;$('#recAbrir').hidden=o}
+ if(N){const o=!!(($('#noved').value||'').trim()||($('#novedO').value||'').trim()||(fotosNovTmp||[]).length);pintarFotosNov();N.hidden=!o;$('#novAbrir').hidden=o}}
+(()=>{if(!$('#recAbrir'))return;$('#recAbrir').onclick=()=>{$('#recBox').hidden=false;$('#recAbrir').hidden=true};
+ $('#novAbrir').onclick=()=>{$('#novBox').hidden=false;$('#novAbrir').hidden=true};
+ const l0=limpiar;limpiar=function(){const r=l0.apply(this,arguments);plegarVisita();return r};
+ const c0=cargar;cargar=function(){const r=c0.apply(this,arguments);plegarVisita();return r};
+ const r0=restaurarBorradorV;restaurarBorradorV=async function(){const r=await r0.apply(this,arguments);plegarVisita();return r};plegarVisita()})();
+
+/* v13.8 foto de la novedad */
+var fotosNovTmp=fotosNovTmp||[];
+function pintarFotosNov(){const w=$('#fotosNov');if(!w)return;w.innerHTML=(fotosNovTmp||[]).map((s,i)=>`<div><img src="${s}"><button type="button" data-i="${i}">×</button></div>`).join('');
+ w.querySelectorAll('button').forEach(b=>b.onclick=()=>{fotosNovTmp.splice(+b.dataset.i,1);pintarFotosNov();programarBorradorV()})}
+if($('#inFotoNov'))$('#inFotoNov').onchange=async e=>{for(const f of e.target.files){try{fotosNovTmp.push(await comprimir(f,1600))}catch(x){}}e.target.value='';pintarFotosNov();programarBorradorV()};
+
+/* v13.9 quitar novedad */
+if($('#novQuitar'))$('#novQuitar').onclick=()=>{$('#noved').value='';$('#novedO').value='';fotosNovTmp=[];$('#novedV').querySelectorAll('input').forEach(c=>c.checked=false);pintarFotosNov();$('#novBox').hidden=true;$('#novAbrir').hidden=false;programarBorradorV()};
 
 </script>
 <script type="text/plain" id="pdflib">/* html2canvas 1.4.1 + jsPDF 2.5.1 (MIT) – generación de PDF sin conexión */
