@@ -2800,7 +2800,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='14.0';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='14.1';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -3197,7 +3197,7 @@ function pintarEstad(){const h=hoy(),t=$('#esPer').value;let P;
   const cur=$('#esSuc').value;$('#esSuc').innerHTML='<option value="">Todas las sucursales</option>'+[...new Set([...D0.V,...D0.A].map(x=>x.sucursal).filter(Boolean))].sort().map(x=>`<option${x===cur?' selected':''}>${esc(x)}</option>`).join('');
   const V=D0.V.filter(v=>!sc||v.sucursal===sc),A=D0.A.filter(a=>!sc||a.sucursal===sc||a.libre),n=k=>A.filter(a=>a.mod===k&&!a.libre);
   const key=x=>normNom(x);const primera={};cache.filter(v=>!v.importado).forEach(v=>{const k=key(v.productor);if(!primera[k]||v.fecha<primera[k])primera[k]=v.fecha});
-  const prods=new Set(V.map(v=>key(v.productor))),nuevos=[...prods].filter(k=>primera[k]&&enPer(primera[k],P)).length;
+  const prods=new Set(V.map(v=>key(v.productor))),nuevos=new Set(V.filter(v=>/^primera visita/i.test(v.tipo||'')).map(v=>key(v.productor))).size;
   let ha=0;const cul={},prd={},prob={},sucV={};
   V.forEach(v=>{sucV[v.sucursal||'Sin sucursal']=(sucV[v.sucursal||'Sin sucursal']||0)+1;(v.cultivos||[]).forEach(c=>{const nc=nomCult(c);cul[nc]=(cul[nc]||0)+1;ha+=haDe(c)||0;
     (c.tratamientos||[]).forEach(t=>{normTrat(t);(t.productos||[]).forEach(p=>{if(p.nom)prd[p.nom]=(prd[p.nom]||0)+1});Object.values(t.objetivos||{}).forEach(o=>String(o||'').split(/[,;]/).forEach(z=>{z=z.trim();if(z)prob[z]=(prob[z]||0)+1}))})})});
@@ -3467,7 +3467,7 @@ function informe(mes){const P=typeof mes==='string'?{...perDe(mes),t:'mes',txt:n
   const D=datosMes(P);if(!D.V.length&&!D.A.length&&!D.R.length)return toast('No hay registros en '+P.txt);
   const key=s=>String(s||'').trim().toLowerCase();
   const primera={};cache.forEach(v=>{if(v.importado)return;const k=key(v.productor),f=v.fecha;if(!primera[k]||f<primera[k])primera[k]=f});const marcaPrim=new Set(D.V.filter(v=>/^primera visita/i.test(v.tipo||'')).map(v=>key(v.productor)));
-  const prods=new Set(D.V.map(v=>key(v.productor)));const esNuevo=k=>marcaPrim.has(k)||(primera[k]&&enPer(primera[k],P));const nuevos=[...prods].filter(esNuevo).length,segui=prods.size-nuevos;
+  const prods=new Set(D.V.map(v=>key(v.productor)));const esNuevo=k=>marcaPrim.has(k);const nuevos=[...prods].filter(esNuevo).length,segui=prods.size-nuevos;
   const sucI={},tipoN={};D.V.forEach(v=>{const s=v.sucursal||'Sin sucursal',t=(v.tipo||'Visita de campo').trim();const o=sucI[s]=sucI[s]||{v:0,p:new Set(),t:{}};o.v++;o.p.add(key(v.productor));o.t[t]=(o.t[t]||0)+1;tipoN[t]=(tipoN[t]||0)+1});
   const TIPOS=Object.keys(tipoN).filter(t=>!/^primera visita/i.test(t)).sort((a,b)=>tipoN[b]-tipoN[a]);
   const filasSuc=Object.entries(sucI).map(([s,o])=>{const nu=[...o.p].filter(esNuevo).length;return[s,o.v,o.p.size-nu,nu,o.t]}).sort((a,b)=>b[1]-a[1]);
