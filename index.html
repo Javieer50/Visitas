@@ -1560,6 +1560,8 @@ main,.sec{max-width:100vw;overflow-x:clip}
  :root:not([data-theme=light]) .nov-box{background:rgba(251,146,60,.10);border-color:rgba(251,146,60,.35)}:root:not([data-theme=light]) .nov-box .nov-cab{color:#FBBF77}:root:not([data-theme=light]) .nov-box .nov-cab button{color:#FDBA74}:root:not([data-theme=light]) .nov-box input[type=text]{background:rgba(255,255,255,.06)}}
 </style>
 <style>
+.qd{grid-column:1/-1;margin-top:6px;padding:8px 10px;border-radius:12px;background:#FFF4E5;color:#92400E;font-size:13.5px;line-height:1.5}.qd-b{border:0;background:#D97706;color:#fff;font-weight:700;border-radius:999px;padding:4px 12px;margin:2px 2px;font-size:13.5px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .qd{background:rgba(251,146,60,.14);color:#FBBF77}}
 .cul-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cul-b{border:1.5px solid var(--sep);background:var(--card);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 14px inherit;color:var(--txt)}.cul-b svg{width:38px;height:38px}.cul-b small{font-size:11px;color:var(--txt2);font-weight:500}.cul-b.us{opacity:.6}
 .rx-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.rx-tools .rx-b{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;font-size:20px;line-height:1}.rx-tools .rx-b span{font-size:12.5px;font-weight:600;line-height:1.2}
 .rx-r2{display:flex;justify-content:space-between;gap:8px;margin-top:8px}.rx-r2 button{background:none;border:0;color:var(--acc);font-weight:600;font-size:13.5px;padding:8px 2px}
@@ -2831,7 +2833,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='15.0';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='15.2';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -4010,7 +4012,7 @@ function pintarCatalogo(){const q=normNom($('#catBus').value),U=usoProductos();
        ${p.g?`<div class="cp-g">${esc(p.g)}</div>`:''}${p.ia?`<div class="m">${esc(p.ia)}</div>`:''}${p.u?`<p class="cp-u">${esc(p.u)}</p>`:''}
        ${mio&&(mio.dosis||[]).length?`<div class="cp-d">${mio.dosis.map(d=>`<span><b>${esc(d.cultivo||'General')}:</b> ${esc(txtDosis(d))}</span>`).join('')}</div>`:''}
        ${u?`<div class="m" style="margin-top:6px">Recetado ${u.n} ${u.n>1?'veces':'vez'}${top(u)?' · '+esc(top(u)):''}</div>`:''}</div>`}).join('')
-   +(F.length?'':'<div class="vacio" style="padding:30px 10px">Ningún producto coincide.</div>')
+   +(F.length?'':(()=>{const S=q?sugerirProd($('#catBus').value):[];return`<div class="vacio" style="padding:30px 10px">Ningún producto coincide.${S.length?`<div style="margin-top:12px">¿Quiso decir ${S.map(x=>`<button type="button" class="qd-b" data-n="${esc(x)}">${esc(x)}</button>`).join(' ')}?</div>`:''}</div>`})())
    +(sin.length?`<h3 class="ag-t">De sus recetas, fuera del catálogo<span>${sin.length}</span></h3>`+
       sin.slice(0,60).map(u=>`<div class="cp-s"><span><b>${esc(u.nom)}</b><small>Recetado ${u.n} ${u.n>1?'veces':'vez'}${top(u)?' · '+esc(top(u)):''}</small></span><button type="button" class="btn sec2 peq" data-new="${esc(u.nom)}">Crear ficha</button></div>`).join(''):'');
   $('#catMarca').onchange=e=>{catMarca=e.target.value;pintarCatalogo()};
@@ -4586,14 +4588,14 @@ function pegarLista(ped,volver){$('#perfilC').innerHTML=`<div class="cab"><img c
   $('#mCult').style.display='block';$('#mCult').scrollTop=0;setTimeout(()=>{try{$('#plTxt').focus()}catch(e){}},300)}
 function nuevoPed(){const r=RUTA[hoy()];return{id:'pd'+Date.now(),num:(PEDIDOS.reduce((m,p)=>Math.max(m,+p.num||0),0)+1),fecha:hoy(),suc:(r&&r.suc)||PERFIL.sucursales[0]||'',para:'',estado:'borrador',items:[],nota:''}}
 function editarPedido(p0,nuevo){const p=p0?JSON.parse(JSON.stringify(p0)):nuevoPed();const existe=PEDIDOS.some(x=>x.id===p.id);
-  const fila=(it,i)=>{const P=presDe(it.nom),ecq=esEcq(it.marca);return`<div class="pd-it${it.dudoso?' dud':''}" data-i="${i}"><div class="pd-n"><b>${esc(it.nom)}</b>${it.marca?`<span class="cp-m${ecq?' e':''}">${esc(it.marca)}</span>`:it.dudoso?'<span class="cp-m">no está en el catálogo</span>':''}</div>
+  const fila=(it,i)=>{const P=presDe(it.nom),ecq=esEcq(it.marca);return`<div class="pd-it${it.dudoso?' dud':''}" data-i="${i}"><div class="pd-n"><b>${esc(it.nom)}</b>${it.marca?`<span class="cp-m${ecq?' e':''}">${esc(it.marca)}</span>`:it.dudoso?'<span class="cp-m">no está en el catálogo</span>'+(sugerirProd(it.nom)[0]?`<button type="button" class="qd-b pd-qd" data-n="${esc(sugerirProd(it.nom)[0])}">¿Quiso decir ${esc(sugerirProd(it.nom)[0])}?</button>`:''):''}</div>
     <div class="pd-f">${P.length?`<select class="no-chip pd-pr">${['',...P,...(it.pres&&!P.includes(it.pres)?[it.pres]:[])].map(x=>`<option value="${esc(x)}"${x===it.pres?' selected':''}>${x||'Presentación'}</option>`).join('')}</select>`:`<input class="pd-pr" placeholder="Presentación" value="${esc(it.pres||'')}">`}
      <div class="pd-q"><button type="button" data-d="-1">−</button><input class="pd-ca" inputmode="decimal" value="${esc(String(it.cant||'').replace('.',','))}"><button type="button" data-d="1">+</button></div><button type="button" class="xq" aria-label="Quitar">×</button></div></div>`};
   const leer=()=>{p.suc=p.suc;p.para=$('#pdPara').value.trim();p.fecha=$('#pdFe').value||hoy();p.nota=$('#pdNo').value.trim();
     $('#pdIts').querySelectorAll('.pd-it').forEach(r=>{const it=p.items[+r.dataset.i];if(!it)return;it.pres=r.querySelector('.pd-pr').value.trim();it.cant=String(aNum(r.querySelector('.pd-ca').value)||'').replace(',','.')})};
   const pintIts=()=>{$('#pdIts').innerHTML=p.items.map(fila).join('')||'<p class="nota">Busque y toque productos para agregarlos.</p>';
     $('#pdTot').textContent=`${p.items.length} producto${p.items.length!==1?'s':''}${p.items.some(i=>esEcq(i.marca))?' · '+p.items.filter(i=>esEcq(i.marca)).length+' ECUAQUIMICA':''}`;
-    $('#pdIts').querySelectorAll('.pd-it').forEach(r=>{const i=+r.dataset.i;r.querySelector('.xq').onclick=()=>{leer();p.items.splice(i,1);pintIts()};
+    $('#pdIts').querySelectorAll('.pd-it').forEach(r=>{const i=+r.dataset.i;r.querySelector('.xq').onclick=()=>{leer();p.items.splice(i,1);pintIts()};{const q=r.querySelector('.pd-qd');if(q)q.onclick=()=>{leer();const it=p.items[i],g=AGL.find(x=>x.n===q.dataset.n)||{};it.nom=q.dataset.n;it.marca=g.m||it.marca||'';it.dudoso=false;pintIts()}}
       r.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const c=r.querySelector('.pd-ca');const v=Math.max(0,(+aNum(c.value)||0)+(+b.dataset.d));c.value=String(v).replace('.',',')})})};
   $('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Pedido N.º ${p.num}</h2><div style="font-size:13px">Para AGROLEON</div></div></div>
    <div class="cuerpo"><label>Sucursal</label><div class="cs" id="pdS">${SUCS.map(s=>`<button type="button" data-v="${esc(s)}" class="${s===p.suc?'on':''}">${esc(s)}</button>`).join('')}</div>
@@ -4677,47 +4679,52 @@ if($('#novQuitar'))$('#novQuitar').onclick=()=>{$('#noved').value='';$('#novedO'
 function catDe(nom){const k=normNom(nom),a=AGL.find(p=>normNom(p.n)===k);if(a)return a.c||'';const c=CATP.find(p=>normNom(p.nom)===k);return c?c.cat||'':''}
 function esFertSuelo(nom,u){const c=catDe(nom);if(c)return/granulado|enmienda/i.test(c);
   return /^(sacos|qq)$/.test(u||'')||/\b(urea|muriato|sulfato de (potasio|amonio|magnesio)|dap|nitrato de (amonio|calcio|potasio)|cal agr|dolomita|kieserita|abono|guano|gallinaza|compost|bocashi)\b|\b\d{1,2}-\d{1,2}-\d{1,2}\b/i.test(nom)}
-function leerReceta(txt,env){const R={productos:[],frecuencia:'',numAplic:'',obs:[]},paraD=env==='t'?'para 200 litros':'para 20 litros';
-  const UN=u=>{u=u.toLowerCase().replace(/[.\s]/g,'');if(/^(ml|cc|cm3|cm³)$/.test(u))return'cc';if(/^(g|gr|grs|gramos?)$/.test(u))return'g';if(/^(kg|kgs|kilos?|kilogramos?)$/.test(u))return'kg';if(/^(l|lt|lts|litros?)$/.test(u))return'L';if(/^(cucharadas?|cdas?)$/.test(u))return'cucharadas';if(/^(qq|quintal(es)?)$/.test(u))return'qq';if(/^(sacos?|bultos?)$/.test(u))return'sacos';return u};
-  const NUM=x=>{x=String(x).trim();if(x==='½')return .5;if(x==='¼')return .25;const f=x.match(/^(\d+)\/(\d+)$/);if(f)return +f[1]/+f[2];return +x.replace(',','.')};
-  const NL='(?![a-záéíóúñ])';
-  txt.split(/\n|;/).map(l=>l.replace(/^[\s•*\-–·>]+/,'').replace(/^\d+\s*[.)-]\s+/,'').trim()).filter(Boolean).forEach(l0=>{let l=(' '+l0+' ').replace(/(\d+)\s*\/\s*([2348])(?=\s*(?:l|lt|lts|litros?|kg|kilos?|g|gr|grs|cc|ml|qq|sacos?)(?![a-záéíóúñ]))/ig,(m,x,y)=>String(+x/+y));
-    if(/^receta\b|^dr\.?\s|^ing\.?\s|^fecha\b|^cliente\b|^productor\b/i.test(l0)&&!/\d+\s*(cc|ml|gr?|kg|l)\b/i.test(l0))return;
-    const fr=l.match(/cada\s+(\d+\s*(d[ií]as?|semanas?|meses?)|semana|mes|d[ií]a)/i);if(fr){R.frecuencia=fr[0].trim().toLowerCase().replace(/dias?\b/,m=>m.replace('i','í'));l=l.replace(fr[0],' ')}
-    const na=l.match(/(\d+)\s*(aplicaciones|aplicaci[oó]n|aplic\.?|veces)/i);if(na){R.numAplic=na[1];l=l.replace(na[0],' ')}
-    let para='',fac=1;const pm=l.match(new RegExp('(?:\\/|\\bpor\\b|\\bx\\b|\\ben\\b|\\bpara\\b)\\s*(?:una?\\s+|cada\\s+)?(bomba|mochila|tanque|caneca|tambor|hect[aá]reas?|has?'+NL+'|plantas?|matas?|(\\d+(?:[.,]\\d+)?)\\s*(?:l|lt|lts|litros?)'+NL+')','i'));
-    if(pm){const w=pm[1].toLowerCase();if(/bomba|mochila/.test(w))para='para 20 litros';else if(/tanque|caneca|tambor/.test(w))para='para 200 litros';else if(/^h/.test(w))para='por hectárea';else if(/planta|mata/.test(w))para='por planta';
-      else{const n=NUM(pm[2]);if(n===1||n===20||n===200)para=n===1?'para 1 litro':'para '+n+' litros';else if(n>0){para=paraD;fac=(env==='t'?200:20)/n}}l=l.replace(pm[0],' ')}
-    const dm=l.match(new RegExp('(\\d+\\/\\d+|\\d+(?:[.,]\\d+)?|½|¼)\\s*(c\\.\\s?c\\.?|cc|cm3|cm³|ml|grs?\\.?|gramos?|g\\.?|kgs?\\.?|kilogramos?|kilos?|lts?\\.?|litros?|l\\.?|cucharadas?|cdas?\\.?|qq|quintal(?:es)?|sacos?|bultos?)'+NL,'i'));
-    let nom=l;if(dm)nom=nom.replace(dm[0],' ');nom=nom.replace(/(\d)-(\d)/g,'$1~$2').replace(/\b(dosis|aplicar|usar|mezclar|agregar)\b/ig,' ').replace(/[:=\-–,.]+/g,' ').replace(/~/g,'-').replace(/\b(con|de|del|y)\s*$/i,' ').replace(/\s+/g,' ').trim();
-    let c=nom.length>=3?buscarProd(nom,1)[0]:null,ok=c&&(normNom(c.nom)===normNom(nom)||c.s>=2);
-    {const k=nom.match(/\b\d{1,2}-\d{1,2}-\d{1,2}\b/);if(!ok&&k){const g=AGL.find(p=>p.n.includes(k[0]));if(g){c={nom:g.n};ok=true}}}
-    if(!dm&&!ok){if(fr||na){if(nom.length>3)R.obs.push(l0)}else R.obs.push(l0);return}
-    const u=dm?UN(dm[2]):'';let cant=dm?NUM(dm[1])*fac:'';if(cant!=='')cant=Math.round(cant*100)/100;
-    const nm=ok?c.nom:nom.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/ (De|Del|La|El|Y|En|Con) /g,m=>m.toLowerCase());
-    const fert=esFertSuelo(nm,u);
-    let P={nom:nm,cant:cant===''?'':String(cant),u,para:fert?'en total':(para||paraD),dudoso:!ok,fert,auto:''};
-    if(fert&&!P.u)P.u='sacos';
-    if(!fert&&!P.cant){const d=dosisDA(nm,P.para,false);if(d){P.cant=String(d.cant);P.u=d.u;P.para=d.para;P.auto=1}}
-    if(!fert&&!P.u)P.u='cc';R.productos.push(P)});
-  return R}
+const RX_STOP=new Set(['accion','combat','fuego','amigo','tiempo','campo','vida','raiz','fruto','flor','total','super','plus','max','gold','verde','agua','cal']);
+let _rxIdx=null;
+function idxProductos(){if(_rxIdx)return _rxIdx;const T=s=>normNom(s).replace(/[^a-z0-9ñ]+/g,' ').trim();let H=[];try{H=Object.values(usoProductos()).map(u=>u.nom)}catch(e){}const names=[...new Set([...AGL.map(p=>p.n),...CATP.map(p=>p.nom),...H].filter(Boolean))];
+  const fw={};names.forEach(n=>{const w=T(n).split(' ')[0];fw[w]=(fw[w]||0)+1});const L=[];
+  names.forEach(n=>{const t=T(n),A=new Set([t]);const w=t.split(' ');if(w[0].length>=5&&fw[w[0]]===1&&!RX_STOP.has(w[0]))A.add(w[0]);
+    if(/^yara\w+ /.test(t))A.add('yara '+w.slice(1).join(' '));{const k=t.match(/\b\d{1,2} \d{1,2} \d{1,2}\b/);if(k)A.add(k[0])}if(t.replace(/ /g,'').length>=7)A.add('#'+t.replace(/ /g,''));
+    A.forEach(a=>L.push({n,a}))});L.sort((x,y)=>y.a.length-x.a.length);return _rxIdx=L}
+function leerReceta(txt,env){_rxIdx=null;const R={productos:[],frecuencia:'',numAplic:'',obs:[],env:''};const T=s=>normNom(s).replace(/[^a-z0-9ñ,.]+/g,' ').replace(/\s+/g,' ').trim();
+  const all=T(txt);if(/\b(bomba|mochila)\b/.test(all))R.env='b';else if(/\b(tanque|caneca|tambor|200 ?(l|lt|lts|litros))\b/.test(all))R.env='t';const E=R.env||env,paraD=E==='t'?'para 200 litros':'para 20 litros';
+  const U='(cc|ml|cm3|grs?|gramos?|g|kgs?|kilos?|kilogramos?|lts?|litros?|l|cucharadas?|cdas?|qq|quintal(?:es)?|sacos?|bultos?)';
+  const UN=u=>{if(/^(ml|cc|cm3)$/.test(u))return'cc';if(/^(g|grs?|gramos?)$/.test(u))return'g';if(/^(kgs?|kilos?|kilogramos?)$/.test(u))return'kg';if(/^(l|lts?|litros?)$/.test(u))return'L';if(/^(cucharadas?|cdas?)$/.test(u))return'cucharadas';if(/^(qq|quintal(es)?)$/.test(u))return'qq';if(/^(sacos?|bultos?)$/.test(u))return'sacos';return u};
+  const reA=new RegExp('^\\s*(\\d+(?:[.,]\\d+)?)\\s*'+U+'\\b(?:\\s*(?:por|x|en|para)\\s*(planta|mata|bomba|mochila|tanque|caneca|ha|hectarea))?'),reB=new RegExp('(\\d+(?:[.,]\\d+)?)\\s*'+U+'\\s*(?:de\\s+)?$');
+  const IX=idxProductos(),vistos=new Set();
+  txt.split(/\n/).forEach(l0=>{const bullet=/^\s*[•*·\-–>]/.test(l0.replace(/[⁠​]/g,''));const l=' '+T(l0)+' ',lc=l.replace(/ /g,''),corta=l.trim().split(' ').length<=8;let usado=[],hit=false;
+    IX.forEach(({n,a})=>{if(vistos.has(n))return;let pos=-1,len=0;
+      if(a[0]==='#'){const i=lc.indexOf(a.slice(1));if(i<0)return;let c=0,k=0;for(;k<l.length&&c<i;k++)if(l[k]!==' ')c++;while(l[k]===' ')k++;pos=k;let c2=0,e=k;for(;e<l.length&&c2<a.length-1;e++)if(l[e]!==' ')c2++;len=e-k;if(l[k-1]!==' '||(l[e]!==' '&&!/\d/.test(l[e]||'')))return}
+      else{const i=l.indexOf(' '+a+' ');if(i<0)return;pos=i+1;len=a.length}
+      if(usado.some(([p,q])=>pos<q&&pos+len>p))return;
+      const after=l.slice(pos+len),before=l.slice(0,pos);if(/\d$/.test(a)&&new RegExp('^'+U+'\\b').test(after.trim()))return;const mA=after.match(reA),mB=mA?null:before.match(reB);
+      if(RX_STOP.has(a)&&!(mA||mB))return;if(!(corta||bullet||mA||mB||a.length>=6))return;
+      usado.push([pos,pos+len]);vistos.add(n);hit=true;const m=mA||mB;let u=m?UN(m[2]):'',cant=m?String(+m[1].replace(',','.')):'',pl=mA&&mA[3]||'';
+      const fert=esFertSuelo(n,u);let para=fert?(/planta|mata/.test(pl)?'por planta':/^ha|hect/.test(pl)?'por hectárea':'en total'):(/tanque|caneca/.test(pl)?'para 200 litros':/bomba|mochila/.test(pl)?'para 20 litros':/planta|mata/.test(pl)?'por planta':paraD);
+      const P={nom:n,cant,u,para,dudoso:false,fert,auto:'',pos:R.productos.length,ord:txt.indexOf(l0)*1000+pos};
+      if(fert&&!P.u)P.u='sacos';if(!fert&&!P.cant){const d=dosisDA(n,para,false);if(d){P.cant=String(d.cant);P.u=d.u;P.para=d.para;P.auto=1}}if(!fert&&!P.u)P.u='cc';R.productos.push(P)});
+    if(!hit&&(bullet||corta)){const m=l.match(new RegExp('(?:^|\\s)([a-zñ][a-zñ]{3,}(?: [a-zñ]{3,})?)\\s+(\\d+(?:[.,]\\d+)?)\\s*'+U+'\\b'))||l.match(new RegExp('(\\d+(?:[.,]\\d+)?)\\s*'+U+'\\s+(?:de\\s+)?([a-zñ]{4,}(?: [a-zñ]{3,})?)'));
+      if(m){const pre=m.length===4&&isNaN(+m[1].replace(',','.')),nom=(pre?m[1]:m[3]).replace(/\b(aplicacion|aplicar|de|del|con|solo)\b/g,'').trim(),c=pre?m[2]:m[1],u=pre?m[3]:m[2];
+        if(nom.length>=4){const nm=nom.replace(/(^|\s)(\S)/g,(x,a,b)=>a+b.toUpperCase());{const fe=esFertSuelo(nm,UN(u));R.productos.push({nom:nm,cant:String(+c.replace(',','.')),u:UN(u),para:fe?'en total':paraD,dudoso:true,fert:fe,auto:'',ord:txt.indexOf(l0)*1000})}}}}});
+  R.productos.sort((a,b)=>a.ord-b.ord);return R}
 function pegarReceta(cont){let env='b';$('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Pegar receta</h2><div style="font-size:13px">Texto copiado de la foto de la receta</div></div></div>
    <div class="cuerpo"><label>¿La receta es para?</label><div class="cs" id="prEnv"><button type="button" data-v="b" class="on">Bomba (20 L)</button><button type="button" data-v="t">Tanque (200 L)</button></div>
-    <p class="nota">Abra la foto de la receta, mantenga el dedo sobre el texto, toque <b>Copiar</b> y péguelo aquí. Sirve en mayúsculas o minúsculas, un producto por línea. Ejemplo:<br><i>CUPROFIX 50 GR<br>ENGEO 10 CC<br>UREA 2 SACOS<br>APLICAR CADA 8 DÍAS</i></p>
+    <p class="nota">Pegue la receta completa, como la envía por WhatsApp o copiada de la foto. La app solo toma los <b>productos</b> (y la dosis si está junto al nombre, ej.: <i>TILT 20CC</i>); el resto del texto no se carga. Si la receta dice «bomba» o «tanque», se usa eso.</p>
     <textarea id="prTxt" rows="9" placeholder="Pegue aquí el texto de la receta"></textarea>
     <p class="nota">Los fertilizantes de suelo (urea, muriato, 10-30-10, cal…) van solos a un tratamiento <b>Al suelo</b>; solo complete cuántos sacos si la receta no lo dice.</p>
     <div class="acciones noprint" style="margin-top:12px"><button type="button" class="btn" id="prGo">Leer receta</button><button type="button" class="btn sec2" id="prNo">Cancelar</button></div></div>`;
   $('#prEnv').onclick=e=>{const b=e.target.closest('button');if(!b)return;env=b.dataset.v;$('#prEnv').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
   $('#prNo').onclick=()=>{$('#mCult').style.display='none'};
-  $('#prGo').onclick=()=>{const R=leerReceta($('#prTxt').value,env);if(!R.productos.length)return toast('No encontré productos. Revise el texto.');
+  $('#prGo').onclick=()=>{const R=leerReceta($('#prTxt').value,env);if(!R.productos.length)return toast('No encontré productos del catálogo en el texto.');if(R.env)env=R.env;
     const FO=R.productos.filter(p=>!p.fert),FE=R.productos.filter(p=>p.fert),mp=p=>({nom:p.nom,cant:p.cant,u:p.u,para:p.para});let d1=null;
-    if(FO.length)d1=addTrat(cont,{productos:FO.map(mp),aplicacion:'Foliar',numAplic:R.numAplic,frecuencia:R.frecuencia,obs:R.obs.join('. ')});
-    if(FE.length){const d2=addTrat(cont,{problemas:['Fertilización'],objetivos:{},aplicacion:'Al suelo',productos:FE.map(mp),numAplic:FO.length?'':R.numAplic,frecuencia:FO.length?'':R.frecuencia,obs:FO.length?'':R.obs.join('. ')});
-      try{const ap=d2.querySelector('.t-apl');if(ap)ap.value='Al suelo';d2.querySelectorAll('.prod').forEach((f,i)=>{const p=FE[i];ajustarProd(f,'fer',{u:p.u,para:'en total'});if(p.cant)f.querySelector('.p-cant').value=String(p.cant).replace('.',',')})}catch(e){}d1=d1||d2}
+    if(FO.length)d1=addTrat(cont,{productos:FO.map(mp),aplicacion:'Foliar',env});
+    if(FE.length){const d2=addTrat(cont,{problemas:['Fertilización'],objetivos:{},aplicacion:'Al suelo',productos:FE.map(mp)});
+      try{const ap=d2.querySelector('.t-apl');if(ap)ap.value='Al suelo';d2.querySelectorAll('.prod').forEach((f,i)=>{const p=FE[i];ajustarProd(f,'fer',{u:p.u,para:p.para||'en total'});if(p.cant)f.querySelector('.p-cant').value=String(p.cant).replace('.',',')})}catch(e){}d1=d1||d2}
     $('#mCult').style.display='none';try{programarBorradorV()}catch(e){}
+    setTimeout(()=>cont.querySelectorAll('.p-nom').forEach(revisarNombre),60);
     setTimeout(()=>d1&&d1.scrollIntoView({behavior:'smooth',block:'start'}),150);
     const n=R.productos.length,du=R.productos.filter(p=>p.dudoso).map(p=>p.nom),sinC=R.productos.filter(p=>!p.cant).map(p=>p.nom),au=R.productos.filter(p=>p.auto).length;
-    const msg=[`${n} producto${n>1?'s':''} agregado${n>1?'s':''}${FE.length?` (${FE.length} al suelo)`:''}.`,au?`${au} con la dosis de su catálogo (${env==='t'?'tanque':'bomba'}).`:'',sinC.length?`Falta la cantidad de: ${sinC.join(', ')}.`:'',du.length?`No están en el catálogo, revíselos: ${du.join(', ')}.`:'',FO.length?'Marque el problema que controla.':''].filter(Boolean).join(' ');
+    const msg=[`${n} producto${n>1?'s':''} agregado${n>1?'s':''}${FE.length?` (${FE.length} al suelo)`:''}.`,au?`${au} con la dosis de su catálogo (${env==='t'?'tanque':'bomba'}).`:'',sinC.length?`Falta la cantidad de: ${sinC.join(', ')}.`:'',du.length?`No están en el catálogo: ${du.map(n=>{const g=sugerirProd(n)[0];return g?n+' (¿quiso decir '+g+'?)':n}).join(', ')}. Toque la sugerencia debajo del producto para corregirlo.`:'',FO.length?'Marque el problema que controla.':''].filter(Boolean).join(' ');
     if(du.length||sinC.length)dialogo('Receta leída',msg,[['Entendido']]);else toast(msg)};
   $('#mCult').style.display='block';$('#mCult').scrollTop=0;setTimeout(()=>{try{$('#prTxt').focus()}catch(e){}},300)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rx-pg');if(!b)return;const c=b.closest('.cult');if(c)pegarReceta(c.querySelector('.c-trats'))});
@@ -4817,6 +4824,29 @@ function editarPlantilla(p0){const P=p0?JSON.parse(JSON.stringify(p0)):{id:Date.
     $('#mCult').scrollTop=0};
   pintar();$('#mCult').style.display='block'}
 if($('#catPlant'))$('#catPlant').onclick=verPlantillas;
+
+/* v15.2 «¿Quiso decir…?» para nombres de productos mal escritos */
+function distDL(a,b){const n=a.length,m=b.length;if(!n)return m;if(!m)return n;const d=[];for(let i=0;i<=n;i++){d[i]=[i];}for(let j=0;j<=m;j++)d[0][j]=j;
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[n][m]}
+function nombresProd(){let H=[];try{H=Object.values(usoProductos()).map(u=>u.nom)}catch(e){}return[...new Set([...AGL.map(p=>p.n),...CATP.map(p=>p.nom),...H].filter(Boolean))]}
+const cmpN=x=>normNom(x).replace(/[^a-z0-9ñ]/g,'');
+function conocido(nom){const k=cmpN(nom);return !!k&&nombresProd().some(n=>cmpN(n)===k)}
+function sugerirProd(nom,max){const q=cmpN(nom);if(q.length<3)return[];const R=[];
+  nombresProd().forEach(n=>{const full=cmpN(n);if(full===q)return;const w=normNom(n).split(/[\s\-–]+/).map(cmpN).filter(x=>x.length>=3);let best=99;
+    [full,...w].forEach(t=>{const dd=distDL(q,t);const lim=t.length<=4?1:t.length<=8?2:3;if(dd<=lim&&dd<best)best=dd});
+    if(best===99&&full.startsWith(q.slice(0,Math.max(4,q.length-2)))&&q.length>=5)best=2.5;
+    if(best<99)R.push({n,d:best})});
+  const vis=new Set();return R.sort((a,b)=>a.d-b.d||(b.n===b.n.toUpperCase())-(a.n===a.n.toUpperCase())||a.n.length-b.n.length).filter(x=>{const k=cmpN(x.n);if(vis.has(k))return false;vis.add(k);return true}).slice(0,max||3).map(x=>x.n)}
+function revisarNombre(inp){if(!inp)return;const box=inp.closest('.prod,.pe-p');if(!box)return;let h=box.querySelector('.qd');const v=inp.value.trim();
+  const S=v&&!conocido(v)?sugerirProd(v):[];if(!S.length){if(h)h.remove();return}
+  if(!h){h=document.createElement('div');h.className='qd';(inp.parentElement.classList.contains('prod')||inp.parentElement.classList.contains('pe-p')?box:inp.parentElement).appendChild(h)}
+  const html=`¿Quiso decir ${S.map(x=>`<button type="button" class="qd-b" data-n="${esc(x)}">${esc(x)}</button>`).join(' ')}?`;try{if($('#sug'))$('#sug').hidden=true}catch(e){}if(h.dataset.k===html)return;h.dataset.k=html;h.innerHTML=html;
+  h.querySelectorAll('.qd-b').forEach(b=>b.onclick=()=>{inp.value=b.dataset.n;h.remove();const c=box.querySelector('.p-cant,.pe-cant');
+    if(box.classList.contains('prod')){try{ponerDosis(inp)}catch(e){}}else if(c&&!c.value.trim()){const pe=document.getElementById('peEnv'),env=pe&&pe.querySelector('.on')?pe.querySelector('.on').dataset.v:'b',d=dosisDA(inp.value,ENVP[env],false);if(d){c.value=String(d.cant).replace('.',',');ponOpt(box.querySelector('.pe-u'),d.u)}}
+    inp.dispatchEvent(new Event('input',{bubbles:true}));toast('Nombre corregido: '+b.dataset.n)})}
+document.addEventListener('change',e=>{const t=e.target;if(t.classList&&(t.classList.contains('p-nom')||t.classList.contains('pe-nom')))revisarNombre(t)});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.classList&&t.classList.contains('p-nom'))setTimeout(()=>revisarNombre(t),250)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#catLista .qd-b');if(!b)return;$('#catBus').value=b.dataset.n;pintarCatalogo()});
 
 </script>
 <script type="text/plain" id="pdflib">/* html2canvas 1.4.1 + jsPDF 2.5.1 (MIT) – generación de PDF sin conexión */
