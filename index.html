@@ -1559,6 +1559,31 @@ main,.sec{max-width:100vw;overflow-x:clip}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fs-nov legend{color:#FBBF77!important}:root:not([data-theme=light]) .nov-abrir{color:#FBBF77!important;background:rgba(251,146,60,.14)!important}
  :root:not([data-theme=light]) .nov-box{background:rgba(251,146,60,.10);border-color:rgba(251,146,60,.35)}:root:not([data-theme=light]) .nov-box .nov-cab{color:#FBBF77}:root:not([data-theme=light]) .nov-box .nov-cab button{color:#FDBA74}:root:not([data-theme=light]) .nov-box input[type=text]{background:rgba(255,255,255,.06)}}
 </style>
+<style>
+.ib{display:grid!important;grid-template-columns:1fr;align-items:stretch!important;background:#fff;color:#15202B}
+.ib-side span,.ib-side b,.ib-side small,.ib-side div{color:inherit!important}
+@media (min-width:640px){.ib{grid-template-columns:236px minmax(0,1fr)}}
+.pdfx .ib{grid-template-columns:236px minmax(0,1fr)!important}
+.ib-side{background:#1F4E8C;color:#fff;padding:26px 20px;display:flex;flex-direction:column;gap:18px}
+.ib-logos{display:flex;align-items:center;gap:12px}.ib-la{height:66px;width:auto;background:none!important;border-radius:0;padding:0;object-fit:contain}.ib-le{height:30px;width:auto;max-width:130px}
+.ib-per small,.ib-cul small{font-size:10.5px;font-weight:700;letter-spacing:.14em;opacity:.75}
+.ib-mes{font-size:22px;font-weight:800;margin:2px 0 4px}.ib-quien{font-size:12.5px;line-height:1.45;opacity:.9}
+.ib-kpis{display:flex;flex-direction:column;gap:10px;border-top:1px solid rgba(255,255,255,.25);padding-top:16px}
+.ib-k{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px}.ib-k span{opacity:.88}.ib-k b{font-size:22px;font-variant-numeric:tabular-nums}
+.ib-k.ib-hl{background:#7BC47F;color:#0E2A12;border-radius:8px;padding:3px 8px;margin:0 -8px}.ib-k.ib-hl span{opacity:1;font-weight:700}
+.ib-cul{display:flex;flex-direction:column;gap:7px;border-top:1px solid rgba(255,255,255,.25);padding-top:16px;font-size:12.5px}.ib-cul div{display:flex;justify-content:space-between;gap:8px}
+.ib-main{padding:26px 26px 10px;min-width:0}
+.ib-tit{border-bottom:3px solid #4C9A52;padding-bottom:10px;margin-bottom:4px}.ib-tit h2{margin:0;font-size:24px;font-weight:800;color:#1F4E8C;line-height:1.15}.ib-tit div{color:#55626F;font-size:13px;margin-top:3px}
+.inf h4.ib-h{color:#1F4E8C;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;margin:20px 0 6px}
+.ib-main .kpi div{background:#F1F5F2}.ib-main .kpi b{color:#2E5E3F}.ib-main .kpi span{color:#4A5560}.ib-main table td{color:#15202B}
+.ib .ib-dia{background:none;border-radius:0;padding:0;margin:0}
+.ib .ib-r{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;padding:8px 0;border-top:0;border-bottom:1px solid #E3E8EE;font-size:13px;line-height:1.4}
+.ib-fh{display:flex;flex-direction:column}.ib-fh b{color:#1F4E8C}.ib-fh span{color:#55626F;font-size:12px;font-variant-numeric:tabular-nums}
+.ib-obs{color:#55626F}.ib-nov{color:#B45309!important;font-weight:700}
+.ib .ib-evid{grid-template-columns:repeat(2,1fr)}.ib .ib-evid img{aspect-ratio:16/10;border-radius:8px}
+.ib .concl{font-size:13.5px;line-height:1.5}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ib{background:#fff;color:#15202B}}
+</style>
 </head>
 <body>
 <div class="topbar" id="topbar"><div class="in"><button type="button" id="btnBack" hidden aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Inicio</button><img class="lgA" alt="AGROLEON"><div class="tt" id="tbTitle">Inicio</div>
@@ -1975,6 +2000,7 @@ function addCultivo(c={}){normCult(c);normEdad(c);const _nv=++_nvC;
   <div class="c-trats"></div>
   <button type="button" class="t-nuevo"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Agregar tratamiento</button>
   <div class="rx-r"><button type="button" class="rx-b rx-pl">⚡ Usar plantilla</button><button type="button" class="rx-b rx-ult">↻ Repetir última receta</button></div>
+  <button type="button" class="rx-b rx-pg" style="width:100%;margin-top:8px">📋 Pegar receta (texto de la foto)</button>
   <button type="button" class="rx-gu">Guardar estos tratamientos como plantilla</button>
   <input type="hidden" class="c-manejo" value="${esc(c.manejo)}"><input type="hidden" class="c-obs" value="${esc(c.obs)}">
 `;
@@ -2800,7 +2826,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='14.1';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='14.6';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -2981,7 +3007,7 @@ function perfil(nombre){const k=normNom(nombre);if(!k)return null;
 function ajustarTipo(P){const sel=$('#tipo'),op=[...sel.options].find(o=>o.value==='Primera visita');if(!op)return;
   if($('#id').value){op.disabled=false;op.textContent='Primera visita';return}
   if(P&&P.vs.some(v=>!v.remota&&!v.importado)){op.disabled=true;op.textContent='Primera visita (ya visitado)';if(sel.value==='Primera visita')sel.value='Seguimiento técnico'}
-  else{op.disabled=false;op.textContent='Primera visita';if(!sel.dataset.manual&&normNom($('#productor').value))sel.value='Primera visita';else if(!sel.dataset.manual)sel.value='Seguimiento técnico'}}
+  else{op.disabled=false;op.textContent='Primera visita';if(!sel.dataset.manual)sel.value='Seguimiento técnico'}}
 $('#tipo').addEventListener('change',()=>{$('#tipo').dataset.manual='1'});
 function mostrarHist(force){const box=$('#hist');if($('#id').value){box.innerHTML='';box.dataset.k='';ajustarTipo(null);return}
   const k=normNom($('#productor').value);if(!force&&box.dataset.k===k&&box.innerHTML)return;box.dataset.k=k;
@@ -3480,7 +3506,7 @@ function informe(mes){const P=typeof mes==='string'?{...perDe(mes),t:'mes',txt:n
   const cul={};D.V.forEach(v=>(v.cultivos||[]).forEach(c=>{const n=nomCult(c);cul[n]=cul[n]||{v:0,p:new Set(),ha:0};cul[n].v++;cul[n].p.add(key(v.productor))}));
   Object.entries(area).forEach(([k,ha])=>{const c=k.split('|')[1];if(cul[c])cul[c].ha+=ha});
   // registro diario
-  const items=[...D.V.map(v=>({f:v.fecha,hi:v.horaInicio,hf:v.horaFin,tipo:'Visita de campo',suc:v.sucursal,det:[v.productor,(t=>t?'Tel. '+t:'')(v.telefono||(cache.find(x=>x.telefono&&key(x.productor)===key(v.productor))||{}).telefono||''),(v.cultivos||[]).map(c=>nomCult(c)+(c.area?' '+fmtArea(c):'')).join(', '),(v.comunidad||'').split('\n')[0]].filter(Boolean).join(' · '),obs:[novTxt(v),v.obsGen,...(v.cultivos||[]).flatMap(c=>[c.obs,...(c.tratamientos||[]).map(t=>t.obs)])].filter(x=>x&&String(x).trim()).join('. ')})),
+  const items=[...D.V.map(v=>({f:v.fecha,hi:v.horaInicio,hf:v.horaFin,tipo:'Visita de campo',suc:v.sucursal,nov:novTxt(v),det:[v.productor,(t=>t?'Tel. '+t:'')(v.telefono||(cache.find(x=>x.telefono&&key(x.productor)===key(v.productor))||{}).telefono||''),(v.cultivos||[]).map(c=>nomCult(c)+(c.area?' '+fmtArea(c):'')).join(', '),(v.comunidad||'').split('\n')[0],(v.acomp||'').trim()?'Acompañante: '+v.acomp.trim():''].filter(Boolean).join(' · '),obs:[v.obsGen,...(v.cultivos||[]).flatMap(c=>[c.obs,...(c.tratamientos||[]).map(t=>t.obs)])].filter(x=>x&&String(x).trim()).join('. ')})),
     ...D.A.flatMap(a=>{if(a.libre){const T=diasDe(a);return T.filter(f=>enPer(f,P)).map(f=>({f,hi:'',hf:'',tipo:'Día libre',suc:'',det:[a.lib_mot||'',T.length>1?'día '+(T.indexOf(f)+1)+' de '+T.length+' (del '+fmtF(a.lib_de)+' al '+fmtF(a.lib_ha)+')':''].filter(Boolean).join(' · ')}))}
       return[{f:a.fecha,hi:hAct(a)[0],hf:hAct(a)[1],tipo:a.mod==='evento'?(a.titulo||'Evento'):tAct(a),suc:a.sucursal,det:[MODS[a.mod]&&a.mod!=='percha'&&a.mod!=='evento'&&a.mod!=='kits'?MODS[a.mod].titulo(a):'',resumenAct(a)].filter(Boolean).join(' · '),obs:a.mod==='imprev'?'':[a.obs,a.resultado].filter(x=>x&&String(x).trim()).join('. ')}]})]
     .sort((a,b)=>(a.f+(a.hi||'')).localeCompare(b.f+(b.hi||'')));
@@ -3488,29 +3514,37 @@ function informe(mes){const P=typeof mes==='string'?{...perDe(mes),t:'mes',txt:n
   const nomDia=f=>{const d=new Date(f+'T12:00:00');const n=DIAS[d.getDay()];return n[0].toUpperCase()+n.slice(1)+' '+fmtF(f)};
   const resumen=resumenMes(D,{ini:esMes?'En '+P.txt:P.t==='anio'?'En el '+P.txt.toLowerCase():P.ini,prods:prods.size,nuevos,segui,haTot,cul,suc:filasSuc});
   let conc='';try{conc=localStorage.getItem('concl-'+ckey)||''}catch(e){}if(!conc.trim())conc=resumen;
-  let sec=0;const H=t=>`<h4>${++sec}. ${t}</h4>`;
+  let sec=0;const H=t=>`<h4 class="ib-h">${++sec}. ${t}</h4>`;
   const kpi=(n,t)=>(!n||n==='0')?'':`<div><b>${n}</b><span>${t}</span></div>`;
-  $('#informe').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Informe ${esMes?'mensual':P.t==='anio'?'anual':''} de actividades</h2>
-   <div style="font-size:14px;margin-top:2px">Periodo: <b>${esc(P.txt)}</b> · ${esc(firmaNom())}</div><div style="font-size:13px;opacity:.9">Para: ${esc(GERENTE)}, Gerente AGROLEON</div></div><img class="lgE" src="${LOGO_E}" alt=""></div>
+  const kpS=(n,t,c)=>(!n||n==='0')?'':`<div class="ib-k${c?' ib-hl':''}"><span>${t}</span><b>${n}</b></div>`;
+  const diaC=f=>{const d=new Date(f+'T12:00:00'),n=DIAS[d.getDay()];return n[0].toUpperCase()+n.slice(1,3)+' '+p2(d.getDate())};
+  const culL=Object.entries(cul).sort((a,b)=>b[1].v-a[1].v);
+  const FOT=(()=>{const F=[];D.V.forEach(v=>{if((v.fotos||[]).length)F.push({f:v.fotos[0],fe:v.fecha,h:v.horaInicio||'',t:['Visita',v.productor,v.sucursal].filter(Boolean).join(' · ')});if((v.fotosNov||[]).length)F.push({f:v.fotosNov[0],fe:v.fecha,h:v.horaInicio||'',t:[novTxt(v)||'Novedad',v.productor,v.sucursal].filter(Boolean).join(' · '),nv:1});});
+    D.A.forEach(a=>{if(!(a.fotos||[]).length)return;F.push({f:a.fotos[0],fe:a.fecha,h:hAct(a)[0],t:capEvid(a),nv:/Novedad:/.test(capEvid(a))})});
+    return F.sort((a,b)=>(a.fe+a.h).localeCompare(b.fe+b.h))})();
+  const hiNov=t=>esc(t).replace(/(Novedad: [^·.]*)/g,'<span class="ib-nov">$1</span>');
+  $('#informe').innerHTML=`<div class="ib">
+  <aside class="ib-side">
+   <div class="ib-logos"><img class="ib-la" src="${LOGO_A}" alt=""><img class="ib-le" src="${LOGO_E}" alt=""></div>
+   <div class="ib-per"><small>PERIODO</small><div class="ib-mes">${esc(P.txt)}</div><div class="ib-quien">${esc(firmaNom())}<br>${esc(PERFIL.cargo||'Promotor de Mostrador')}<br>Para: ${esc(GERENTE)}, Gerente AGROLEON</div></div>
+   <div class="ib-cul"><small>SUCURSALES VISITADAS</small>${filasSuc.length?filasSuc.map(r=>`<div><span>${esc(r[0])}</span><span>${r[1]} visita${r[1]==1?'':'s'}</span></div>`).join(''):'<div><span>—</span></div>'}</div>
+   ${culL.length?`<div class="ib-cul"><small>CULTIVOS ATENDIDOS</small>${culL.map(([k,o])=>`<div><span>${esc(k)}</span><span>${n1(o.ha)} ha</span></div>`).join('')}</div>`:''}
+  </aside>
+  <div class="ib-main inf">
+   <div class="ib-tit"><h2>Informe ${esMes?'mensual':P.t==='anio'?'anual':''} de actividades</h2><div>Desarrollo técnico-comercial de la línea agrícola en sucursales AGROLEON</div></div>
+   ${H(esMes?'Resumen del mes':P.t==='anio'?'Resumen del año':'Resumen del periodo')}
+   <div class="kpi">${kpi(D.V.length,'Visitas de campo')}${kpi(prods.size,'Productores atendidos')}${kpi(segui,'Clientes con seguimiento')}${kpi(nuevos,'Clientes nuevos')}${kpi(D.percha,'Atención a clientes')}${kpi(D.kits,'Jornadas de kits')}${kpi(D.benef,'Beneficiarios de kits')}${kpi(D.capint,'Capacitaciones internas')}${kpi(D.vehic,'Vehículo (chequeos / reparaciones)')}${kpi(D.charlas,'Charlas técnicas')}${kpi(D.asist,'Asistentes a charlas')}${kpi(D.ensayos,'Ensayos')}${kpi(D.activ,'Activaciones')}${kpi(D.eventos,'Eventos')}${kpi(D.imprev.length,'Imprevistos')}${kpi(D.diasLib,'Días libres')}</div>
+   ${tSuc?H('Actividades por sucursal')+tSuc:''}
+   ${culL.length?H('Cultivos atendidos en visitas')+`<div class="tw"><table><tr><th>Cultivo</th><th class="n">Visitas</th><th class="n">Productores</th><th class="n">Hectáreas</th></tr>${culL.map(([k,o])=>`<tr><td>${esc(k)}</td><td class="n">${o.v}</td><td class="n">${o.p.size}</td><td class="n">${n1(o.ha)}</td></tr>`).join('')}</table></div>`:''}
+   ${D.imprev.length?H('Imprevistos')+`<div class="tw"><table><tr><th>Fecha</th><th>Imprevisto</th><th>Tiempo</th><th>Detalle</th></tr>${D.imprev.slice().sort((a,b)=>(a.fecha+(a.hi||'')).localeCompare(b.fecha+(b.hi||''))).map(a=>`<tr><td>${fmtF(a.fecha)}</td><td>${esc(a.tipoI||'')}</td><td>${esc(a.jornada||'')}${a.hi?'<br><small>'+esc(a.hi)+(a.hf?'–'+esc(a.hf):'')+'</small>':''}</td><td>${esc([a.obs,a.afecto].filter(Boolean).join('. '))}</td></tr>`).join('')}</table></div>`:''}
+   ${items.length?H('Registro diario de actividades')+`<div class="ib-reg">${Object.entries(porDia).map(([f,L])=>`<div class="dia ib-dia">${L.map((x,i)=>`<div class="act ib-r"><div class="ib-fh">${i?'':`<b>${diaC(f)}</b>`}<span>${esc(x.hi||'')}${x.hf?'–'+esc(x.hf):''}</span></div><div><b>${esc(x.tipo)}</b>${x.suc?' · '+esc(x.suc):''}${x.det?'<br>'+hiNov(x.det):''}${x.obs?`<br><span class="ib-obs">${esc(x.obs)}</span>`:''}${x.nov?`<br><span class="ib-nov">${esc(x.nov)}</span>`:''}</div></div>`).join('')}</div>`).join('')}</div>`:''}
+   ${FOT.length?H('Evidencia fotográfica')+`<div class="evid ib-evid">${FOT.map(x=>`<figure><img src="${x.f}" alt=""><figcaption${x.nv?' class="ib-nov"':''}><b>${fmtF(x.fe)}</b> · ${esc(x.t)}</figcaption></figure>`).join('')}</div>`:''}
+   ${H('Conclusiones')}
+   <div class="concl" id="concl" contenteditable="true" data-ph="Toque aquí para escribir las conclusiones del mes."></div>
+   <div class="noprint" style="text-align:right;margin-top:6px"><button class="btn sec2" style="width:auto;padding:8px 14px;font-size:14px" id="bRegen">↻ Rehacer resumen automático</button></div>
+   <div class="firma"><div>${esc(firmaNom())}<br>${esc(PERFIL.cargo||'Técnico de campo')}</div><div>Recibido<br>${esc(GERENTE)}<br>Gerente AGROLEON</div></div>
+  </div></div>
   <div class="cuerpo inf">
-  ${H(esMes?'Resumen del mes':P.t==='anio'?'Resumen del año':'Resumen del periodo')}
-  <div class="kpi">
-   ${kpi(D.V.length,'Visitas de campo')}${kpi(prods.size,'Productores atendidos')}${kpi(segui,'Clientes con seguimiento')}${kpi(nuevos,'Clientes nuevos')}
-   ${kpi(D.percha,'Atención a clientes')}${kpi(D.kits,'Jornadas de kits')}${kpi(D.benef,'Beneficiarios de kits')}${kpi(D.capint,'Capacitaciones internas')}${kpi(D.vehic,'Vehículo (chequeos / reparaciones)')}${kpi(D.charlas,'Charlas técnicas')}${kpi(D.asist,'Asistentes a charlas')}
-   ${kpi(D.ensayos,'Ensayos')}${kpi(D.activ,'Activaciones')}${kpi(D.eventos,'Eventos')}${kpi(D.imprev.length,'Imprevistos')}${kpi(D.diasLib,'Días libres')}</div>
-  ${tSuc?H('Actividades por sucursal')+tSuc:''}
-  ${D.imprev.length?H('Imprevistos')+`<div class="tw" style="overflow-x:auto"><table><tr><th>Fecha</th><th>Imprevisto</th><th>Tiempo</th><th>Detalle</th></tr>${D.imprev.slice().sort((a,b)=>(a.fecha+(a.hi||'')).localeCompare(b.fecha+(b.hi||''))).map(a=>`<tr><td>${fmtF(a.fecha)}</td><td>${esc(a.tipoI||'')}</td><td>${esc(a.jornada||'')}${a.hi?'<br><small>'+esc(a.hi)+(a.hf?'–'+esc(a.hf):'')+'</small>':''}</td><td>${esc([a.obs,a.afecto].filter(Boolean).join('. '))}</td></tr>`).join('')}</table></div>`:''}
-  ${Object.keys(cul).length?H('Cultivos atendidos en visitas')+`<div class="tw"><table><tr><th>Cultivo</th><th class="n">Visitas</th><th class="n">Productores</th><th class="n">Hectáreas</th></tr>${Object.entries(cul).sort((a,b)=>b[1].v-a[1].v).map(([k,o])=>`<tr><td>${esc(k)}</td><td class="n">${o.v}</td><td class="n">${o.p.size}</td><td class="n">${n1(o.ha)}</td></tr>`).join('')}</table></div>`:''}
-  ${items.length?H('Registro diario de actividades'):''}
-  ${Object.entries(porDia).map(([f,L])=>`<div class="dia"><h5>${nomDia(f)}</h5>${L.map(x=>`<div class="act"><span class="h">${esc(x.hi||'')}${x.hf?'–'+esc(x.hf):''}</span><span><b>${esc(x.tipo)}</b>${x.suc?' · '+esc(x.suc):''}${x.det?'<br>'+esc(x.det):''}${x.obs?`<br><i class="obs">Obs.: ${esc(x.obs)}</i>`:''}</span></div>`).join('')}</div>`).join('')}
-  ${(()=>{const F=[];D.V.forEach(v=>{if((v.fotos||[]).length)F.push({f:v.fotos[0],fe:v.fecha,h:v.horaInicio||'',t:['Visita',v.productor,v.sucursal,novTxt(v)].filter(Boolean).join(' · ')});if((v.fotosNov||[]).length)F.push({f:v.fotosNov[0],fe:v.fecha,h:v.horaInicio||'',t:[novTxt(v)||'Novedad',v.productor,v.sucursal].filter(Boolean).join(' · ')});});
-    D.A.forEach(a=>{if(!(a.fotos||[]).length)return;F.push({f:a.fotos[0],fe:a.fecha,h:hAct(a)[0],t:capEvid(a)})});
-    if(!F.length)return'';F.sort((a,b)=>(a.fe+a.h).localeCompare(b.fe+b.h));
-    return H('Evidencia fotográfica')+`<div class="evid">${F.map(x=>`<figure><img src="${x.f}" alt=""><figcaption><b>${fmtF(x.fe)}</b> · ${esc(x.t)}</figcaption></figure>`).join('')}</div>`})()}
-  ${H('Conclusiones')}
-  <div class="concl" id="concl" contenteditable="true" data-ph="Toque aquí para escribir las conclusiones del mes."></div>
-  <div class="noprint" style="text-align:right;margin-top:6px"><button class="btn sec2" style="width:auto;padding:8px 14px;font-size:14px" id="bRegen">↻ Rehacer resumen automático</button></div>
-  <div class="firma"><div>${esc(firmaNom())}<br>${esc(PERFIL.cargo||'Técnico de campo')}</div><div>Recibido<br>${esc(GERENTE)}<br>Gerente AGROLEON</div></div>
   <div class="acciones noprint"><button class="btn" id="bPdfInf">Guardar PDF / Compartir</button>
    <button class="btn sec2" onclick="$('#mInf').style.display='none'">Cerrar</button></div>
   <p class="nota noprint">Se abre el menú Compartir del iPhone: guárdelo en Archivos o envíelo por WhatsApp o correo.</p></div>`;
@@ -4384,12 +4418,12 @@ function abrirExpres(nombre){const prev=cache.find(v=>!v.importado&&!v.remota)||
     $('#xpCul').innerHTML=L.map(c=>`<button type="button" data-v="${esc(c)}" class="${XP.cul.includes(c)?'on':''}">${esc(c)}${mios.includes(c)?' ★':''}</button>`).join('');
     $('#xpCul').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v,i=XP.cul.indexOf(v);if(i<0)XP.cul.push(v);else XP.cul.splice(i,1);b.classList.toggle('on',i<0)}};
   const alProd=()=>{const n=$('#xpProd').value.trim();if(normNom(n)===XP._n)return;XP._n=normNom(n);const P=n?perfil(n):null;XP.cul=[];pintCul(P);
-    if(!P){$('#xpInfo').innerHTML=n?'<div class="xp-info">Productor nuevo · se guardará con esta primera visita.</div>':'';const t=$('#xpTipo').querySelector('[data-v="Primera visita"]');if(t&&!XP.tipo)t.click();return}
+    if(!P){$('#xpInfo').innerHTML=n?'<div class="xp-info">Productor nuevo en la app. Si es la primera vez que lo visita, marque <b>Primera visita</b>.</div>':'';const t=$('#xpTipo').querySelector('[data-v="Seguimiento técnico"]');if(t&&!XP.tipo)t.click();return}
     const u=P.vs[0],vv=P.vs.filter(v=>!v.remota&&!v.importado);
     $('#xpInfo').innerHTML=`<div class="xp-info"><b>${esc(nombrePropio(n))}</b><br>${vv.length?`Última visita ${fmtF(vv[0].fecha)} · ${vv.length} visita${vv.length>1?'s':''}`:'Sin visitas de campo'}${u.compromiso?'<br>Compromiso pendiente: '+esc(u.compromiso):''}</div>`;
     const x=P.vs.find(v=>v.telefono);$('#xpTel').value=x?x.telefono:'';const c=P.vs.find(v=>v.comunidad);$('#xpCom').value=c?String(c.comunidad).split('\n')[0]:'';
     if(u.sucursal){const b=$('#xpSuc').querySelector(`[data-v="${CSS.escape(u.sucursal)}"]`);if(b)b.click()}
-    const t=$('#xpTipo').querySelector(`[data-v="${vv.length?'Seguimiento técnico':'Primera visita'}"]`);if(t)t.click()};
+    const t=$('#xpTipo').querySelector(`[data-v="Seguimiento técnico"]`);if(t)t.click()};
   $('#xpProd').addEventListener('change',alProd);pintCul(null);if(nombre)alProd();
   $('#xpFoto').onchange=async e=>{for(const f of e.target.files){try{XP.fotos.push(await comprimir(f))}catch(x){}}e.target.value='';pintXF()};
   const pintXF=()=>{$('#xpFotos').innerHTML=XP.fotos.map((s,i)=>`<div><img src="${s}" alt=""><button type="button" data-i="${i}">×</button></div>`).join('');
@@ -4409,7 +4443,7 @@ async function guardarExpres(full){if(grab&&grab.w==='X')return toast('Termine l
   const P=perfil(nom),pv=P?P.vs[0]:{};const culs=[...XP.cul,...($('#xpOtro').value.trim()?[nombrePropio($('#xpOtro').value)]:[])];
   const cultivos=culs.map(n=>{const b=P&&P.cul[n],c={tratamientos:[],cultivo:CULTIVOS.includes(n)?n:'Otro',otro:CULTIVOS.includes(n)?'':n};
     if(b){['variedad','area','areaU','edad','edadU','plantas','sistema'].forEach(k=>{if(b[k]!=null&&b[k]!=='')c[k]=b[k]});if(c.edad&&b._ult)edadActual(c,b._ult.fecha)}return c});
-  const v={id:Date.now(),fecha,horaInicio:hi,horaFin:hf,sucursal:XP.suc,tipo:XP.tipo||(P?'Seguimiento técnico':'Primera visita'),acomp:'',productor:nom,
+  const v={id:Date.now(),fecha,horaInicio:hi,horaFin:hf,sucursal:XP.suc,tipo:XP.tipo||'Seguimiento técnico',acomp:'',productor:nom,
     telefono:$('#xpTel').value.trim()||pv.telefono||'',canton:pv.canton||'',comunidad:$('#xpCom').value.trim()||pv.comunidad||'',
     lat:XP.lat||pv.lat||'',lon:XP.lon||pv.lon||'',alt:XP.lat?XP.alt:(pv.alt||''),prec:XP.lat?XP.prec:(pv.prec||''),proxima:XP.prox?sumarDias(fecha,+XP.prox):'',compromiso:'',
     obsGen:$('#xpObs').value.trim(),cultivos,fotos:XP.fotos.slice(),fotosRec:[],audios:xpAudios.slice(),remota:false,expres:true,actualizado:new Date().toISOString()};
@@ -4617,6 +4651,37 @@ if($('#inFotoNov'))$('#inFotoNov').onchange=async e=>{for(const f of e.target.fi
 
 /* v13.9 quitar novedad */
 if($('#novQuitar'))$('#novQuitar').onclick=()=>{$('#noved').value='';$('#novedO').value='';fotosNovTmp=[];$('#novedV').querySelectorAll('input').forEach(c=>c.checked=false);pintarFotosNov();$('#novBox').hidden=true;$('#novAbrir').hidden=false;programarBorradorV()};
+
+/* v14.6 Pegar receta: convierte el texto de una receta (copiado de la foto) en un tratamiento */
+function leerReceta(txt){const R={productos:[],frecuencia:'',numAplic:'',obs:[]};
+  const UN=u=>{u=u.toLowerCase().replace(/\.$/,'');if(/^(ml|cc|cm3)$/.test(u))return'cc';if(/^(g|gr|grs|gramos?)$/.test(u))return'g';if(/^(kg|kilos?)$/.test(u))return'kg';if(/^(l|lt|lts|litros?)$/.test(u))return'L';if(/^(cucharadas?|cdas?)$/.test(u))return'cucharadas';if(/^(qq|quintal(es)?)$/.test(u))return'qq';return u};
+  txt.split(/\n|;/).map(l=>l.replace(/^[\s•*\-–·]+/,'').replace(/^\d+[.)]\s+/,'').trim()).filter(Boolean).forEach(l0=>{let l=' '+l0+' ';
+    const fr=l.match(/cada\s+(\d+\s*(d[ií]as?|semanas?|meses?)|semana|mes|d[ií]a)/i);if(fr){R.frecuencia=fr[0].trim().toLowerCase().replace(/dias?\b/,m=>m.replace('i','í'));l=l.replace(fr[0],' ')}
+    const na=l.match(/(\d+)\s*(aplicaciones|aplicación|aplicacion|aplic\.?|veces)/i);if(na){R.numAplic=na[1];l=l.replace(na[0],' ')}
+    let para='',fac=1;const pm=l.match(/(?:\/|\bpor\b|\bx\b|\ben\b|\bpara\b)\s*(?:una?\s+|cada\s+)?(bomba|mochila|tanque|caneca|tambor|hect[aá]reas?|ha|plantas?|mata|(\d+(?:[.,]\d+)?)\s*(?:l|lt|lts|litros?)\b)/i);
+    if(pm){const w=pm[1].toLowerCase();if(/bomba|mochila/.test(w))para='para 20 litros';else if(/tanque|caneca|tambor/.test(w))para='para 200 litros';else if(/^h/.test(w))para='por hectárea';else if(/planta|mata/.test(w))para='por planta';
+      else{const n=+String(pm[2]).replace(',','.');if(n===1||n===20||n===200)para=n===1?'para 1 litro':'para '+n+' litros';else if(n>0){para='para 20 litros';fac=20/n}}l=l.replace(pm[0],' ')}
+    const dm=l.match(/(\d+(?:[.,]\d+)?)\s*(cc|ml|cm3|grs?|gramos?|g|kg|kilos?|lts?|litros?|l|cucharadas?|cdas?|qq|quintal(?:es)?)\b\.?/i);
+    let nom=l;if(dm)nom=nom.replace(dm[0],' ');nom=nom.replace(/\b(aplicar|dosis|usar|mezclar|con|de)\b\s*$/i,' ').replace(/^\s*(aplicar|usar|mezclar)\b/i,' ').replace(/[:=\-–,]+/g,' ').replace(/\s+/g,' ').trim();
+    const c=nom.length>=3?buscarProd(nom,1)[0]:null,ok=c&&(normNom(c.nom)===normNom(nom)||c.s>=2);
+    if(!dm&&!ok){if(/^receta\b/i.test(l0))return;if(fr||na){if(nom.length>3)R.obs.push(l0)}else R.obs.push(l0);return}
+    let cant=dm?+dm[1].replace(',','.')*fac:'';if(cant!=='')cant=Math.round(cant*100)/100;
+    R.productos.push({nom:ok?c.nom:nom.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/ (De|Del|La|El|Y|En|Con) /g,m=>m.toLowerCase()),cant:cant===''?'':String(cant),u:dm?UN(dm[2]):'',para:para||(dm&&/^(qq)$/.test(UN(dm[2]))?'en total':'para 20 litros'),dudoso:!ok})});
+  return R}
+function pegarReceta(cont){$('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Pegar receta</h2><div style="font-size:13px">Texto copiado de la foto de la receta</div></div></div>
+   <div class="cuerpo"><p class="nota" style="margin-top:0">Abra la foto de la receta, mantenga el dedo sobre el texto, toque <b>Copiar</b> y péguelo aquí. Un producto por línea. Ejemplo:<br><i>Cuprofix 50 g por bomba<br>Engeo 10 cc / 20 L<br>Aplicar cada 8 días, 3 aplicaciones</i></p>
+    <textarea id="prTxt" rows="9" placeholder="Pegue aquí el texto de la receta"></textarea>
+    <div class="acciones noprint" style="margin-top:12px"><button type="button" class="btn" id="prGo">Leer receta</button><button type="button" class="btn sec2" id="prNo">Cancelar</button></div></div>`;
+  $('#prNo').onclick=()=>{$('#mCult').style.display='none'};
+  $('#prGo').onclick=()=>{const R=leerReceta($('#prTxt').value);if(!R.productos.length)return toast('No encontré productos con dosis. Revise el texto.');
+    const d=addTrat(cont,{productos:R.productos.map(p=>({nom:p.nom,cant:p.cant,u:p.u||'cc',para:p.para})),numAplic:R.numAplic,frecuencia:R.frecuencia,obs:R.obs.join('. ')});
+    $('#mCult').style.display='none';try{programarBorradorV()}catch(e){}
+    setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),150);
+    const n=R.productos.length,du=R.productos.filter(p=>p.dudoso).map(p=>p.nom);
+    if(du.length)dialogo('Receta leída',`${n} producto${n>1?'s':''} agregado${n>1?'s':''}. No están en el catálogo, revíselos: ${du.join(', ')}. Marque también el problema que controla.`,[['Entendido']]);
+    else toast(`${n} producto${n>1?'s':''} agregado${n>1?'s':''} · marque el problema que controla`)};
+  $('#mCult').style.display='block';$('#mCult').scrollTop=0;setTimeout(()=>{try{$('#prTxt').focus()}catch(e){}},300)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rx-pg');if(!b)return;const c=b.closest('.cult');if(c)pegarReceta(c.querySelector('.c-trats'))});
 
 </script>
 <script type="text/plain" id="pdflib">/* html2canvas 1.4.1 + jsPDF 2.5.1 (MIT) – generación de PDF sin conexión */
