@@ -2833,7 +2833,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='15.3';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='15.4';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -4691,24 +4691,27 @@ function idxProductos(){if(_rxIdx)return _rxIdx;const T=s=>normNom(s).replace(/[
     A.forEach(a=>L.push({n,a}))});L.sort((x,y)=>y.a.length-x.a.length);return _rxIdx=L}
 function leerReceta(txt,env){_rxIdx=null;const R={productos:[],frecuencia:'',numAplic:'',obs:[],env:''};const T=s=>normNom(s).replace(/[^a-z0-9ñ,.]+/g,' ').replace(/\s+/g,' ').trim();
   const all=T(txt);if(/\b(bomba|mochila)\b/.test(all))R.env='b';else if(/\b(tanque|caneca|tambor|200 ?(l|lt|lts|litros))\b/.test(all))R.env='t';const E=R.env||env,paraD=E==='t'?'para 200 litros':'para 20 litros';
-  const U='(cc|ml|cm3|grs?|gramos?|g|kgs?|kilos?|kilogramos?|lts?|litros?|l|cucharadas?|cdas?|qq|quintal(?:es)?|sacos?|bultos?)';
-  const UN=u=>{if(/^(ml|cc|cm3)$/.test(u))return'cc';if(/^(g|grs?|gramos?)$/.test(u))return'g';if(/^(kgs?|kilos?|kilogramos?)$/.test(u))return'kg';if(/^(l|lts?|litros?)$/.test(u))return'L';if(/^(cucharadas?|cdas?)$/.test(u))return'cucharadas';if(/^(qq|quintal(es)?)$/.test(u))return'qq';if(/^(sacos?|bultos?)$/.test(u))return'sacos';return u};
+  const U='(cc|ml|cm3|grs?|gramos?|g|kgs?|kilos?|kilogramos?|lts?|litros?|l|cucharadas?|cdas?|qq|quintal(?:es)?|sacos?|bultos?|fundas?|sobres?)';
+  const UN=u=>{if(/^(ml|cc|cm3)$/.test(u))return'cc';if(/^(g|grs?|gramos?)$/.test(u))return'g';if(/^(kgs?|kilos?|kilogramos?)$/.test(u))return'kg';if(/^(l|lts?|litros?)$/.test(u))return'L';if(/^(cucharadas?|cdas?)$/.test(u))return'cucharadas';if(/^(qq|quintal(es)?)$/.test(u))return'qq';if(/^(sacos?|bultos?)$/.test(u))return'sacos';if(/^(fundas?|sobres?)$/.test(u))return'funda';return u};
   const reA=new RegExp('^\\s*(\\d+(?:[.,]\\d+)?)\\s*'+U+'\\b(?:\\s*(?:por|x|en|para)\\s*(planta|mata|bomba|mochila|tanque|caneca|ha|hectarea))?'),reB=new RegExp('(\\d+(?:[.,]\\d+)?)\\s*'+U+'\\s*(?:de\\s+)?$');
   const IX=idxProductos(),vistos=new Set();
-  txt.split(/\n/).forEach(l0=>{const bullet=/^\s*[•*·\-–>]/.test(l0.replace(/[⁠​]/g,''));const l=' '+T(l0)+' ',lc=l.replace(/ /g,''),corta=l.trim().split(' ').length<=8;let usado=[],hit=false;
-    IX.forEach(({n,a})=>{if(vistos.has(n))return;let pos=-1,len=0;
+  let sec={i:0,apl:'',env:'',n:0};R.secs=[sec];const nuevaSec=()=>{sec={i:R.secs.length,apl:'',env:'',n:0};R.secs.push(sec)};
+  txt.split(/\n/).forEach((l0,li)=>{const lz=l0.replace(/[\u2060\u200b\u00a0]/g,' ');const bullet=/^\s*[•*·\-–>]/.test(lz);const l=' '+T(l0)+' ',lc=l.replace(/ /g,''),nw=l.trim().split(' ').length,corta=nw<=8;let usado=[],hit=false;
+    {const num=/^\s*\d+\s*[.)]\s/.test(lz)||/^\s*(paso|tratamiento)\s*\d+/i.test(lz),ka=/\bdrench\b|\bal pie\b/.test(l)?'Drench':/\bal suelo\b|\bincorporar\b|\bvoleo\b/.test(l)?'Al suelo':/\bfoliar(mente)?\b|\bfumig/.test(l)?'Foliar':'',ke=/\b(tanque|caneca|tambor)\b|\b200 ?(l|lt|lts|litros)\b/.test(l)?'t':/\b(bomba|mochila)\b/.test(l)?'b':'';
+     if(!bullet&&(num||ka)){if(num||sec.n)nuevaSec();if(ka)sec.apl=ka;if(ke)sec.env=ke}else if(!bullet&&ke&&!sec.n)sec.env=ke}
+    IX.forEach(({n,a})=>{if(vistos.has(sec.i+'|'+n))return;let pos=-1,len=0;
       if(a[0]==='#'){const i=lc.indexOf(a.slice(1));if(i<0)return;let c=0,k=0;for(;k<l.length&&c<i;k++)if(l[k]!==' ')c++;while(l[k]===' ')k++;pos=k;let c2=0,e=k;for(;e<l.length&&c2<a.length-1;e++)if(l[e]!==' ')c2++;len=e-k;if(l[k-1]!==' '||(l[e]!==' '&&!/\d/.test(l[e]||'')))return}
       else{const i=l.indexOf(' '+a+' ');if(i<0)return;pos=i+1;len=a.length}
       if(usado.some(([p,q])=>pos<q&&pos+len>p))return;
-      const after=l.slice(pos+len),before=l.slice(0,pos);if(/\d$/.test(a)&&new RegExp('^'+U+'\\b').test(after.trim()))return;const mA=after.match(reA),mB=mA?null:before.match(reB);
+      const after=l.slice(pos+len),before=l.slice(0,pos);if(/\d$/.test(a)&&new RegExp('^'+U+'\\b').test(after.trim()))return;let mA=after.match(reA),mB=mA?null:before.match(reB);if(!mA&&!mB){const f=after.match(/^\s*(?:x\s*)?(una?\s+)?(funda|sobre)s?\b/);if(f)mA=['', '1',f[2],'']}
       if(RX_STOP.has(a)&&!(mA||mB))return;if(!(corta||bullet||mA||mB||a.length>=6))return;
-      usado.push([pos,pos+len]);vistos.add(n);hit=true;const m=mA||mB;let u=m?UN(m[2]):'',cant=m?String(+m[1].replace(',','.')):'',pl=mA&&mA[3]||'';
+      usado.push([pos,pos+len]);vistos.add(sec.i+'|'+n);hit=true;const m=mA||mB;let u=m?UN(m[2]):'',cant=m?String(+m[1].replace(',','.')):'',pl=mA&&mA[3]||'';
       const fert=esFertSuelo(n,u);let para=fert?(/planta|mata/.test(pl)?'por planta':/^ha|hect/.test(pl)?'por hectárea':'en total'):(/tanque|caneca/.test(pl)?'para 200 litros':/bomba|mochila/.test(pl)?'para 20 litros':/planta|mata/.test(pl)?'por planta':paraD);
-      const P={nom:n,cant,u,para,dudoso:false,fert,auto:'',pos:R.productos.length,ord:txt.indexOf(l0)*1000+pos};
-      if(fert&&!P.cant){const ds=dosisSuelo(n);if(ds){P.cant=String(ds.cant);P.u=ds.u;P.para=ds.para;P.auto=1}}if(fert&&!P.u)P.u='sacos';if(!fert&&!P.cant){const d=dosisDA(n,para,false);if(d){P.cant=String(d.cant);P.u=d.u;P.para=d.para;P.auto=1}}if(!fert&&!P.u)P.u='cc';R.productos.push(P)});
-    if(!hit&&(bullet||corta)){const m=l.match(new RegExp('(?:^|\\s)([a-zñ][a-zñ]{3,}(?: [a-zñ]{3,})?)\\s+(\\d+(?:[.,]\\d+)?)\\s*'+U+'\\b'))||l.match(new RegExp('(\\d+(?:[.,]\\d+)?)\\s*'+U+'\\s+(?:de\\s+)?([a-zñ]{4,}(?: [a-zñ]{3,})?)'));
+      const sE=sec.env||E;if(!fert&&!/por planta/.test(para)&&!/(tanque|caneca|bomba|mochila)/.test(pl))para=sE==='t'?'para 200 litros':'para 20 litros';const P={nom:n,cant,u,para,dudoso:false,fert,auto:'',pos:R.productos.length,ord:li*1000+pos,sec:sec.i};sec.n++;
+      if(fert&&!P.cant){const ds=dosisSuelo(n);if(ds){P.cant=String(ds.cant);P.u=ds.u;P.para=ds.para;P.auto=1}}if(fert&&!P.u)P.u='sacos';if(!fert&&!P.cant){const d=dosisDA(n,para,sec.apl==='Drench');if(d){P.cant=String(d.cant);P.u=d.u;P.para=d.para;P.auto=1}}if(!fert&&!P.u)P.u='cc';R.productos.push(P)});
+    if(!hit&&(bullet||nw<=4)){const m=l.match(new RegExp('(?:^|\\s)([a-zñ][a-zñ]{3,}(?: [a-zñ]{3,})?)\\s+(\\d+(?:[.,]\\d+)?)\\s*'+U+'\\b'))||l.match(new RegExp('(\\d+(?:[.,]\\d+)?)\\s*'+U+'\\s+(?:de\\s+)?([a-zñ]{4,}(?: [a-zñ]{3,})?)'));
       if(m){const pre=m.length===4&&isNaN(+m[1].replace(',','.')),nom=(pre?m[1]:m[3]).replace(/\b(aplicacion|aplicar|de|del|con|solo)\b/g,'').trim(),c=pre?m[2]:m[1],u=pre?m[3]:m[2];
-        if(nom.length>=4){const nm=nom.replace(/(^|\s)(\S)/g,(x,a,b)=>a+b.toUpperCase());{const fe=esFertSuelo(nm,UN(u));R.productos.push({nom:nm,cant:String(+c.replace(',','.')),u:UN(u),para:fe?'en total':paraD,dudoso:true,fert:fe,auto:'',ord:txt.indexOf(l0)*1000})}}}}});
+        if(nom.length>=4){const nm=nom.replace(/(^|\s)(\S)/g,(x,a,b)=>a+b.toUpperCase());{const fe=esFertSuelo(nm,UN(u));R.productos.push({nom:nm,cant:String(+c.replace(',','.')),u:UN(u),para:fe?'en total':((sec.env||E)==='t'?'para 200 litros':'para 20 litros'),dudoso:true,fert:fe,auto:'',ord:li*1000,sec:sec.i});sec.n++}}}}});
   R.productos.sort((a,b)=>a.ord-b.ord);return R}
 function pegarReceta(cont){let env='b';$('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Pegar receta</h2><div style="font-size:13px">Texto copiado de la foto de la receta</div></div></div>
    <div class="cuerpo"><label>¿La receta es para?</label><div class="cs" id="prEnv"><button type="button" data-v="b" class="on">Bomba (20 L)</button><button type="button" data-v="t">Tanque (200 L)</button></div>
@@ -4720,14 +4723,15 @@ function pegarReceta(cont){let env='b';$('#perfilC').innerHTML=`<div class="cab"
   $('#prNo').onclick=()=>{$('#mCult').style.display='none'};
   $('#prGo').onclick=()=>{const R=leerReceta($('#prTxt').value,env);if(!R.productos.length)return toast('No encontré productos del catálogo en el texto.');if(R.env)env=R.env;
     const FO=R.productos.filter(p=>!p.fert),FE=R.productos.filter(p=>p.fert),mp=p=>({nom:p.nom,cant:p.cant,u:p.u,para:p.para});let d1=null;
-    if(FO.length)d1=addTrat(cont,{productos:FO.map(mp),aplicacion:'Foliar',env});
+    const SE=[...new Set(FO.map(p=>p.sec||0))];SE.forEach(si=>{const S=(R.secs||[])[si]||{},L=FO.filter(p=>(p.sec||0)===si),ev=S.env||env;
+      const dd=addTrat(cont,{productos:L.map(mp),aplicacion:S.apl==='Al suelo'?'Drench':(S.apl||'Foliar'),env:ev});d1=d1||dd});
     if(FE.length){const d2=addTrat(cont,{problemas:['Fertilización'],objetivos:{},aplicacion:'Al suelo',productos:FE.map(mp)});
       try{const ap=d2.querySelector('.t-apl');if(ap)ap.value='Al suelo';d2.querySelectorAll('.prod').forEach((f,i)=>{const p=FE[i];ajustarProd(f,'fer',{u:p.u,para:p.para||'en total'});if(p.cant)f.querySelector('.p-cant').value=String(p.cant).replace('.',',')})}catch(e){}d1=d1||d2}
     $('#mCult').style.display='none';try{programarBorradorV()}catch(e){}
     setTimeout(()=>cont.querySelectorAll('.p-nom').forEach(revisarNombre),60);
     setTimeout(()=>d1&&d1.scrollIntoView({behavior:'smooth',block:'start'}),150);
-    const n=R.productos.length,du=R.productos.filter(p=>p.dudoso).map(p=>p.nom),sinC=R.productos.filter(p=>!p.cant).map(p=>p.nom),au=R.productos.filter(p=>p.auto).length;
-    const msg=[`${n} producto${n>1?'s':''} agregado${n>1?'s':''}${FE.length?` (${FE.length} al suelo)`:''}.`,(()=>{const f=FO.filter(p=>p.auto).length,g=FE.filter(p=>p.auto).length;return[f?`${f} con la dosis del catálogo para ${env==='t'?'tanque':'bomba'}.`:'',g?`${g} fertilizante${g>1?'s':''} con su dosis al suelo del catálogo.`:''].filter(Boolean).join(' ')})(),sinC.length?`Falta la cantidad de: ${sinC.join(', ')}.`:'',du.length?`No están en el catálogo: ${du.map(n=>{const g=sugerirProd(n)[0];return g?n+' (¿quiso decir '+g+'?)':n}).join(', ')}. Toque la sugerencia debajo del producto para corregirlo.`:'',FO.length?'Marque el problema que controla.':''].filter(Boolean).join(' ');
+    const nT=new Set(FO.map(p=>p.sec||0)).size+(FE.length?1:0);const n=R.productos.length,du=[...new Set(R.productos.filter(p=>p.dudoso).map(p=>p.nom))],sinC=R.productos.filter(p=>!p.cant).map(p=>p.nom),au=R.productos.filter(p=>p.auto).length;
+    const msg=[`${n} producto${n>1?'s':''} en ${nT} tratamiento${nT>1?'s':''}${FE.length?` (${FE.length} fertilizante${FE.length>1?'s':''} al suelo)`:''}.`,(()=>{const f=FO.filter(p=>p.auto).length,g=FE.filter(p=>p.auto).length;return[f?`${f} con la dosis del catálogo para ${env==='t'?'tanque':'bomba'}.`:'',g?`${g} fertilizante${g>1?'s':''} con su dosis al suelo del catálogo.`:''].filter(Boolean).join(' ')})(),sinC.length?`Falta la cantidad de: ${sinC.join(', ')}.`:'',du.length?`No están en el catálogo: ${du.map(n=>{const g=sugerirProd(n)[0];return g?n+' (¿quiso decir '+g+'?)':n}).join(', ')}. Toque la sugerencia debajo del producto para corregirlo.`:'',FO.length?'Marque el problema que controla.':''].filter(Boolean).join(' ');
     if(du.length||sinC.length)dialogo('Receta leída',msg,[['Entendido']]);else toast(msg)};
   $('#mCult').style.display='block';$('#mCult').scrollTop=0;setTimeout(()=>{try{$('#prTxt').focus()}catch(e){}},300)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rx-pg');if(!b)return;const c=b.closest('.cult');if(c)pegarReceta(c.querySelector('.c-trats'))});
