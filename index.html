@@ -1560,9 +1560,11 @@ main,.sec{max-width:100vw;overflow-x:clip}
  :root:not([data-theme=light]) .nov-box{background:rgba(251,146,60,.10);border-color:rgba(251,146,60,.35)}:root:not([data-theme=light]) .nov-box .nov-cab{color:#FBBF77}:root:not([data-theme=light]) .nov-box .nov-cab button{color:#FDBA74}:root:not([data-theme=light]) .nov-box input[type=text]{background:rgba(255,255,255,.06)}}
 </style>
 <style>
+.ib-tp{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr) 56px;gap:10px;align-items:center;margin:0;padding:5px 0;border-bottom:1px solid #EEF1F5;font-size:13px}.ib-tn{font-weight:600;color:#15202B!important;overflow-wrap:anywhere}.ib-tn i{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:#1F4E8C;border-radius:4px;padding:1px 4px;margin-left:4px}
+.ib-tb{height:14px;background:#EEF3F9;border-radius:7px;overflow:hidden;display:block}.ib-tb span{display:block;height:100%;background:#7FA6D6;border-radius:7px}.ib-tb span.e{background:#1F4E8C}.ib-tv{text-align:right;font-weight:700;color:#1F4E8C;font-variant-numeric:tabular-nums}.ib-tv small{font-weight:500;color:#55626F}.ib-tpn{margin:0 0 4px!important;font-size:12px!important}
 .im-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.im-k div{border-radius:14px;padding:10px;background:var(--fill2);text-align:center}.im-k b{display:block;font-size:22px}.im-k span{font-size:12px;color:var(--txt2)}.im-k .ok b{color:#2E7D32}.im-k .am b{color:#B45309}
 .im-r{display:grid!important;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0!important;margin:0!important;border-bottom:1px solid var(--sep);color:var(--txt)!important;font-size:15px!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important}.im-r b{font-weight:700;color:var(--txt)}.im-r input{-webkit-appearance:checkbox!important;appearance:auto!important;width:22px!important;height:22px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;accent-color:#2E5E3F}.im-r small{display:block;color:var(--txt2);font-size:12.5px}
-.un-l{display:flex;flex-direction:column;gap:8px}.un-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;border-bottom:1px solid var(--sep);padding:6px 0}.un-r small{display:block;color:var(--txt2);font-size:12px}.un-r select{width:100%!important;min-width:0}
+.un-l{display:flex;flex-direction:column;gap:8px}.un-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;border-bottom:1px solid var(--sep);padding:6px 0}.un-r small{display:block;color:var(--txt2);font-size:12px}.un-r select{width:100%!important;min-width:0}.un-c{min-width:0}.un-b{margin-top:6px}.un-b input{width:100%!important;box-sizing:border-box}.un-m{display:block;margin-top:4px;color:var(--txt2)}.un-r.desc b{text-decoration:line-through;opacity:.6}
 .qd{grid-column:1/-1;margin-top:6px;padding:8px 10px;border-radius:12px;background:#FFF4E5;color:#92400E;font-size:13.5px;line-height:1.5}.qd-b{border:0;background:#D97706;color:#fff;font-weight:700;border-radius:999px;padding:4px 12px;margin:2px 2px;font-size:13.5px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .qd{background:rgba(251,146,60,.14);color:#FBBF77}}
 .cul-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cul-b{border:1.5px solid var(--sep);background:var(--card);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 14px inherit;color:var(--txt)}.cul-b svg{width:38px;height:38px}.cul-b small{font-size:11px;color:var(--txt2);font-weight:500}.cul-b.us{opacity:.6}
@@ -2836,7 +2838,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='15.6';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='15.10';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -3464,7 +3466,7 @@ function resumenMes(D,X){const pl=(n,a,b)=>n+' '+(n===1?a:b),lista=L=>L.length<2
   const obj={},prd={};D.V.forEach(v=>(v.cultivos||[]).forEach(c=>(c.tratamientos||[]).forEach(t=>{normTrat(t);
     Object.values(t.objetivos||{}).forEach(o=>String(o||'').split(/[,;]| y /).forEach(x=>{x=x.trim();if(!x)return;const k=Object.keys(obj).find(z=>z.toLowerCase()===x.toLowerCase())||x;obj[k]=(obj[k]||0)+1}));
     (t.productos||[]).forEach(p=>{if(p.nom)prd[p.nom]=(prd[p.nom]||0)+1})})));
-  const ob=top(obj,2).map(x=>/^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(x)?x[0].toLowerCase()+x.slice(1):x),pr=top(prd,3);
+  const ob=top(obj,2).map(x=>/^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(x)?x[0].toLowerCase()+x.slice(1):x),pr=[];
   if(ob.length||pr.length)P.push(`${ob.length?'Atendí problemas de '+lista(ob):''}${ob.length&&pr.length?' y recomendé ':pr.length?'Recomendé ':''}${pr.length?lista(pr):''}.`);
   const a=[];if(D.percha)a.push(pl(D.percha,'jornada de atención a clientes','jornadas de atención a clientes')+(D.clientesP?` (${D.clientesP} clientes)`:''));if(D.kits)a.push(pl(D.kits,'jornada de kits agrícolas','jornadas de kits agrícolas')+(D.benef?` (${D.benef} beneficiario${D.benef===1?'':'s'}, ${D.benefP} pagado${D.benefP===1?'':'s'})`:''));if(D.capint)a.push(pl(D.capint,'capacitación interna','capacitaciones internas'));if(D.charlas)a.push(pl(D.charlas,'charla técnica','charlas técnicas')+(D.asist?` (${D.asist} asistentes)`:''));
   if(D.ensayos)a.push(pl(D.ensayos,'ensayo','ensayos'));if(D.activ)a.push(pl(D.activ,'activación','activaciones'));if(D.eventos)a.push(pl(D.eventos,'evento','eventos'));
@@ -3529,6 +3531,8 @@ function informe(mes){const P=typeof mes==='string'?{...perDe(mes),t:'mes',txt:n
   const kpS=(n,t,c)=>(!n||n==='0')?'':`<div class="ib-k${c?' ib-hl':''}"><span>${t}</span><b>${n}</b></div>`;
   const diaL=f=>{const d=new Date(f+'T12:00:00'),n=DIAS[d.getDay()],M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];return n[0].toUpperCase()+n.slice(1)+' '+d.getDate()+' de '+M[d.getMonth()]};
   const diaC=f=>{const d=new Date(f+'T12:00:00'),n=DIAS[d.getDay()];return n[0].toUpperCase()+n.slice(1,3)+' '+p2(d.getDate())};
+  const TOPM={};D.V.forEach(v=>(v.cultivos||[]).forEach(c=>(c.tratamientos||[]).forEach(t=>(t.productos||[]).forEach(x=>{if(!x.nom)return;const k=(catNom().find(n=>cmpN(n)===cmpN(x.nom))||x.nom.trim());TOPM[k]=(TOPM[k]||0)+1}))));
+  const TOT=Object.values(TOPM).reduce((a,b)=>a+b,0),TOP=Object.entries(TOPM).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,10);
   const culL=Object.entries(cul).sort((a,b)=>b[1].v-a[1].v);
   const FOT=(()=>{const F=[];D.V.forEach(v=>{if((v.fotos||[]).length)F.push({f:v.fotos[0],fe:v.fecha,h:v.horaInicio||'',t:['Visita',v.productor,v.sucursal,(v.acomp||'').trim()?'Con: '+v.acomp.trim():''].filter(Boolean).join(' · ')});if((v.fotosNov||[]).length)F.push({f:v.fotosNov[0],fe:v.fecha,h:v.horaInicio||'',t:[novTxt(v)||'Novedad',v.productor,v.sucursal,(v.acomp||'').trim()?'Con: '+v.acomp.trim():''].filter(Boolean).join(' · '),nv:1});});
     D.A.forEach(a=>{if(!(a.fotos||[]).length)return;{const ac=[a.acomp,a.kit_acomp,...(a.acomps||[])].filter(x=>x&&String(x).trim()),ce=capEvid(a);F.push({f:a.fotos[0],fe:a.fecha,h:hAct(a)[0],t:ce+(ac.length&&!/Acompañante|Con: /.test(ce)?' · Con: '+ac.join(', '):''),nv:/Novedad:/.test(ce)})}});
@@ -3545,6 +3549,7 @@ function informe(mes){const P=typeof mes==='string'?{...perDe(mes),t:'mes',txt:n
    ${H(esMes?'Resumen del mes':P.t==='anio'?'Resumen del año':'Resumen del periodo')}
    <div class="kpi">${kpi(D.V.length,'Visitas de campo')}${kpi(prods.size,'Productores atendidos')}${kpi(segui,'Clientes con seguimiento')}${kpi(nuevos,'Clientes nuevos')}${kpi(D.percha,'Atención a clientes')}${kpi(D.kits,'Jornadas de kits')}${kpi(D.benef,'Beneficiarios de kits')}${kpi(D.capint,'Capacitaciones internas')}${kpi(D.vehic,'Vehículo (chequeos / reparaciones)')}${kpi(D.charlas,'Charlas técnicas')}${kpi(D.asist,'Asistentes a charlas')}${kpi(D.ensayos,'Ensayos')}${kpi(D.activ,'Activaciones')}${kpi(D.eventos,'Eventos')}${kpi(D.imprev.length,'Imprevistos')}${kpi(D.diasLib,'Días libres')}</div>
    ${tSuc?H('Actividades por sucursal')+tSuc:''}
+   ${TOP.length?H('Productos más recetados')+`<p class="nota ib-tpn">Top ${TOP.length} del ${esMes?'mes':'periodo'} · % de participación sobre el total de productos recetados en visitas</p>${TOP.map(([n,c],i)=>{const pc=c/TOT*100,ecq=esEcq(marcaDe(n));return`<p class="ib-tp"><span class="ib-tn">${i+1}. ${esc(n)}${ecq?' <i>ECQ</i>':''}</span><span class="ib-tb"><span style="width:${Math.max(2,pc/TOP[0][1]*TOT).toFixed(1)}%" class="${ecq?'e':''}"></span></span><span class="ib-tv">${pc.toFixed(1).replace('.',',')}%</span></p>`}).join('')}`:''}
    ${culL.length?H('Cultivos atendidos en visitas')+`<div class="tw"><table><tr><th>Cultivo</th><th class="n">Visitas</th><th class="n">Productores</th><th class="n">Hectáreas</th></tr>${culL.map(([k,o])=>`<tr><td>${esc(k)}</td><td class="n">${o.v}</td><td class="n">${o.p.size}</td><td class="n">${n1(o.ha)}</td></tr>`).join('')}</table></div>`:''}
    ${D.imprev.length?H('Imprevistos')+`<div class="tw"><table><tr><th>Fecha</th><th>Imprevisto</th><th>Tiempo</th><th>Detalle</th></tr>${D.imprev.slice().sort((a,b)=>(a.fecha+(a.hi||'')).localeCompare(b.fecha+(b.hi||''))).map(a=>`<tr><td>${fmtF(a.fecha)}</td><td>${esc(a.tipoI||'')}</td><td>${esc(a.jornada||'')}${a.hi?'<br><small>'+esc(a.hi)+(a.hf?'–'+esc(a.hf):'')+'</small>':''}</td><td>${esc([a.obs,a.afecto].filter(Boolean).join('. '))}</td></tr>`).join('')}</table></div>`:''}
    ${items.length?H('Registro diario de actividades')+`<div class="ib-reg">${Object.entries(porDia).map(([f,L])=>`<div class="dia ib-dia"><h5 class="ib-dh">${diaL(f)}</h5>${L.map(x=>`<div class="act ib-r"><div class="ib-fh">${x.hi?esc(x.hi)+(x.hf?'<br>'+esc(x.hf):''):'—'}</div><div><b>${esc(x.tipo)}</b>${x.suc?' · '+esc(x.suc):''}${x.det?'<br>'+hiNov(x.det):''}${x.obs?`<br><span class="ib-obs">${esc(x.obs)}</span>`:''}${x.nov?`<br><span class="ib-nov">${esc(x.nov)}</span>`:''}</div></div>`).join('')}</div>`).join('')}</div>`:''}
@@ -3629,7 +3634,7 @@ function revisarModales(){const abierto=[...document.querySelectorAll('.modal')]
   else if(!abierto&&bloq){bloq=false;Object.assign(document.body.style,{position:'',top:'',left:'',right:'',width:''});scrollTo(0,yBloq)}}
 /* Deslizar hacia abajo para cerrar las hojas, como en iPhone */
 function deslizarParaCerrar(modal){const hoja=modal.querySelector('.hoja');if(!hoja)return;let y0=null,dy=0,t0=0,activo=false;
-  modal.addEventListener('touchstart',e=>{if(modal.scrollTop>2||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;dy=0;t0=Date.now();activo=false},{passive:true});
+  modal.addEventListener('touchstart',e=>{const ae=document.activeElement;if(modal.scrollTop>2||e.touches.length>1||(e.target.closest&&e.target.closest('textarea,input,select,.no-swipe'))||(ae&&/^(TEXTAREA|INPUT|SELECT)$/.test(ae.tagName)&&modal.contains(ae))){y0=null;return}y0=e.touches[0].clientY;dy=0;t0=Date.now();activo=false},{passive:true});
   modal.addEventListener('touchmove',e=>{if(y0==null)return;const d=e.touches[0].clientY-y0;
     if(!activo){if(d<6){if(d<0)y0=null;return}if(modal.scrollTop>2){y0=null;return}activo=true;hoja.style.animation='none'}
     dy=Math.max(0,d);hoja.style.transition='none';hoja.style.transform=`translateY(${dy}px)`;
@@ -3990,7 +3995,9 @@ function alternativas(p){const k=claveIA(p),otros=AGL.filter(x=>x!==p);
 function usoProductos(desde){const U={};const add=(p,c)=>{const k=normNom(p.nom);if(!k)return;const o=U[k]||(U[k]={nom:p.nom,n:0,cul:{}});o.n++;if(c)o.cul[c]=(o.cul[c]||0)+1};
   cache.forEach(v=>{if(desde&&v.fecha<desde)return;(v.cultivos||[]).forEach(c=>(c.tratamientos||[]).forEach(t=>(t.productos||[]).forEach(p=>add(p,nomCult(c)))))});
   acts.filter(a=>a.mod==='ensayo'&&(!desde||a.fecha>=desde)).forEach(a=>tratsEnsayo(a).forEach(t=>(t.productos||[]).forEach(p=>add(p,a.cultivo||''))));return U}
-const marcaDe=nom=>{const b=prodBase(nom);if(b)return b.m;const m=prodMio(nom);return m&&m.marca||''};
+const fichaImp=nom=>{const k=normNom(nom),x=CATP.find(p=>p.imp&&normNom(p.nom)===k);return x?{n:x.nom,m:x.marca||'',c:x.cat||'Otro',ia:x.ing||'',f:x.f||'',mo:x.mo||'',u:x.uso||'',t:x.t||'',p:x.p||'',g:x.g||'',pg:x.pg||'',k:/fertiliz|bioestim|enmienda|regulador/i.test(x.cat||'')&&!/insectic|fungic|herbic/i.test(x.cat||'')?1:0,imp:1}:null};
+const prodInfo=nom=>prodBase(nom)||fichaImp(nom);
+const marcaDe=nom=>{const b=prodInfo(nom);if(b)return b.m;const m=prodMio(nom);return m&&m.marca||''};
 const toxHTML=t=>{if(!t)return'';const m=t.match(/^(\S+(?: PELIGROSO)?)\s*(franja \w+)?/i);const col=/roja/.test(t)?'#D7263D':/amarilla/.test(t)?'#F2C500':/verde/.test(t)?'#2E9D5B':/azul/.test(t)?'#1565C0':'#888';
   return /etiqueta/i.test(t)?esc(t):`<span class="tx-p" style="background:${col};color:${/amarilla/.test(t)?'#000':'#fff'}">${esc(m?m[1]:t)}</span> ${esc(m&&m[2]||'')}`};
 function rotacion(){const U=usoProductos(sumarDias(hoy(),-30));let e=0,o=0;Object.values(U).forEach(u=>{if(esEcq(marcaDe(u.nom)))e+=u.n;else o+=u.n});return{e,o}}
@@ -4000,14 +4007,14 @@ function pintarCatalogo(){const q=normNom($('#catBus').value),U=usoProductos();
   $('#catTipos').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{catTipo=b.dataset.t;pintarCatalogo()});
   $('#catTipos').querySelector('[data-e]').onclick=()=>{catSoloEcq=!catSoloEcq;pintarCatalogo()};
   const R=rotacion(),tot=R.e+R.o;
-  const L=[...AGL.map(p=>({p,mio:prodMio(p.n)})),...CATP.filter(x=>!prodBase(x.nom)).map(x=>({p:{n:x.nom,m:x.marca||'',c:x.cat||'Otro',ia:x.ing||'',u:x.uso||''},mio:x,propio:1}))];
+  const L=[...AGL.map(p=>({p,mio:prodMio(p.n)})),...CATP.filter(x=>!prodBase(x.nom)).map(x=>({p:x.imp?fichaImp(x.nom):{n:x.nom,m:x.marca||'',c:x.cat||'Otro',ia:x.ing||'',u:x.uso||''},mio:x,propio:!x.imp}))];
   const F=L.filter(({p,mio})=>(!catTipo||p.c===catTipo)&&(!catSoloEcq||esEcq(p.m))&&(!catMarca||p.m===catMarca)&&
      (!q||normNom([p.n,p.m,p.ia,p.u,p.g,p.mo,p.c,mio&&mio.nota,...(mio&&mio.dosis||[]).map(d=>d.cultivo)].join(' ')).includes(q)))
     .sort((a,b)=>(CAT_T.indexOf(a.p.c)-CAT_T.indexOf(b.p.c))||(esEcq(b.p.m)-esEcq(a.p.m))||a.p.n.localeCompare(b.p.n,'es'));
   const sin=catTipo||catSoloEcq||catMarca?[]:Object.values(U).filter(u=>!prodBase(u.nom)&&!prodMio(u.nom)&&(!q||normNom(u.nom).includes(q))).sort((a,b)=>b.n-a.n);
   const top=u=>Object.entries(u.cul).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).join(', ');
   let cat0='';
-  $('#catLista').innerHTML=`<div class="cp-kpi"><div><b>${AGL.length}</b><span>en AGROLEON</span></div><div class="e"><b>${AGL.filter(p=>esEcq(p.m)).length}</b><span>ECUAQUIMICA</span></div><div class="${tot&&R.e/tot>=.5?'e':''}"><b>${tot?Math.round(R.e/tot*100)+'%':'—'}</b><span>recetado ECQ · 30 días</span></div></div>
+  $('#catLista').innerHTML=`<div class="cp-kpi"><div><b>${AGL.length+CATP.filter(x=>x.imp).length}</b><span>en AGROLEON</span></div><div class="e"><b>${AGL.filter(p=>esEcq(p.m)).length}</b><span>ECUAQUIMICA</span></div><div class="${tot&&R.e/tot>=.5?'e':''}"><b>${tot?Math.round(R.e/tot*100)+'%':'—'}</b><span>recetado ECQ · 30 días</span></div></div>
    <select id="catMarca" class="no-chip" style="margin-top:10px"><option value="">Todas las marcas</option>${marcas.map(m=>`<option${m===catMarca?' selected':''}>${esc(m)}</option>`).join('')}</select>
    <p class="nota" style="margin:10px 2px 0">${F.length} producto${F.length!==1?'s':''}${q?' para “'+esc($('#catBus').value)+'”':''}. Busque por nombre, ingrediente, plaga o cultivo.</p>`
    +F.map(({p,mio})=>{const u=U[normNom(p.n)],ecq=esEcq(p.m);const h=p.c!==cat0?`<h3 class="ag-t">${esc(p.c)}</h3>`:'';cat0=p.c;
@@ -4047,7 +4054,7 @@ function dosisDA(nom,para,suelo){const cp=CATP.find(p=>normNom(p.nom)===normNom(
   return{cant:d.cant,u:d.u,para:t==='t'?'para 200 litros':'para 20 litros',src:(A[k]?'':'(sin dosis '+(suelo?'al suelo':'foliar')+') ')+'catálogo, '+(t==='t'?'tanque':'bomba')}}
 const leerDosis=cont=>[...cont.querySelectorAll('.cp-dr')].map(r=>({cultivo:r.querySelector('.d-cul').value,cant:aNum(r.querySelector('.d-cant').value),u:r.querySelector('.d-u').value,para:r.querySelector('.d-para').value})).filter(d=>d.cant);
 /* Ficha de un producto del catálogo AGROLEON: datos técnicos + alternativas ECUAQUIMICA + mis dosis */
-function verProducto(nom){const p=prodBase(nom);if(!p){const i=CATP.findIndex(x=>normNom(x.nom)===normNom(nom));return editarProducto(i,{nom})}
+function verProducto(nom){const p=prodInfo(nom);if(!p){const i=CATP.findIndex(x=>normNom(x.nom)===normNom(nom));return editarProducto(i,{nom})}
   const mio=prodMio(p.n)||{nom:p.n,dosis:[],nota:''},ecq=esEcq(p.m),A=alternativas(p),U=usoProductos()[normNom(p.n)];
   const fila=(t,x)=>x?`<tr><th>${t}</th><td>${x}</td></tr>`:'';
   const chips=(L,cls)=>L.map(x=>`<button type="button" class="cp-alt${esEcq(x.m)?' e':''}" data-n="${esc(x.n)}"><b>${esc(x.n)}<i>${A.mismo.includes(x)?'mismo ingrediente':'mismo grupo'}</i></b><small>${esc(x.m)}${x.ia?' · '+esc(x.ia):''}</small></button>`).join('');
@@ -4066,13 +4073,13 @@ function verProducto(nom){const p=prodBase(nom);if(!p){const i=CATP.findIndex(x=
     <label for="cpNota">Mis notas (intervalo, carencia, mezclas, precio)</label><textarea id="cpNota" placeholder="Opcional">${esc(mio.nota||'')}</textarea>
     <div class="acciones noprint" style="margin-top:16px"><button type="button" class="btn" id="cpOk">Guardar</button><button type="button" class="btn sec2" id="cpWa">Compartir ficha</button></div>
     <button type="button" class="lnk-limpiar" id="cpNo">Cerrar</button>
-    <p class="nota" style="margin-top:6px">Fuente: Catálogo de productos agrícolas AGROLEON 2026, pág. ${p.pg||''}. Información referencial: lea siempre la etiqueta.</p></div>`;
+    <p class="nota" style="margin-top:6px">Fuente: ${p.imp?'catálogo AGROLEON (importado desde Excel)'+(p.pg?', pág. '+p.pg:''):'Catálogo de productos agrícolas AGROLEON 2026, pág. '+(p.pg||'')}. Información referencial: lea siempre la etiqueta.</p></div>`;
   const cont=$('#cpDos');let D=mio.dosis||[];if(!D.length)D=dosisDeHist(U);(D.length?D:[{}]).forEach(d=>filaDosis(cont,d));$('#cpAddD').onclick=()=>filaDosis(cont,{}).querySelector('.d-cant').focus();
   $('#perfilC').querySelectorAll('.cp-alt').forEach(b=>b.onclick=()=>verProducto(b.dataset.n));
   const cerrar=()=>{$('#mCult').style.display='none'};$('#cpNo').onclick=cerrar;
   $('#cpOk').onclick=async()=>{const dosis=leerDosis(cont),nota=$('#cpNota').value.trim(),i=CATP.findIndex(x=>normNom(x.nom)===normNom(p.n));
     const n={...(i>=0?CATP[i]:{id:Date.now()}),nom:p.n,marca:p.m,dosis,nota,dosisA:leerDA()};if(i>=0)CATP[i]=n;else CATP.push(n);
-    if(!dosis.length&&!nota&&!tieneDA(n.dosisA)&&i>=0)CATP.splice(CATP.indexOf(n),1);await guardarCat();cerrar();toast('Guardado ✔');if(secAct==='catSec')pintarCatalogo()};
+    if(!dosis.length&&!nota&&!tieneDA(n.dosisA)&&!n.imp&&i>=0)CATP.splice(CATP.indexOf(n),1);await guardarCat();cerrar();toast('Guardado ✔');if(secAct==='catSec')pintarCatalogo()};
   $('#cpWa').onclick=()=>{const t=[`*${p.n}* (${p.m})`,p.g||'',`${p.k?'Composición':'Ingrediente activo'}: ${p.ia||''}`,`Formulación: ${p.f||''}`,`Uso: ${p.u||''}`,p.t?`Toxicología: ${p.t}`:'',`Presentaciones: ${p.p||''}`,
       ...leerDosis(cont).map(d=>`Dosis ${d.cultivo||'general'}: ${txtDosis(d)}`),'',`Disponible en AGROLEON · ${firmaNom()}, ${PERFIL.empresa||''}`].filter(x=>x!=='');compartirTexto(t.join('\n'))};
   $('#mCult').style.display='block';$('#mCult').scrollTop=0}
@@ -4559,7 +4566,7 @@ $('#buscarP').oninput=()=>pintarProductores();$('#fSucP').onchange=()=>pintarPro
 let PEDIDOS=[],pedEst='';const guardarPed=()=>borrGuardar('pedidos',{lista:PEDIDOS});
 TIT.pedSec='Pedidos';
 const PED_EST={borrador:['Borrador','#8E8E93'],enviado:['Enviado','#0A84FF'],entregado:['Entregado','#2E9D5B']};
-function presDe(nom){const b=prodBase(nom);if(!b||!b.p)return[];return[...new Set(b.p.split(/\s*[·,;]\s*|\s+-\s+/).map(x=>x.trim()).filter(Boolean))]}
+function presDe(nom){const b=prodInfo(nom);if(!b||!b.p)return[];return[...new Set(b.p.split(/\s*[·,;]\s*|\s+-\s+/).map(x=>x.trim()).filter(Boolean))]}
 function buscarProd(q,n){q=normNom(q);if(!q)return[];const M=new Map();
   AGL.forEach(p=>M.set(normNom(p.n),{nom:p.n,marca:p.m,ia:p.ia||''}));CATP.forEach(p=>{const k=normNom(p.nom);if(!M.has(k))M.set(k,{nom:p.nom,marca:p.marca||'',ia:p.ing||''})});
   return[...M.values()].map(p=>{const k=normNom(p.nom),pal=k.split(/[\s-]+/);const s=k.startsWith(q)?3:pal.some(w=>w.startsWith(q))?2:k.includes(q)?1:q.length>3&&normNom(p.ia).includes(q)?.5:0;return{...p,s}})
@@ -4879,6 +4886,7 @@ function mejorCatalogo(nom){const C=catNom(),q=cmpN(nom),qw=normNom(nom).split(/
     if(q.length>=5&&cn.startsWith(q))add(n,65,'empieza igual');
     {const cs=cw.filter(w=>!/^\d+$/.test(w)&&w.length>2);if(cs.length>=2&&cs.every(w=>qw.includes(w)))add(n,72+cs.length+(cs[cs.length-1]===qw[qw.length-1]?1:0),'contiene')}
     if(/^yara/.test(q)&&cn.startsWith('yara')&&cmpN(cw.slice(1).join(''))===q.replace(/^yara\w*?(?=[a-z])/,'').replace(/^yara/,''))add(n,80,'Yara')});
+  {const qq=qw.filter(w=>w.length>=4);if(qq.length)C.forEach(n=>{const cw=normNom(n).split(/[^a-z0-9ñ]+/).filter(w=>w.length>=3);if(qq.every(w=>cw.some(c=>distDL(w,c)<=(w.length>=6?2:1))))add(n,66+qq.length,'parecido')})}
   sugerirProd(nom,3).forEach((n,i)=>add(n,60-i,'parecido'));
   return[...R.values()].sort((a,b)=>b.sc-a.sc).slice(0,4)}
 async function escanearNombres(){const usos=new Map();const reg=(nom,ref)=>{const k=cmpN(nom);if(!k)return;const o=usos.get(k)||{nom,n:0,refs:[]};o.n++;o.refs.push(ref);usos.set(k,o)};
@@ -4906,13 +4914,18 @@ async function deshacerUnif(){const r=await borrLeer('unifRespaldo');const log=r
   for(const v of vs.values())await guardarDB(v);for(const a of as.values())await guardarA(a);if(plCh)await guardarPlantillas(PL);if(pdCh)await borrGuardar('pedidos',{lista:PEDIDOS});
   await borrGuardar('unifRespaldo',{fecha:'',log:[]});toast(`Se restauraron ${log.length} nombres`);verUnificar()}
 async function verUnificar(){const {out,PL}=await escanearNombres();const r=await borrLeer('unifRespaldo');const hayLog=r&&r.log&&r.log.length;
-  const opt=o=>{const P=o.P||[];return`<select class="no-chip un-s" data-k="${esc(cmpN(o.nom))}">${P.map((p,i)=>`<option value="${esc(p.n)}"${i===0?' selected':''}>→ ${esc(p.n)}${p.k==='exacto'?' (mayúsculas)':''}</option>`).join('')}<option value="__catalogo__"${P.length?'':' selected'}>+ Crear en el catálogo con este nombre</option><option value="__igual__">Dejar como está</option></select>`};
+  const opt=o=>{const P=o.P||[];return`<select class="no-chip un-s" data-k="${esc(cmpN(o.nom))}">${P.map((p,i)=>`<option value="${esc(p.n)}"${i===0?' selected':''}>→ ${esc(p.n)}${p.k==='exacto'?' (mayúsculas)':''}</option>`).join('')}<option value="__buscar__">🔎 Buscar otro producto del catálogo…</option><option value="__catalogo__"${P.length?'':' selected'}>+ Crear en el catálogo con este nombre</option><option value="__igual__">✕ Descartar (no unificar)</option></select><div class="un-b" hidden><input type="search" class="un-q" list="${DL_PROD()}" placeholder="Escriba el producto del catálogo"><small class="un-m"></small></div>`};
   $('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Unificar con el catálogo</h2><div style="font-size:13px">Recetas, ensayos, plantillas y pedidos</div></div></div>
    <div class="cuerpo">${out.length?`<p class="nota" style="margin-top:0">Estos nombres no son del catálogo. Revise a cuál producto corresponde cada uno; al unificar se cambian en <b>todas</b> las recetas guardadas.</p>
-    <div class="un-l">${out.map(o=>`<div class="un-r"><div><b>${esc(o.nom)}</b><small>${o.n} uso${o.n>1?'s':''}</small></div>${opt(o)}</div>`).join('')}</div>
+    <div class="un-l">${out.map(o=>`<div class="un-r"><div><b>${esc(o.nom)}</b><small>${o.n} uso${o.n>1?'s':''}</small></div><div class="un-c">${opt(o)}</div></div>`).join('')}</div>
     <div class="acciones noprint" style="margin-top:14px"><button type="button" class="btn" id="unOk">Unificar ${out.length} nombre${out.length>1?'s':''}</button><button type="button" class="btn sec2" id="unNo">Cerrar</button></div>`
     :`<div class="vacio" style="padding:24px 8px">✔ Todas sus recetas ya usan nombres del catálogo.</div><div class="acciones noprint"><button type="button" class="btn sec2" id="unNo">Cerrar</button></div>`}
     ${hayLog?`<button type="button" class="lnk-limpiar" id="unUndo">Deshacer la última unificación (${r.log.length} cambios)</button>`:''}</div>`;
+  $('#perfilC').querySelectorAll('.un-r').forEach(r=>{const sl=r.querySelector('.un-s'),bx=r.querySelector('.un-b'),q=r.querySelector('.un-q'),m=r.querySelector('.un-m');if(!sl)return;let prev=sl.value;
+    sl.onchange=()=>{if(sl.value==='__buscar__'){bx.hidden=false;sl.value=prev;setTimeout(()=>q.focus(),50)}else{prev=sl.value;bx.hidden=true}r.classList.toggle('desc',sl.value==='__igual__')};
+    const elegir=()=>{const v=q.value.trim();if(!v)return;const ex=catNom().find(n=>cmpN(n)===cmpN(v));if(!ex){const S=sugerirProd(v,3);m.innerHTML=S.length?'¿Quiso decir '+S.map(x=>`<button type="button" class="qd-b" data-n="${esc(x)}">${esc(x)}</button>`).join(' ')+'?':'No está en el catálogo.';m.querySelectorAll('.qd-b').forEach(b=>b.onclick=()=>{q.value=b.dataset.n;elegir()});return}
+      if(![...sl.options].some(o=>o.value===ex)){const o=document.createElement('option');o.value=ex;o.textContent='→ '+ex;sl.insertBefore(o,sl.firstChild)}sl.value=ex;prev=ex;bx.hidden=true;q.value='';m.textContent='';r.classList.remove('desc');toast('Elegido: '+ex)};
+    q.onchange=elegir;q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();elegir()}}});
   $('#unNo').onclick=()=>{$('#mCult').style.display='none'};if(hayLog)$('#unUndo').onclick=()=>dialogo('Deshacer unificación','Se devolverán los nombres anteriores en las recetas.',[['Cancelar'],['Deshacer',deshacerUnif]]);
   if(out.length)$('#unOk').onclick=()=>{const mapa={},nuevos=[];let n=0;
     $('#perfilC').querySelectorAll('.un-s').forEach(sl=>{const o=out.find(x=>cmpN(x.nom)===sl.dataset.k);if(!o)return;let v=sl.value;if(v==='__igual__')return;if(v==='__catalogo__'){v=o.nom.trim();nuevos.push(v)}mapa[sl.dataset.k]={nuevo:v,refs:o.refs};n+=o.n});
@@ -4946,11 +4959,11 @@ async function leerArchivoLista(file){const nm=file.name.toLowerCase(),buf=await
   if(/<table/i.test(txt)){const d=new DOMParser().parseFromString(txt,'text/html');return[...d.querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>td.textContent.replace(/\s+/g,' ').trim()))}
   if(u8[0]===0xD0&&u8[1]===0xCF)throw new Error('xls-viejo');
   return filasCsv(txt)}
-const tipoCat=t=>{t=normNom(t);if(!t)return'';const M=[[/herbic/,'Herbicida'],[/insectic/,'Insecticida'],[/acaric/,'Acaricida'],[/formic|hormig/,'Cebo formicida'],[/fungic|bactericid/,'Fungicida / bactericida'],[/coadyu|adherent|ph/,'Coadyuvante / regulador de pH'],[/bioestim/,'Bioestimulante'],[/enraiz|regulador/,'Regulador de crecimiento / enraizador'],[/enmienda|\bcal\b/,'Enmienda de suelo'],[/soluble/,'Fertilizante soluble'],[/granul|edafic|suelo/,'Fertilizante granulado'],[/foliar|fertiliz|nutri/,'Fertilizante foliar']];const m=M.find(([r])=>r.test(t));return m?m[1]:'Otro'};
-function mapearLista(F){const H=(F[0]||[]).map(normNom);const idx=re=>H.findIndex(h=>re.test(h));let c={nom:idx(/nombre|producto|comercial|descrip|articulo|item/),marca:idx(/marca|casa|empresa|proveedor|laboratorio|fabricante/),cat:idx(/tipo|categor|clase|linea|familia|grupo/),ing:idx(/ingred|activo|i\.?a\.?$|composic|formula/),pres:idx(/present|envase|contenido|unidad/),uso:idx(/uso|cultivo|recomend|control|para/)};
-  let ini=1;if(c.nom<0){c={nom:0,marca:-1,cat:-1,ing:-1,pres:-1,uso:-1};ini=0}
+const tipoCat=t=>{const ex=CAT_T.find(x=>normNom(x)===normNom(t));if(ex)return ex;t=normNom(t);if(!t)return'';const M=[[/herbic/,'Herbicida'],[/insectic/,'Insecticida'],[/acaric/,'Acaricida'],[/formic|hormig/,'Cebo formicida'],[/fungic|bactericid/,'Fungicida / bactericida'],[/coadyu|adherent|ph/,'Coadyuvante / regulador de pH'],[/bioestim/,'Bioestimulante'],[/enraiz|regulador/,'Regulador de crecimiento / enraizador'],[/enmienda|\bcal\b/,'Enmienda de suelo'],[/soluble/,'Fertilizante soluble'],[/granul|edafic|suelo/,'Fertilizante granulado'],[/foliar|fertiliz|nutri/,'Fertilizante foliar']];const m=M.find(([r])=>r.test(t));return m?m[1]:'Otro'};
+function mapearLista(F){const H=(F[0]||[]).map(normNom);const idx=re=>H.findIndex(h=>re.test(h));let c={nom:idx(/nombre|producto|comercial|descrip|articulo|item/),marca:idx(/marca|casa|empresa|proveedor|laboratorio|fabricante/),cat:idx(/tipo|categor|clase|linea|familia|grupo/),ing:idx(/ingred|activo|i\.?a\.?$|composic|formula/),pres:idx(/present|envase|contenido|unidad/),uso:idx(/^uso|cultivo|recomend|control/),form:idx(/formulac/),tox:idx(/toxic|franja/),mo:idx(/modo de acc|funcion|mecanismo/),grupo:idx(/^grupo|grupo quim|familia quim/),pg:idx(/^pagina|^pag\b/)};
+  let ini=1;if(c.nom<0){c={nom:0,marca:-1,cat:-1,ing:-1,pres:-1,uso:-1,form:-1,tox:-1,mo:-1,grupo:-1,pg:-1};ini=0}
   const g=(r,i)=>i>=0?String(r[i]||'').trim():'';
-  return F.slice(ini).map(r=>({nom:g(r,c.nom).replace(/\s+/g,' '),marca:g(r,c.marca),cat:tipoCat(g(r,c.cat)),catTxt:g(r,c.cat),ing:g(r,c.ing),pres:g(r,c.pres),uso:g(r,c.uso)})).filter(x=>x.nom&&x.nom.length>=2&&!/^total/i.test(x.nom))}
+  return F.slice(ini).map(r=>({nom:g(r,c.nom).replace(/\s+/g,' '),marca:g(r,c.marca),cat:tipoCat(g(r,c.cat)),catTxt:g(r,c.cat),ing:g(r,c.ing),pres:g(r,c.pres),uso:g(r,c.uso),form:g(r,c.form),tox:g(r,c.tox),mo:g(r,c.mo),grupo:g(r,c.grupo),pg:g(r,c.pg)})).filter(x=>x.nom&&x.nom.length>=2&&!/^total/i.test(x.nom))}
 function importarLista(){$('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Importar productos</h2><div style="font-size:13px">Excel (.xlsx), .xls de página web o .csv</div></div></div>
    <div class="cuerpo"><p class="nota" style="margin-top:0">La primera fila debe tener los títulos. La app reconoce columnas como <b>Nombre / Producto</b>, Marca, Tipo, Ingrediente activo, Presentación y Uso (solo el nombre es obligatorio). <b>Solo se agregan los productos nuevos</b>; los que ya están en el catálogo se dejan como están.</p>
     <label class="btn full" style="margin-top:8px">📂 Elegir archivo<input type="file" id="imIn" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden></label>
@@ -4973,7 +4986,7 @@ function importarLista(){$('#perfilC').innerHTML=`<div class="cab"><img class="l
     const cnt=()=>{const n=$('#imRes').querySelectorAll('input:checked').length,b=$('#imOk');if(b){b.textContent=n?`Agregar ${n} producto${n>1?'s':''} al catálogo`:'Marque los productos a agregar';b.disabled=!n}};
     $('#imRes').querySelectorAll('input').forEach(i=>i.onchange=cnt);cnt();
     if($('#imOk'))$('#imOk').onclick=async()=>{const sel=[...$('#imRes').querySelectorAll('input:checked')].map(i=>T[+i.dataset.i]);if(!sel.length)return;
-      sel.forEach((x,j)=>CATP.push({id:Date.now()+j,nom:x.nom,marca:x.marca,cat:x.cat||'',ing:x.ing,uso:x.uso,nota:x.pres?'Presentaciones: '+x.pres:'',dosis:[],importado:new Date().toISOString().slice(0,10)}));
+      sel.forEach((x,j)=>CATP.push({id:Date.now()+j,imp:1,nom:x.nom,marca:x.marca,cat:x.cat||'Otro',ing:x.ing,f:x.form,mo:x.mo,uso:x.uso,t:x.tox,p:x.pres,g:x.grupo,pg:x.pg,nota:'',dosis:[],importado:new Date().toISOString().slice(0,10)}));
       await guardarCat();_rxIdx=null;$('#mCult').style.display='none';toast(`✔ ${sel.length} producto${sel.length>1?'s':''} agregado${sel.length>1?'s':''} al catálogo`);if(secAct==='catSec')pintarCatalogo()}};
   $('#mCult').style.display='block';$('#mCult').scrollTop=0}
 {const b=document.createElement('button');b.type='button';b.className='btn sec2 full';b.id='catImp';b.style.marginTop='8px';b.textContent='📥 Importar productos desde Excel';const u=$('#catUnif');if(u)u.before(b);else{const nb=$('#catPlant');if(nb&&nb.parentElement)nb.parentElement.after(b)}b.onclick=importarLista}
