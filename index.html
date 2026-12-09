@@ -1560,29 +1560,25 @@ main,.sec{max-width:100vw;overflow-x:clip}
  :root:not([data-theme=light]) .nov-box{background:rgba(251,146,60,.10);border-color:rgba(251,146,60,.35)}:root:not([data-theme=light]) .nov-box .nov-cab{color:#FBBF77}:root:not([data-theme=light]) .nov-box .nov-cab button{color:#FDBA74}:root:not([data-theme=light]) .nov-box input[type=text]{background:rgba(255,255,255,.06)}}
 </style>
 <style>
-.ib{display:grid!important;grid-template-columns:1fr;align-items:stretch!important;background:#fff;color:#15202B}
-.ib-side span,.ib-side b,.ib-side small,.ib-side div{color:inherit!important}
-@media (min-width:640px){.ib{grid-template-columns:236px minmax(0,1fr)}}
-.pdfx .ib{grid-template-columns:236px minmax(0,1fr)!important}
-.ib-side{background:#1F4E8C;color:#fff;padding:26px 20px;display:flex;flex-direction:column;gap:18px}
-.ib-logos{display:flex;align-items:center;gap:12px}.ib-la{height:66px;width:auto;background:none!important;border-radius:0;padding:0;object-fit:contain}.ib-le{height:30px;width:auto;max-width:130px}
-.ib-per small,.ib-cul small{font-size:10.5px;font-weight:700;letter-spacing:.14em;opacity:.75}
-.ib-mes{font-size:22px;font-weight:800;margin:2px 0 4px}.ib-quien{font-size:12.5px;line-height:1.45;opacity:.9}
-.ib-kpis{display:flex;flex-direction:column;gap:10px;border-top:1px solid rgba(255,255,255,.25);padding-top:16px}
-.ib-k{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px}.ib-k span{opacity:.88}.ib-k b{font-size:22px;font-variant-numeric:tabular-nums}
-.ib-k.ib-hl{background:#7BC47F;color:#0E2A12;border-radius:8px;padding:3px 8px;margin:0 -8px}.ib-k.ib-hl span{opacity:1;font-weight:700}
-.ib-cul{display:flex;flex-direction:column;gap:7px;border-top:1px solid rgba(255,255,255,.25);padding-top:16px;font-size:12.5px}.ib-cul div{display:flex;justify-content:space-between;gap:8px}
-.ib-main{padding:26px 26px 10px;min-width:0}
-.ib-tit{border-bottom:3px solid #4C9A52;padding-bottom:10px;margin-bottom:4px}.ib-tit h2{margin:0;font-size:24px;font-weight:800;color:#1F4E8C;line-height:1.15}.ib-tit div{color:#55626F;font-size:13px;margin-top:3px}
+.ib{display:block!important;background:#fff;color:#15202B}
+.ib-head{display:flex;align-items:center;gap:16px;background:#1F4E8C;color:#fff;padding:22px 24px;border-bottom:5px solid #4C9A52}
+.ib-head small,.ib-head div{color:inherit!important}
+.ib-la{height:68px;width:auto;flex-shrink:0;background:none!important;border-radius:0;padding:0;object-fit:contain}
+.ib-le{height:30px;width:auto;max-width:130px;flex-shrink:0}
+.ib-ht{flex:1;min-width:0}.ib-ht small{font-size:11px;font-weight:700;letter-spacing:.14em;opacity:.8}
+.ib-mes{font-size:24px;font-weight:800;margin:2px 0 3px;line-height:1.15}.ib-quien{font-size:13px;line-height:1.45;opacity:.92}
+@media (max-width:480px){.ib-head{flex-wrap:wrap;padding:18px 16px}.ib-la{order:-2;height:56px}.ib-le{order:-1;margin-left:auto}.ib-ht{flex-basis:100%}}
+.pdfx .ib-head{flex-wrap:nowrap!important}.pdfx .ib-le,.pdfx .ib-la{order:0;margin-left:0}.pdfx .ib-la{height:68px}.pdfx .ib-ht{flex-basis:auto}
+.ib-main{padding:10px 24px 10px;min-width:0}
 .inf h4.ib-h{color:#1F4E8C;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;margin:20px 0 6px}
-.ib-main .kpi div{background:#F1F5F2}.ib-main .kpi b{color:#2E5E3F}.ib-main .kpi span{color:#4A5560}.ib-main table td{color:#15202B}
+.ib-main .kpi div{background:#EEF3F9}.ib-main .kpi b{color:#1F4E8C}.ib-main .kpi span{color:#4A5560}
+.ib-main table th{background:#1F4E8C!important;color:#fff!important}.ib-main table td{color:#15202B}
 .ib .ib-dia{background:none;border-radius:0;padding:0;margin:0}
 .ib .ib-r{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;padding:8px 0;border-top:0;border-bottom:1px solid #E3E8EE;font-size:13px;line-height:1.4}
 .ib-fh{display:flex;flex-direction:column}.ib-fh b{color:#1F4E8C}.ib-fh span{color:#55626F;font-size:12px;font-variant-numeric:tabular-nums}
 .ib-obs{color:#55626F}.ib-nov{color:#B45309!important;font-weight:700}
-.ib .ib-evid{grid-template-columns:repeat(2,1fr)}.ib .ib-evid img{aspect-ratio:16/10;border-radius:8px}
+.ib .ib-evid{grid-template-columns:repeat(3,1fr)}.ib .ib-evid img{aspect-ratio:4/3;border-radius:8px}
 .ib .concl{font-size:13.5px;line-height:1.5}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ib{background:#fff;color:#15202B}}
 </style>
 </head>
 <body>
@@ -2826,7 +2822,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='14.6';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='14.7';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -3524,14 +3520,13 @@ function informe(mes){const P=typeof mes==='string'?{...perDe(mes),t:'mes',txt:n
     return F.sort((a,b)=>(a.fe+a.h).localeCompare(b.fe+b.h))})();
   const hiNov=t=>esc(t).replace(/(Novedad: [^·.]*)/g,'<span class="ib-nov">$1</span>');
   $('#informe').innerHTML=`<div class="ib">
-  <aside class="ib-side">
-   <div class="ib-logos"><img class="ib-la" src="${LOGO_A}" alt=""><img class="ib-le" src="${LOGO_E}" alt=""></div>
-   <div class="ib-per"><small>PERIODO</small><div class="ib-mes">${esc(P.txt)}</div><div class="ib-quien">${esc(firmaNom())}<br>${esc(PERFIL.cargo||'Promotor de Mostrador')}<br>Para: ${esc(GERENTE)}, Gerente AGROLEON</div></div>
-   <div class="ib-cul"><small>SUCURSALES VISITADAS</small>${filasSuc.length?filasSuc.map(r=>`<div><span>${esc(r[0])}</span><span>${r[1]} visita${r[1]==1?'':'s'}</span></div>`).join(''):'<div><span>—</span></div>'}</div>
-   ${culL.length?`<div class="ib-cul"><small>CULTIVOS ATENDIDOS</small>${culL.map(([k,o])=>`<div><span>${esc(k)}</span><span>${n1(o.ha)} ha</span></div>`).join('')}</div>`:''}
-  </aside>
+  <div class="ib-head">
+   <img class="ib-la" src="${LOGO_A}" alt="">
+   <div class="ib-ht"><small>INFORME ${esMes?'MENSUAL':P.t==='anio'?'ANUAL':''} DE ACTIVIDADES</small><div class="ib-mes">${esc(P.txt)}</div>
+    <div class="ib-quien">${esc(firmaNom())} · ${esc(PERFIL.cargo||'Promotor de Mostrador')}<br>Para: ${esc(GERENTE)}, Gerente AGROLEON</div></div>
+   <img class="ib-le" src="${LOGO_E}" alt="">
+  </div>
   <div class="ib-main inf">
-   <div class="ib-tit"><h2>Informe ${esMes?'mensual':P.t==='anio'?'anual':''} de actividades</h2><div>Desarrollo técnico-comercial de la línea agrícola en sucursales AGROLEON</div></div>
    ${H(esMes?'Resumen del mes':P.t==='anio'?'Resumen del año':'Resumen del periodo')}
    <div class="kpi">${kpi(D.V.length,'Visitas de campo')}${kpi(prods.size,'Productores atendidos')}${kpi(segui,'Clientes con seguimiento')}${kpi(nuevos,'Clientes nuevos')}${kpi(D.percha,'Atención a clientes')}${kpi(D.kits,'Jornadas de kits')}${kpi(D.benef,'Beneficiarios de kits')}${kpi(D.capint,'Capacitaciones internas')}${kpi(D.vehic,'Vehículo (chequeos / reparaciones)')}${kpi(D.charlas,'Charlas técnicas')}${kpi(D.asist,'Asistentes a charlas')}${kpi(D.ensayos,'Ensayos')}${kpi(D.activ,'Activaciones')}${kpi(D.eventos,'Eventos')}${kpi(D.imprev.length,'Imprevistos')}${kpi(D.diasLib,'Días libres')}</div>
    ${tSuc?H('Actividades por sucursal')+tSuc:''}
