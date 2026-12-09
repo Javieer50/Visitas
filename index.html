@@ -1564,7 +1564,7 @@ main,.sec{max-width:100vw;overflow-x:clip}
 .ib-tb{height:14px;background:#EEF3F9;border-radius:7px;overflow:hidden;display:block}.ib-tb span{display:block;height:100%;background:#7FA6D6;border-radius:7px}.ib-tb span.e{background:#1F4E8C}.ib-tv{text-align:right;font-weight:700;color:#1F4E8C;font-variant-numeric:tabular-nums}.ib-tv small{font-weight:500;color:#55626F}.ib-tpn{margin:0 0 4px!important;font-size:12px!important}
 .im-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.im-k div{border-radius:14px;padding:10px;background:var(--fill2);text-align:center}.im-k b{display:block;font-size:22px}.im-k span{font-size:12px;color:var(--txt2)}.im-k .ok b{color:#2E7D32}.im-k .am b{color:#B45309}
 .im-r{display:grid!important;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0!important;margin:0!important;border-bottom:1px solid var(--sep);color:var(--txt)!important;font-size:15px!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important}.im-r b{font-weight:700;color:var(--txt)}.im-r input{-webkit-appearance:checkbox!important;appearance:auto!important;width:22px!important;height:22px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;accent-color:#2E5E3F}.im-r small{display:block;color:var(--txt2);font-size:12.5px}
-.un-l{display:flex;flex-direction:column;gap:8px}.un-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;border-bottom:1px solid var(--sep);padding:6px 0}.un-r small{display:block;color:var(--txt2);font-size:12px}.un-r select{width:100%!important;min-width:0}.un-c{min-width:0}.un-b{margin-top:6px}.un-b input{width:100%!important;box-sizing:border-box}.un-m{display:block;margin-top:4px;color:var(--txt2)}.un-r.desc b{text-decoration:line-through;opacity:.6}
+.un-l{display:flex;flex-direction:column;gap:8px}.un-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;border-bottom:1px solid var(--sep);padding:6px 0}.un-r small{display:block;color:var(--txt2);font-size:12px}.un-r select{width:100%!important;min-width:0}.un-c{min-width:0}.un-b{margin-top:6px}.un-b input{width:100%!important;box-sizing:border-box}.un-m{display:block;margin-top:4px;color:var(--txt2)}.un-res{display:flex;flex-direction:column;gap:4px;margin-top:6px}.un-o{text-align:left;border:1px solid var(--sep);background:var(--card);border-radius:10px;padding:8px 10px;font:inherit;color:var(--txt)}.un-o b{display:block;font-size:14px}.un-o small{display:block;font-size:12px;color:var(--txt2)}.un-r{align-items:start!important}.un-r.desc b{text-decoration:line-through;opacity:.6}
 .qd{grid-column:1/-1;margin-top:6px;padding:8px 10px;border-radius:12px;background:#FFF4E5;color:#92400E;font-size:13.5px;line-height:1.5}.qd-b{border:0;background:#D97706;color:#fff;font-weight:700;border-radius:999px;padding:4px 12px;margin:2px 2px;font-size:13.5px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .qd{background:rgba(251,146,60,.14);color:#FBBF77}}
 .cul-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cul-b{border:1.5px solid var(--sep);background:var(--card);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 14px inherit;color:var(--txt)}.cul-b svg{width:38px;height:38px}.cul-b small{font-size:11px;color:var(--txt2);font-weight:500}.cul-b.us{opacity:.6}
@@ -2838,7 +2838,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='15.10';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='15.11';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -4894,8 +4894,9 @@ async function escanearNombres(){const usos=new Map();const reg=(nom,ref)=>{cons
   acts.forEach(a=>{if(Array.isArray(a.trats))a.trats.forEach((t,ti)=>(t.productos||[]).forEach((p,pi)=>reg(p.nom,{t:'a',id:a.id,ti,pi})))});
   const PL=await plantillas();PL.forEach(pl=>(pl.tratamientos||[]).forEach((t,ti)=>(t.productos||[]).forEach((p,pi)=>reg(p.nom,{t:'p',id:pl.id,ti,pi}))));
   (PEDIDOS||[]).forEach(pd=>(pd.items||[]).forEach((it,ii)=>reg(it.nom,{t:'d',id:pd.id,ii})));
-  const C=new Set(catNom()),out=[];usos.forEach(o=>{if(C.has(o.nom))return;const P=mejorCatalogo(o.nom);out.push({...o,P})});
-  return{out:out.sort((a,b)=>b.n-a.n),PL}}
+  let DES=[];try{const r=await borrLeer('unifDescartados');DES=r&&r.lista||[]}catch(e){}const DS=new Set(DES);
+  const C=new Set(catNom()),out=[];usos.forEach(o=>{if(C.has(o.nom)||DS.has(cmpN(o.nom)))return;const P=mejorCatalogo(o.nom);out.push({...o,P})});
+  return{out:out.sort((a,b)=>b.n-a.n),PL,DES}}
 async function aplicarUnif(mapa,PL){const log=[],vs=new Map(),as=new Map();let plCh=false,pdCh=false;
   const set=(obj,key,nuevo,ref)=>{if(!obj||obj[key]===nuevo)return;log.push({...ref,old:obj[key],nuevo});obj[key]=nuevo};
   Object.entries(mapa).forEach(([k,{nuevo,refs}])=>refs.forEach(r=>{
@@ -4913,26 +4914,31 @@ async function deshacerUnif(){const r=await borrLeer('unifRespaldo');const log=r
     else if(r.t==='d'){const pd=PEDIDOS.find(x=>x.id===r.id);const it=pd&&pd.items[r.ii];if(it){it.nom=r.old;pdCh=true}}});
   for(const v of vs.values())await guardarDB(v);for(const a of as.values())await guardarA(a);if(plCh)await guardarPlantillas(PL);if(pdCh)await borrGuardar('pedidos',{lista:PEDIDOS});
   await borrGuardar('unifRespaldo',{fecha:'',log:[]});toast(`Se restauraron ${log.length} nombres`);verUnificar()}
-async function verUnificar(){const {out,PL}=await escanearNombres();const r=await borrLeer('unifRespaldo');const hayLog=r&&r.log&&r.log.length;
-  const opt=o=>{const P=o.P||[];return`<select class="no-chip un-s" data-k="${esc(cmpN(o.nom))}">${P.map((p,i)=>`<option value="${esc(p.n)}"${i===0?' selected':''}>→ ${esc(p.n)}${p.k==='exacto'?' (mayúsculas)':''}</option>`).join('')}<option value="__buscar__">🔎 Buscar otro producto del catálogo…</option><option value="__catalogo__"${P.length?'':' selected'}>+ Crear en el catálogo con este nombre</option><option value="__igual__">✕ Descartar (no unificar)</option></select><div class="un-b" hidden><input type="search" class="un-q" list="${DL_PROD()}" placeholder="Escriba el producto del catálogo"><small class="un-m"></small></div>`};
+async function verUnificar(){const {out,PL,DES}=await escanearNombres();const r=await borrLeer('unifRespaldo');const hayLog=r&&r.log&&r.log.length;
+  const opt=o=>{const P=o.P||[];return`<select class="no-chip un-s" data-k="${esc(cmpN(o.nom))}">${P.map((p,i)=>`<option value="${esc(p.n)}"${i===0?' selected':''}>→ ${esc(p.n)}${p.k==='exacto'?' (mayúsculas)':''}</option>`).join('')}<option value="__buscar__">🔎 Buscar otro producto del catálogo…</option><option value="__catalogo__"${P.length?'':' selected'}>+ Crear en el catálogo con este nombre</option><option value="__igual__">✕ Descartar (no unificar)</option></select><div class="un-b" hidden><input type="search" class="un-q" placeholder="Nombre o ingrediente activo" autocomplete="off"><div class="un-res"></div><small class="un-m"></small></div>`};
   $('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Unificar con el catálogo</h2><div style="font-size:13px">Recetas, ensayos, plantillas y pedidos</div></div></div>
    <div class="cuerpo">${out.length?`<p class="nota" style="margin-top:0">Estos nombres no son del catálogo. Revise a cuál producto corresponde cada uno; al unificar se cambian en <b>todas</b> las recetas guardadas.</p>
     <div class="un-l">${out.map(o=>`<div class="un-r"><div><b>${esc(o.nom)}</b><small>${o.n} uso${o.n>1?'s':''}</small></div><div class="un-c">${opt(o)}</div></div>`).join('')}</div>
     <div class="acciones noprint" style="margin-top:14px"><button type="button" class="btn" id="unOk">Unificar ${out.length} nombre${out.length>1?'s':''}</button><button type="button" class="btn sec2" id="unNo">Cerrar</button></div>`
     :`<div class="vacio" style="padding:24px 8px">✔ Todas sus recetas ya usan nombres del catálogo.</div><div class="acciones noprint"><button type="button" class="btn sec2" id="unNo">Cerrar</button></div>`}
+    ${DES&&DES.length?`<button type="button" class="lnk-limpiar" id="unDes">Volver a mostrar ${DES.length} nombre${DES.length>1?'s':''} descartado${DES.length>1?'s':''}</button>`:''}
     ${hayLog?`<button type="button" class="lnk-limpiar" id="unUndo">Deshacer la última unificación (${r.log.length} cambios)</button>`:''}</div>`;
   $('#perfilC').querySelectorAll('.un-r').forEach(r=>{const sl=r.querySelector('.un-s'),bx=r.querySelector('.un-b'),q=r.querySelector('.un-q'),m=r.querySelector('.un-m');if(!sl)return;let prev=sl.value;
-    sl.onchange=()=>{if(sl.value==='__buscar__'){bx.hidden=false;sl.value=prev;setTimeout(()=>q.focus(),50)}else{prev=sl.value;bx.hidden=true}r.classList.toggle('desc',sl.value==='__igual__')};
-    const elegir=()=>{const v=q.value.trim();if(!v)return;const ex=catNom().find(n=>cmpN(n)===cmpN(v));if(!ex){const S=sugerirProd(v,3);m.innerHTML=S.length?'¿Quiso decir '+S.map(x=>`<button type="button" class="qd-b" data-n="${esc(x)}">${esc(x)}</button>`).join(' ')+'?':'No está en el catálogo.';m.querySelectorAll('.qd-b').forEach(b=>b.onclick=()=>{q.value=b.dataset.n;elegir()});return}
-      if(![...sl.options].some(o=>o.value===ex)){const o=document.createElement('option');o.value=ex;o.textContent='→ '+ex;sl.insertBefore(o,sl.firstChild)}sl.value=ex;prev=ex;bx.hidden=true;q.value='';m.textContent='';r.classList.remove('desc');toast('Elegido: '+ex)};
-    q.onchange=elegir;q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();elegir()}}});
+    sl.onchange=()=>{if(sl.value==='__buscar__'){bx.hidden=false;sl.value=prev;const o=out.find(x=>cmpN(x.nom)===sl.dataset.k);if(o&&!q.value){q.value=o.nom;q.dispatchEvent(new Event('input'))}setTimeout(()=>q.focus(),50)}else{prev=sl.value;bx.hidden=true}r.classList.toggle('desc',sl.value==='__igual__')};
+    const res=r.querySelector('.un-res');
+    const poner=ex=>{if(![...sl.options].some(o=>o.value===ex)){const o=document.createElement('option');o.value=ex;o.textContent='→ '+ex;sl.insertBefore(o,sl.firstChild)}sl.value=ex;prev=ex;bx.hidden=true;q.value='';res.innerHTML='';m.textContent='';r.classList.remove('desc');toast('Elegido: '+ex)};
+    const buscar=()=>{const L=buscarCatalogo(q.value);res.innerHTML=L.map(x=>`<button type="button" class="un-o" data-n="${esc(x.n)}"><b>${esc(x.n)}</b><small>${esc([x.m,x.ia].filter(Boolean).join(' · '))}</small></button>`).join('');m.textContent=q.value.trim().length>=3&&!L.length?'No encontré productos con ese nombre o ingrediente.':'';
+      res.querySelectorAll('.un-o').forEach(b=>b.onclick=()=>poner(b.dataset.n))};
+    q.oninput=buscar;q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const f=res.querySelector('.un-o');if(f)poner(f.dataset.n)}}});
+  if($('#unDes'))$('#unDes').onclick=async()=>{await borrGuardar('unifDescartados',{lista:[]});verUnificar()};
   $('#unNo').onclick=()=>{$('#mCult').style.display='none'};if(hayLog)$('#unUndo').onclick=()=>dialogo('Deshacer unificación','Se devolverán los nombres anteriores en las recetas.',[['Cancelar'],['Deshacer',deshacerUnif]]);
   if(out.length)$('#unOk').onclick=()=>{const mapa={},nuevos=[];let n=0;
-    $('#perfilC').querySelectorAll('.un-s').forEach(sl=>{const o=out.find(x=>cmpN(x.nom)===sl.dataset.k);if(!o)return;let v=sl.value;if(v==='__igual__')return;if(v==='__catalogo__'){v=o.nom.trim();nuevos.push(v)}mapa[sl.dataset.k]={nuevo:v,refs:o.refs};n+=o.n});
-    if(!Object.keys(mapa).length)return toast('No eligió ningún cambio');
+    const desc=[];$('#perfilC').querySelectorAll('.un-s').forEach(sl=>{const o=out.find(x=>cmpN(x.nom)===sl.dataset.k);if(!o)return;let v=sl.value;if(v==='__igual__'){desc.push(sl.dataset.k);return}if(v==='__catalogo__'){v=o.nom.trim();nuevos.push(v)}mapa[sl.dataset.k]={nuevo:v,refs:o.refs};n+=o.n});
+    const guardDesc=async()=>{if(!desc.length)return;let D=[];try{const r=await borrLeer('unifDescartados');D=r&&r.lista||[]}catch(e){}await borrGuardar('unifDescartados',{lista:[...new Set([...D,...desc])]})};
+    if(!Object.keys(mapa).length){if(desc.length)return(async()=>{await guardDesc();toast(`${desc.length} nombre${desc.length>1?'s':''} descartado${desc.length>1?'s':''}`);verUnificar()})();return toast('No eligió ningún cambio')}
     dialogo('Unificar nombres',`Se cambiarán ${n} usos en sus recetas${nuevos.length?` y se crearán ${nuevos.length} productos propios en el catálogo`:''}. Podrá deshacerlo desde esta misma pantalla.`,[['Cancelar'],['Unificar',async()=>{
       nuevos.forEach(nm=>{if(!CATP.some(x=>cmpN(x.nom)===cmpN(nm)))CATP.push({id:Date.now()+Math.random(),nom:nm,cat:'',marca:'',ing:'',uso:'',nota:'',dosis:[]})});if(nuevos.length)await guardarCat();
-      const c=await aplicarUnif(mapa,PL);_rxIdx=null;toast(`✔ ${c} nombres unificados con el catálogo`);verUnificar()}]])};
+      await guardDesc();const c=await aplicarUnif(mapa,PL);_rxIdx=null;toast(`✔ ${c} nombres unificados con el catálogo`);verUnificar()}]])};
   $('#mCult').style.display='block';$('#mCult').scrollTop=0}
 {const f=document.createElement('button');f.type='button';f.className='btn sec2 full';f.id='catUnif';f.style.marginTop='8px';f.textContent='🔄 Unificar recetas con el catálogo';const nb=$('#catPlant');if(nb&&nb.parentElement)nb.parentElement.after(f);f.onclick=verUnificar}
 setTimeout(async()=>{try{let vis=null;try{vis=localStorage.getItem('unifAviso')}catch(e){}if(vis)return;const {out}=await escanearNombres();if(!out.length)return;
@@ -4990,6 +4996,15 @@ function importarLista(){$('#perfilC').innerHTML=`<div class="cab"><img class="l
       await guardarCat();_rxIdx=null;$('#mCult').style.display='none';toast(`✔ ${sel.length} producto${sel.length>1?'s':''} agregado${sel.length>1?'s':''} al catálogo`);if(secAct==='catSec')pintarCatalogo()}};
   $('#mCult').style.display='block';$('#mCult').scrollTop=0}
 {const b=document.createElement('button');b.type='button';b.className='btn sec2 full';b.id='catImp';b.style.marginTop='8px';b.textContent='📥 Importar productos desde Excel';const u=$('#catUnif');if(u)u.before(b);else{const nb=$('#catPlant');if(nb&&nb.parentElement)nb.parentElement.after(b)}b.onclick=importarLista}
+
+/* v15.11 buscar en el catálogo por nombre o ingrediente activo (tolera errores de escritura) */
+function buscarCatalogo(q0){const q=normNom(q0).trim();if(q.length<2)return[];const qw=q.split(/[^a-z0-9ñ]+/).filter(w=>w.length>=3);
+  const L=[...AGL.map(p=>({n:p.n,m:p.m,ia:p.ia||''})),...CATP.filter(x=>!AGL.some(a=>normNom(a.n)===normNom(x.nom))).map(x=>({n:x.nom,m:x.marca||'',ia:x.ing||''}))];
+  const sc=x=>{const nn=normNom(x.n),ia=normNom(x.ia),nw=nn.split(/[^a-z0-9ñ]+/),iw=ia.split(/[^a-z0-9ñ]+/).filter(w=>w.length>=3);
+    if(nn.startsWith(q))return 10;if(nw.some(w=>w.startsWith(q)))return 9;if(nn.includes(q))return 8;if(cmpN(x.n).includes(cmpN(q0)))return 7;
+    if(qw.length&&qw.every(w=>iw.some(i=>i.startsWith(w)||distDL(w,i)<=(w.length>=6?2:1))))return 6;
+    if(qw.length&&qw.every(w=>nw.some(i=>distDL(w,i)<=(w.length>=6?2:1))))return 5;if(q.length>=4&&ia.includes(q))return 4;return 0};
+  return L.map(x=>({...x,s:sc(x)})).filter(x=>x.s).sort((a,b)=>b.s-a.s||esEcq(b.m)-esEcq(a.m)||a.n.localeCompare(b.n,'es')).slice(0,8)}
 
 </script>
 <script type="text/plain" id="pdflib">/* html2canvas 1.4.1 + jsPDF 2.5.1 (MIT) – generación de PDF sin conexión */
