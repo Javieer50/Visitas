@@ -1560,6 +1560,8 @@ main,.sec{max-width:100vw;overflow-x:clip}
  :root:not([data-theme=light]) .nov-box{background:rgba(251,146,60,.10);border-color:rgba(251,146,60,.35)}:root:not([data-theme=light]) .nov-box .nov-cab{color:#FBBF77}:root:not([data-theme=light]) .nov-box .nov-cab button{color:#FDBA74}:root:not([data-theme=light]) .nov-box input[type=text]{background:rgba(255,255,255,.06)}}
 </style>
 <style>
+.im-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.im-k div{border-radius:14px;padding:10px;background:var(--fill2);text-align:center}.im-k b{display:block;font-size:22px}.im-k span{font-size:12px;color:var(--txt2)}.im-k .ok b{color:#2E7D32}.im-k .am b{color:#B45309}
+.im-r{display:grid!important;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0!important;margin:0!important;border-bottom:1px solid var(--sep);color:var(--txt)!important;font-size:15px!important;font-weight:400!important;text-transform:none!important;letter-spacing:0!important}.im-r b{font-weight:700;color:var(--txt)}.im-r input{-webkit-appearance:checkbox!important;appearance:auto!important;width:22px!important;height:22px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;accent-color:#2E5E3F}.im-r small{display:block;color:var(--txt2);font-size:12.5px}
 .un-l{display:flex;flex-direction:column;gap:8px}.un-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;border-bottom:1px solid var(--sep);padding:6px 0}.un-r small{display:block;color:var(--txt2);font-size:12px}.un-r select{width:100%!important;min-width:0}
 .qd{grid-column:1/-1;margin-top:6px;padding:8px 10px;border-radius:12px;background:#FFF4E5;color:#92400E;font-size:13.5px;line-height:1.5}.qd-b{border:0;background:#D97706;color:#fff;font-weight:700;border-radius:999px;padding:4px 12px;margin:2px 2px;font-size:13.5px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .qd{background:rgba(251,146,60,.14);color:#FBBF77}}
@@ -2834,7 +2836,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='15.5';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='15.6';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -4922,6 +4924,59 @@ async function verUnificar(){const {out,PL}=await escanearNombres();const r=awai
 {const f=document.createElement('button');f.type='button';f.className='btn sec2 full';f.id='catUnif';f.style.marginTop='8px';f.textContent='🔄 Unificar recetas con el catálogo';const nb=$('#catPlant');if(nb&&nb.parentElement)nb.parentElement.after(f);f.onclick=verUnificar}
 setTimeout(async()=>{try{let vis=null;try{vis=localStorage.getItem('unifAviso')}catch(e){}if(vis)return;const {out}=await escanearNombres();if(!out.length)return;
   try{localStorage.setItem('unifAviso','1')}catch(e){}dialogo('Unificar nombres de productos',`Encontré ${out.length} nombre${out.length>1?'s':''} de productos en sus recetas que no son del catálogo (ej.: ${out.slice(0,3).map(o=>o.nom).join(', ')}). ¿Quiere revisarlos y unificarlos ahora?`,[['Más tarde'],['Revisar',verUnificar]])}catch(e){}},2500);
+
+/* v15.6 Importar lista de productos (Excel .xlsx, .xls web, .csv): solo se agregan los nuevos */
+async function unzipXlsx(buf){const u8=new Uint8Array(buf),dv=new DataView(buf);let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const F={};
+  for(let i=0;i<n;i++){const met=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),ln=dv.getUint16(p+28,true),lx=dv.getUint16(p+30,true),lc=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.slice(p+46,p+46+ln));F[name]={met,cs,off};p+=46+ln+lx+lc}
+  const leer=async name=>{const f=F[name];if(!f)return null;const ln=dv.getUint16(f.off+26,true),lx=dv.getUint16(f.off+28,true),st=f.off+30+ln+lx,data=u8.slice(st,st+f.cs);
+    if(f.met===0)return new TextDecoder().decode(data);const ds=new DecompressionStream('deflate-raw');const out=await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer();return new TextDecoder().decode(out)};
+  return{F,leer}}
+async function filasXlsx(buf){const Z=await unzipXlsx(buf),dp=new DOMParser();const ss=[];const sx=await Z.leer('xl/sharedStrings.xml');
+  if(sx){const d=dp.parseFromString(sx,'application/xml');[...d.getElementsByTagName('si')].forEach(si=>ss.push([...si.getElementsByTagName('t')].map(t=>t.textContent).join('')))}
+  const hoja=Object.keys(Z.F).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort()[0];const d=dp.parseFromString(await Z.leer(hoja),'application/xml');const col=r=>{let c=0;for(const ch of r.replace(/\d+/g,''))c=c*26+ch.charCodeAt(0)-64;return c-1};
+  return[...d.getElementsByTagName('row')].map(r=>{const o=[];[...r.getElementsByTagName('c')].forEach(c=>{const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0],is=c.getElementsByTagName('is')[0];
+    let x=t==='s'?ss[+(v&&v.textContent)]:t==='inlineStr'?(is?is.textContent:''):(v?v.textContent:'');o[col(c.getAttribute('r')||'A')]=String(x??'').trim()});return[...o].map(x=>x||'')})}
+function filasCsv(txt){const L=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim());if(!L.length)return[];const sep=[';','\t',','].sort((a,b)=>L[0].split(b).length-L[0].split(a).length)[0];
+  return L.map(l=>{const o=[];let cur='',q=false;for(const ch of l){if(ch==='"'){q=!q;continue}if(ch===sep&&!q){o.push(cur.trim());cur=''}else cur+=ch}o.push(cur.trim());return o})}
+async function leerArchivoLista(file){const nm=file.name.toLowerCase(),buf=await file.arrayBuffer(),u8=new Uint8Array(buf);
+  if(u8[0]===0x50&&u8[1]===0x4b)return filasXlsx(buf);
+  const txt=new TextDecoder(/\.csv$|\.txt$/.test(nm)&&!/[^\x00-\x7f]/.test('')?'utf-8':'utf-8').decode(u8);
+  if(/<table/i.test(txt)){const d=new DOMParser().parseFromString(txt,'text/html');return[...d.querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>td.textContent.replace(/\s+/g,' ').trim()))}
+  if(u8[0]===0xD0&&u8[1]===0xCF)throw new Error('xls-viejo');
+  return filasCsv(txt)}
+const tipoCat=t=>{t=normNom(t);if(!t)return'';const M=[[/herbic/,'Herbicida'],[/insectic/,'Insecticida'],[/acaric/,'Acaricida'],[/formic|hormig/,'Cebo formicida'],[/fungic|bactericid/,'Fungicida / bactericida'],[/coadyu|adherent|ph/,'Coadyuvante / regulador de pH'],[/bioestim/,'Bioestimulante'],[/enraiz|regulador/,'Regulador de crecimiento / enraizador'],[/enmienda|\bcal\b/,'Enmienda de suelo'],[/soluble/,'Fertilizante soluble'],[/granul|edafic|suelo/,'Fertilizante granulado'],[/foliar|fertiliz|nutri/,'Fertilizante foliar']];const m=M.find(([r])=>r.test(t));return m?m[1]:'Otro'};
+function mapearLista(F){const H=(F[0]||[]).map(normNom);const idx=re=>H.findIndex(h=>re.test(h));let c={nom:idx(/nombre|producto|comercial|descrip|articulo|item/),marca:idx(/marca|casa|empresa|proveedor|laboratorio|fabricante/),cat:idx(/tipo|categor|clase|linea|familia|grupo/),ing:idx(/ingred|activo|i\.?a\.?$|composic|formula/),pres:idx(/present|envase|contenido|unidad/),uso:idx(/uso|cultivo|recomend|control|para/)};
+  let ini=1;if(c.nom<0){c={nom:0,marca:-1,cat:-1,ing:-1,pres:-1,uso:-1};ini=0}
+  const g=(r,i)=>i>=0?String(r[i]||'').trim():'';
+  return F.slice(ini).map(r=>({nom:g(r,c.nom).replace(/\s+/g,' '),marca:g(r,c.marca),cat:tipoCat(g(r,c.cat)),catTxt:g(r,c.cat),ing:g(r,c.ing),pres:g(r,c.pres),uso:g(r,c.uso)})).filter(x=>x.nom&&x.nom.length>=2&&!/^total/i.test(x.nom))}
+function importarLista(){$('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Importar productos</h2><div style="font-size:13px">Excel (.xlsx), .xls de página web o .csv</div></div></div>
+   <div class="cuerpo"><p class="nota" style="margin-top:0">La primera fila debe tener los títulos. La app reconoce columnas como <b>Nombre / Producto</b>, Marca, Tipo, Ingrediente activo, Presentación y Uso (solo el nombre es obligatorio). <b>Solo se agregan los productos nuevos</b>; los que ya están en el catálogo se dejan como están.</p>
+    <label class="btn full" style="margin-top:8px">📂 Elegir archivo<input type="file" id="imIn" accept=".xlsx,.xls,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden></label>
+    <div id="imRes"></div>
+    <div class="acciones noprint" style="margin-top:14px"><button type="button" class="btn sec2" id="imNo">Cerrar</button></div></div>`;
+  $('#imNo').onclick=()=>{$('#mCult').style.display='none'};
+  $('#imIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let F;
+    try{F=await leerArchivoLista(f)}catch(x){return dialogo('No se pudo leer el archivo',x.message==='xls-viejo'?'Es un Excel antiguo (.xls). Ábralo en Excel o Numbers y guárdelo como .xlsx o .csv, y vuelva a cargarlo.':'Revise que sea un Excel (.xlsx) o .csv con los títulos en la primera fila.',[['Entendido']])}
+    const L=mapearLista(F);if(!L.length)return toast('No encontré productos en el archivo');
+    const C=catNom(),vistos=new Set(),nuevos=[],exist=[],parec=[];
+    L.forEach(x=>{const k=cmpN(x.nom);if(vistos.has(k))return;vistos.add(k);const ex=C.find(n=>cmpN(n)===k);if(ex){exist.push({...x,ex});return}
+      const P=mejorCatalogo(x.nom),pp=P.find(p=>p.sc>=65&&p.k!=='parecido')||P.find(p=>distDL(cmpN(p.n),k)<=2);if(pp){parec.push({...x,ex:pp.n});return}nuevos.push(x)});
+    const fila=(x,i,on,extra)=>`<label class="im-r"><input type="checkbox" data-i="${i}"${on?' checked':''}><span><b>${esc(x.nom)}</b><small>${esc([x.marca,x.cat&&x.cat!=='Otro'?x.cat:x.catTxt,x.ing,x.pres].filter(Boolean).join(' · '))}${extra||''}</small></span></label>`;
+    const T=[...nuevos.map(x=>({...x,on:1})),...parec.map(x=>({...x,on:0}))];
+    $('#imRes').innerHTML=`<div class="im-k"><div class="ok"><b>${nuevos.length}</b><span>nuevos</span></div><div class="am"><b>${parec.length}</b><span>parecidos a uno que ya existe</span></div><div><b>${exist.length}</b><span>ya están en el catálogo</span></div></div>
+     ${nuevos.length?`<h4 class="cp-h">Nuevos · se agregarán</h4>${nuevos.map((x,i)=>fila(x,i,1)).join('')}`:''}
+     ${parec.length?`<h4 class="cp-h">Parecidos · revise</h4><p class="nota" style="margin:0 0 4px">Pueden ser el mismo producto escrito distinto. Márquelos solo si de verdad son otro producto.</p>${parec.map((x,j)=>fila(x,nuevos.length+j,0,` · <i>parecido a ${esc(x.ex)}</i>`)).join('')}`:''}
+     ${exist.length?`<details class="c-mas" style="margin-top:10px"><summary>Ya están en el catálogo (${exist.length}) · no se tocan</summary><p class="nota">${exist.map(x=>esc(x.ex)).join(', ')}</p></details>`:''}
+     ${T.length?`<button type="button" class="btn full" id="imOk" style="margin-top:12px">Agregar productos marcados</button>`:'<div class="vacio" style="padding:16px">No hay productos nuevos en este archivo.</div>'}`;
+    const cnt=()=>{const n=$('#imRes').querySelectorAll('input:checked').length,b=$('#imOk');if(b){b.textContent=n?`Agregar ${n} producto${n>1?'s':''} al catálogo`:'Marque los productos a agregar';b.disabled=!n}};
+    $('#imRes').querySelectorAll('input').forEach(i=>i.onchange=cnt);cnt();
+    if($('#imOk'))$('#imOk').onclick=async()=>{const sel=[...$('#imRes').querySelectorAll('input:checked')].map(i=>T[+i.dataset.i]);if(!sel.length)return;
+      sel.forEach((x,j)=>CATP.push({id:Date.now()+j,nom:x.nom,marca:x.marca,cat:x.cat||'',ing:x.ing,uso:x.uso,nota:x.pres?'Presentaciones: '+x.pres:'',dosis:[],importado:new Date().toISOString().slice(0,10)}));
+      await guardarCat();_rxIdx=null;$('#mCult').style.display='none';toast(`✔ ${sel.length} producto${sel.length>1?'s':''} agregado${sel.length>1?'s':''} al catálogo`);if(secAct==='catSec')pintarCatalogo()}};
+  $('#mCult').style.display='block';$('#mCult').scrollTop=0}
+{const b=document.createElement('button');b.type='button';b.className='btn sec2 full';b.id='catImp';b.style.marginTop='8px';b.textContent='📥 Importar productos desde Excel';const u=$('#catUnif');if(u)u.before(b);else{const nb=$('#catPlant');if(nb&&nb.parentElement)nb.parentElement.after(b)}b.onclick=importarLista}
 
 </script>
 <script type="text/plain" id="pdflib">/* html2canvas 1.4.1 + jsPDF 2.5.1 (MIT) – generación de PDF sin conexión */
