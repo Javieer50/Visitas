@@ -1573,11 +1573,13 @@ main,.sec{max-width:100vw;overflow-x:clip}
 .inf h4.ib-h{color:#1F4E8C;font-size:15px;font-weight:800;letter-spacing:0;text-transform:none;margin:20px 0 6px}
 .ib-main .kpi div{background:#EEF3F9}.ib-main .kpi b{color:#1F4E8C}.ib-main .kpi span{color:#4A5560}
 .ib-main table th{background:#1F4E8C!important;color:#fff!important}.ib-main table td{color:#15202B}
-.ib .ib-dia{background:none;border-radius:0;padding:0;margin:0}
-.ib .ib-r{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;padding:8px 0;border-top:0;border-bottom:1px solid #E3E8EE;font-size:13px;line-height:1.4}
-.ib-fh{display:flex;flex-direction:column}.ib-fh b{color:#1F4E8C}.ib-fh span{color:#55626F;font-size:12px;font-variant-numeric:tabular-nums}
+.ib .ib-dia{background:#fff;border:1px solid #D5DEEA;border-radius:10px;padding:0;margin:0 0 10px;overflow:hidden}
+.ib .ib-dh{margin:0!important;background:#EEF3F9;color:#1F4E8C!important;font-size:14px;font-weight:800;padding:7px 12px;border-bottom:1px solid #D5DEEA}
+.ib .ib-r{display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;padding:8px 12px;border-top:1px solid #EEF1F5;font-size:13px;line-height:1.4}.ib .ib-r:first-of-type{border-top:0}
+.ib-fh{color:#55626F;font-size:12px;line-height:1.35;font-variant-numeric:tabular-nums}
 .ib-obs{color:#55626F}.ib-nov{color:#B45309!important;font-weight:700}
-.ib .ib-evid{grid-template-columns:repeat(3,1fr)}.ib .ib-evid img{aspect-ratio:4/3;border-radius:8px}
+.ib .ib-evid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}.ib .ib-evid figure{margin:0;min-width:0}.ib .ib-evid img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}.ib .ib-evid figcaption{font-size:10px;line-height:1.3;margin-top:4px;color:#4A5560;overflow-wrap:anywhere}
+@media (max-width:480px){.ib .ib-evid{grid-template-columns:repeat(2,minmax(0,1fr))}}.pdfx .ib .ib-evid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .ib .concl{font-size:13.5px;line-height:1.5}
 </style>
 </head>
@@ -2822,7 +2824,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='14.7';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='14.8';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -3513,10 +3515,11 @@ function informe(mes){const P=typeof mes==='string'?{...perDe(mes),t:'mes',txt:n
   let sec=0;const H=t=>`<h4 class="ib-h">${++sec}. ${t}</h4>`;
   const kpi=(n,t)=>(!n||n==='0')?'':`<div><b>${n}</b><span>${t}</span></div>`;
   const kpS=(n,t,c)=>(!n||n==='0')?'':`<div class="ib-k${c?' ib-hl':''}"><span>${t}</span><b>${n}</b></div>`;
+  const diaL=f=>{const d=new Date(f+'T12:00:00'),n=DIAS[d.getDay()],M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];return n[0].toUpperCase()+n.slice(1)+' '+d.getDate()+' de '+M[d.getMonth()]};
   const diaC=f=>{const d=new Date(f+'T12:00:00'),n=DIAS[d.getDay()];return n[0].toUpperCase()+n.slice(1,3)+' '+p2(d.getDate())};
   const culL=Object.entries(cul).sort((a,b)=>b[1].v-a[1].v);
-  const FOT=(()=>{const F=[];D.V.forEach(v=>{if((v.fotos||[]).length)F.push({f:v.fotos[0],fe:v.fecha,h:v.horaInicio||'',t:['Visita',v.productor,v.sucursal].filter(Boolean).join(' · ')});if((v.fotosNov||[]).length)F.push({f:v.fotosNov[0],fe:v.fecha,h:v.horaInicio||'',t:[novTxt(v)||'Novedad',v.productor,v.sucursal].filter(Boolean).join(' · '),nv:1});});
-    D.A.forEach(a=>{if(!(a.fotos||[]).length)return;F.push({f:a.fotos[0],fe:a.fecha,h:hAct(a)[0],t:capEvid(a),nv:/Novedad:/.test(capEvid(a))})});
+  const FOT=(()=>{const F=[];D.V.forEach(v=>{if((v.fotos||[]).length)F.push({f:v.fotos[0],fe:v.fecha,h:v.horaInicio||'',t:['Visita',v.productor,v.sucursal,(v.acomp||'').trim()?'Con: '+v.acomp.trim():''].filter(Boolean).join(' · ')});if((v.fotosNov||[]).length)F.push({f:v.fotosNov[0],fe:v.fecha,h:v.horaInicio||'',t:[novTxt(v)||'Novedad',v.productor,v.sucursal,(v.acomp||'').trim()?'Con: '+v.acomp.trim():''].filter(Boolean).join(' · '),nv:1});});
+    D.A.forEach(a=>{if(!(a.fotos||[]).length)return;{const ac=[a.acomp,a.kit_acomp,...(a.acomps||[])].filter(x=>x&&String(x).trim()),ce=capEvid(a);F.push({f:a.fotos[0],fe:a.fecha,h:hAct(a)[0],t:ce+(ac.length&&!/Acompañante|Con: /.test(ce)?' · Con: '+ac.join(', '):''),nv:/Novedad:/.test(ce)})}});
     return F.sort((a,b)=>(a.fe+a.h).localeCompare(b.fe+b.h))})();
   const hiNov=t=>esc(t).replace(/(Novedad: [^·.]*)/g,'<span class="ib-nov">$1</span>');
   $('#informe').innerHTML=`<div class="ib">
@@ -3532,7 +3535,7 @@ function informe(mes){const P=typeof mes==='string'?{...perDe(mes),t:'mes',txt:n
    ${tSuc?H('Actividades por sucursal')+tSuc:''}
    ${culL.length?H('Cultivos atendidos en visitas')+`<div class="tw"><table><tr><th>Cultivo</th><th class="n">Visitas</th><th class="n">Productores</th><th class="n">Hectáreas</th></tr>${culL.map(([k,o])=>`<tr><td>${esc(k)}</td><td class="n">${o.v}</td><td class="n">${o.p.size}</td><td class="n">${n1(o.ha)}</td></tr>`).join('')}</table></div>`:''}
    ${D.imprev.length?H('Imprevistos')+`<div class="tw"><table><tr><th>Fecha</th><th>Imprevisto</th><th>Tiempo</th><th>Detalle</th></tr>${D.imprev.slice().sort((a,b)=>(a.fecha+(a.hi||'')).localeCompare(b.fecha+(b.hi||''))).map(a=>`<tr><td>${fmtF(a.fecha)}</td><td>${esc(a.tipoI||'')}</td><td>${esc(a.jornada||'')}${a.hi?'<br><small>'+esc(a.hi)+(a.hf?'–'+esc(a.hf):'')+'</small>':''}</td><td>${esc([a.obs,a.afecto].filter(Boolean).join('. '))}</td></tr>`).join('')}</table></div>`:''}
-   ${items.length?H('Registro diario de actividades')+`<div class="ib-reg">${Object.entries(porDia).map(([f,L])=>`<div class="dia ib-dia">${L.map((x,i)=>`<div class="act ib-r"><div class="ib-fh">${i?'':`<b>${diaC(f)}</b>`}<span>${esc(x.hi||'')}${x.hf?'–'+esc(x.hf):''}</span></div><div><b>${esc(x.tipo)}</b>${x.suc?' · '+esc(x.suc):''}${x.det?'<br>'+hiNov(x.det):''}${x.obs?`<br><span class="ib-obs">${esc(x.obs)}</span>`:''}${x.nov?`<br><span class="ib-nov">${esc(x.nov)}</span>`:''}</div></div>`).join('')}</div>`).join('')}</div>`:''}
+   ${items.length?H('Registro diario de actividades')+`<div class="ib-reg">${Object.entries(porDia).map(([f,L])=>`<div class="dia ib-dia"><h5 class="ib-dh">${diaL(f)}</h5>${L.map(x=>`<div class="act ib-r"><div class="ib-fh">${x.hi?esc(x.hi)+(x.hf?'<br>'+esc(x.hf):''):'—'}</div><div><b>${esc(x.tipo)}</b>${x.suc?' · '+esc(x.suc):''}${x.det?'<br>'+hiNov(x.det):''}${x.obs?`<br><span class="ib-obs">${esc(x.obs)}</span>`:''}${x.nov?`<br><span class="ib-nov">${esc(x.nov)}</span>`:''}</div></div>`).join('')}</div>`).join('')}</div>`:''}
    ${FOT.length?H('Evidencia fotográfica')+`<div class="evid ib-evid">${FOT.map(x=>`<figure><img src="${x.f}" alt=""><figcaption${x.nv?' class="ib-nov"':''}><b>${fmtF(x.fe)}</b> · ${esc(x.t)}</figcaption></figure>`).join('')}</div>`:''}
    ${H('Conclusiones')}
    <div class="concl" id="concl" contenteditable="true" data-ph="Toque aquí para escribir las conclusiones del mes."></div>
@@ -4677,6 +4680,11 @@ function pegarReceta(cont){$('#perfilC').innerHTML=`<div class="cab"><img class=
     else toast(`${n} producto${n>1?'s':''} agregado${n>1?'s':''} · marque el problema que controla`)};
   $('#mCult').style.display='block';$('#mCult').scrollTop=0;setTimeout(()=>{try{$('#prTxt').focus()}catch(e){}},300)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rx-pg');if(!b)return;const c=b.closest('.cult');if(c)pegarReceta(c.querySelector('.c-trats'))});
+
+/* v14.8 fotos del informe recortadas parejas (4:3) para que no se deformen en el PDF */
+function recortar43(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{try{const W=640,H=480,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const r=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,(W-w)/2,(H-h)/2,w,h);ok(c.toDataURL('image/jpeg',0.85))}catch(e){ok(src)}};im.onerror=()=>ok(src);im.src=src})}
+{const i0=informe;informe=function(){const r=i0.apply(this,arguments);document.querySelectorAll('#informe .ib-evid img').forEach(async im=>{if(im.dataset.r)return;im.dataset.r=1;im.src=await recortar43(im.src)});return r}}
 
 </script>
 <script type="text/plain" id="pdflib">/* html2canvas 1.4.1 + jsPDF 2.5.1 (MIT) – generación de PDF sin conexión */
