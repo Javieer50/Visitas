@@ -1560,6 +1560,14 @@ main,.sec{max-width:100vw;overflow-x:clip}
  :root:not([data-theme=light]) .nov-box{background:rgba(251,146,60,.10);border-color:rgba(251,146,60,.35)}:root:not([data-theme=light]) .nov-box .nov-cab{color:#FBBF77}:root:not([data-theme=light]) .nov-box .nov-cab button{color:#FDBA74}:root:not([data-theme=light]) .nov-box input[type=text]{background:rgba(255,255,255,.06)}}
 </style>
 <style>
+.cul-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cul-b{border:1.5px solid var(--sep);background:var(--card);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 14px inherit;color:var(--txt)}.cul-b svg{width:38px;height:38px}.cul-b small{font-size:11px;color:var(--txt2);font-weight:500}.cul-b.us{opacity:.6}
+.rx-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.rx-tools .rx-b{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;font-size:20px;line-height:1}.rx-tools .rx-b span{font-size:12.5px;font-weight:600;line-height:1.2}
+.rx-r2{display:flex;justify-content:space-between;gap:8px;margin-top:8px}.rx-r2 button{background:none;border:0;color:var(--acc);font-weight:600;font-size:13.5px;padding:8px 2px}
+.t-env{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px;padding:10px 12px;border-radius:14px;background:#EEF3F9}.t-env>span{font-weight:700;font-size:14px;color:#1F4E8C}.t-env .cs{margin:0}.t-env .cs button.on{background:#1F4E8C!important;color:#fff!important;border-color:#1F4E8C!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .t-env{background:rgba(96,140,210,.15)}:root:not([data-theme=light]) .t-env>span{color:#9CC0F0}}
+.pe-t{border:1.5px solid var(--sep);border-radius:16px;padding:10px 12px;margin-top:12px}.pe-h{display:flex;justify-content:space-between;align-items:center}.pe-h button{background:none;border:0;color:var(--rojo,#C62828);font-weight:600}
+.pe-p{display:grid;grid-template-columns:minmax(0,1fr) 70px 78px 30px;gap:6px;margin-top:6px;align-items:center}.pe-p input,.pe-p select{width:100%!important;min-width:0;box-sizing:border-box}
+.da-g{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 8px;align-items:center}.da-g b{font-size:12px;color:var(--txt2);font-weight:600}.da-g span{font-size:13px;font-weight:600}.da-c{display:flex;flex-direction:column;gap:4px;min-width:0}.da-c input,.da-c select{width:100%!important;min-width:0;box-sizing:border-box}.da-c input{text-align:center;font-weight:700}
 .ib{display:block!important;background:#fff;color:#15202B}
 .ib-head{display:flex;align-items:center;gap:16px;background:#1F4E8C;color:#fff;padding:22px 24px;border-bottom:5px solid #4C9A52}
 .ib-head small,.ib-head div{color:inherit!important}
@@ -1652,7 +1660,7 @@ main,.sec{max-width:100vw;overflow-x:clip}
 <section id="catSec" class="sec">
   <div class="buscador"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="catBus" type="search" placeholder="Buscar producto, uso o cultivo"></div>
   <div class="cs" id="catTipos" style="margin-top:10px"></div>
-  <button type="button" class="btn full" id="catNuevo" style="margin-top:12px">+ Nuevo producto</button>
+  <div class="fila" style="margin-top:12px;gap:8px"><button type="button" class="btn" id="catNuevo">+ Nuevo producto</button><button type="button" class="btn sec2" id="catPlant">📑 Plantillas</button></div>
   <div id="catLista"></div>
 </section>
 
@@ -1744,7 +1752,7 @@ main,.sec{max-width:100vw;overflow-x:clip}
 
 
 <div id="cultivos"></div>
-<button type="button" class="btn sec2 full" id="addCult" style="margin-top:14px"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Agregar otro cultivo de la finca</button>
+<button type="button" class="btn full" id="addCult" style="margin-top:14px"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span id="addCultT">Seleccionar cultivo</span></button>
 
 <fieldset class="fs-rec"><legend>Receta en foto <small style="text-transform:none;letter-spacing:0;font-weight:500;opacity:.8">&nbsp;opcional</small></legend>
   <button type="button" class="btn sec2 full" id="recAbrir" style="margin-top:12px">＋ Agregar receta en foto</button><div id="recBox" class="rec-box" hidden>
@@ -1997,9 +2005,8 @@ function addCultivo(c={}){normCult(c);normEdad(c);const _nv=++_nvC;
   <input type="hidden" class="c-agente" value="${esc(c.agente)}">
   <div class="c-trats"></div>
   <button type="button" class="t-nuevo"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Agregar tratamiento</button>
-  <div class="rx-r"><button type="button" class="rx-b rx-pl">⚡ Usar plantilla</button><button type="button" class="rx-b rx-ult">↻ Repetir última receta</button></div>
-  <button type="button" class="rx-b rx-pg" style="width:100%;margin-top:8px">📋 Pegar receta (texto de la foto)</button>
-  <button type="button" class="rx-gu">Guardar estos tratamientos como plantilla</button>
+  <div class="rx-tools"><button type="button" class="rx-b rx-foto">📷<span>Tomar foto de receta</span></button><button type="button" class="rx-b rx-pg">📋<span>Leer receta</span></button><button type="button" class="rx-b rx-pl">⚡<span>Cargar plantilla</span></button></div>
+  <div class="rx-r2"><button type="button" class="rx-ult">↻ Repetir última receta</button><button type="button" class="rx-gu">Guardar como plantilla</button></div>
   <input type="hidden" class="c-manejo" value="${esc(c.manejo)}"><input type="hidden" class="c-obs" value="${esc(c.obs)}">
 `;
   if(c.edad||c.plantas||c.sistema||c.labores)d.querySelector('.c-mas').open=true;
@@ -2018,7 +2025,7 @@ function addCultivo(c={}){normCult(c);normEdad(c);const _nv=++_nvC;
   sel.onchange=()=>{const o=sel.value==='Otro';if(o)d.querySelector('.c-var2').value=d.querySelector('.c-var').value;else d.querySelector('.c-var').value=d.querySelector('.c-var2').value;upd()};
   if(c.cultivo==='Otro')d.querySelector('.c-var2').value=c.variedad||'';
   d.querySelector('.c-otro').oninput=renumerar;
-  d.querySelector('.x').onclick=()=>{if(document.querySelectorAll('.cult').length<2)return toast('Debe haber al menos un cultivo');
+  d.querySelector('.x').onclick=()=>{
     if(confirm('¿Quitar este cultivo y sus tratamientos?')){d.remove();renumerar()}};
   const tr=d.querySelector('.c-trats');
   d.querySelector('.t-nuevo').onclick=()=>{const n=addTrat(tr,{problemas:[]});n.scrollIntoView({behavior:'smooth',block:'start'})};
@@ -2824,7 +2831,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='14.8';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='15.0';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -3139,7 +3146,7 @@ function resumenDatos(){const f=$('#fecha').value,hi=$('#horaInicio').value,hf=$
   const fe=f===hoy()?'Hoy':fmtF(f)||'Sin fecha';$('#datosTxt').innerHTML=`<b>${esc(fe)}</b>${rem?'':` · ${esc(hi||'--:--')}${hf?' – '+esc(hf):''} · ${esc($('#tipo').value)}${$('#acomp').value.trim()?' · con '+esc($('#acomp').value.trim()):''}`}`}
 function limpiar(){$('#f').reset();if($('#datosMas')){$('#datosMas').hidden=true;$('#datosRes em').textContent='Cambiar'}if($('#borrV')&&!restaurando)$('#borrV').hidden=true;delete $('#tipo').dataset.manual;$('#hist').dataset.auto='';abrirManual(false);$('#id').value='';['lat','lon','alt','prec'].forEach(k=>$('#'+k).value='');
   $('#fecha').value=hoy();$('#horaInicio').value=libreDesde(hoy(),ahora(),{});$('#horaFin').value='';durTxt();ocupV();
-  $('#cultivos').innerHTML='';addCultivo({});$('#hist').innerHTML='';$('#hist').dataset.k='';fotosTmp=[];pintarFotos();fotosRecTmp=[];fotosNovTmp=[];pintarFotosRec();audiosV=[];pintarVoz('V');mostrarGps();sugerirProd();ajustarTipo(null);setGuardar(false)}
+  $('#cultivos').innerHTML='';$('#hist').innerHTML='';$('#hist').dataset.k='';fotosTmp=[];pintarFotos();fotosRecTmp=[];fotosNovTmp=[];pintarFotosRec();audiosV=[];pintarVoz('V');mostrarGps();sugerirProd();ajustarTipo(null);setGuardar(false)}
 $('#btnLimpiar').onclick=()=>{if(confirm('¿Limpiar el formulario?')){borrBorrar('v-'+modoV);limpiar();$('#borrV').hidden=true}};
 $('#btnGuardar').onclick=()=>secAct==='mod'?guardarMod():guardarVisita();
 const guardarVisita=async()=>{const f=$('#f');if(chipsFaltan(f))return;if(!f.checkValidity()&&$('#datosMas').hidden&&[...$('#datosMas').querySelectorAll('input,select')].some(x=>!x.checkValidity())){$('#datosMas').hidden=false;$('#datosRes em').textContent='Listo'}if(!f.reportValidity())return;
@@ -3947,9 +3954,13 @@ function dosisSugerida(nom,cul){const k=normNom(nom),kc=normNom(cul);if(!k)retur
   acts.filter(a=>a.mod==='ensayo').forEach(a=>tratsEnsayo(a).forEach(t=>(t.productos||[]).forEach(p=>add(p,a.cultivo||'',a.fecha||''))));
   const L=Object.values(F);if(!L.length)return null;const cc=L.filter(o=>o.nc),B=(cc.length?cc:L).sort((a,b)=>(cc.length?b.nc-a.nc:b.n-a.n)||b.f.localeCompare(a.f))[0];
   return{...B,src:cc.length?'la que más usa en '+cul:'la que más usa'}}
+function dosisFila(inp){const fila=inp.closest('.prod'),cul=cultivoDeFila(inp),cp=CATP.find(p=>normNom(p.nom)===normNom(inp.value));
+  if(cp&&cul){const d=(cp.dosis||[]).find(x=>x.cant&&normNom(x.cultivo)===normNom(cul));if(d)return{cant:d.cant,u:d.u,para:d.para,src:'catálogo'}}
+  const tr=fila&&fila.closest('.trat'),apl=tr?(tr.querySelector('.t-apl')||{}).value||'':'',pa=fila?(fila.querySelector('.p-para')||{}).value||'':'';
+  return dosisDA(inp.value,pa,/drench|suelo|fertirr/i.test(apl))||dosisSugerida(inp.value,cul)}
 const ponOpt=(sel,v)=>{if(!sel||!v)return;if(![...sel.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=typeof etqPara==='function'&&/^para /.test(v)?etqPara(v):v;sel.appendChild(o)}sel.value=v};
 function ponerDosis(inp){const fila=inp.closest('.prod');if(!fila)return false;const c=fila.querySelector('.p-cant');if(!c||c.value.trim())return false;
-  const d=dosisSugerida(inp.value,cultivoDeFila(inp));if(!d)return false;c.value=String(d.cant).replace('.',',');ponOpt(fila.querySelector('.p-u'),d.u);ponOpt(fila.querySelector('.p-para'),d.para);
+  const d=dosisFila(inp);if(!d)return false;c.value=String(d.cant).replace('.',',');ponOpt(fila.querySelector('.p-u'),d.u);ponOpt(fila.querySelector('.p-para'),d.para);
   c.dispatchEvent(new Event('input',{bubbles:true}));toast(`Dosis puesta (${d.src}): ${String(d.cant).replace('.',',')} ${uTxt(d.cant,d.u)} ${d.para?etqPara(d.para):''}`);
   fila.classList.add('auto-d');setTimeout(()=>fila.classList.remove('auto-d'),1600);return true}
 elegirSug=function(inp,m){inp.value=m.nom;$('#sug').hidden=true;ponerDosis(inp);inp.dispatchEvent(new Event('input',{bubbles:true}));$('#sug').hidden=true;
@@ -4015,6 +4026,17 @@ function filaDosis(cont,d){d=d||{};const cul=[...new Set([...CULTIVOS.filter(c=>
    <select class="d-u no-chip">${CAT_U.map(u=>`<option${u===(d.u||'cc')?' selected':''}>${u}</option>`).join('')}</select>
    <select class="d-para no-chip">${CAT_P.map(p=>`<option value="${p}"${p===(d.para||'para 20 litros')?' selected':''}>${/^para /.test(p)?'en '+etqPara(p):p}</option>`).join('')}</select>
    <button type="button" class="xq" aria-label="Quitar dosis">×</button>`;r.querySelector('.xq').onclick=()=>r.remove();cont.appendChild(r);return r}
+/* v14.9 dosis por bomba (20 L) y tanque (200 L), foliar y al suelo */
+const DA_K=[['fb','Foliar','Bomba 20 L'],['ft','Foliar','Tanque 200 L'],['sb','Al suelo (drench)','Bomba 20 L'],['st','Al suelo (drench)','Tanque 200 L']];
+function bloqueDA(p){const A=(p&&p.dosisA)||{};const cel=k=>{const d=A[k]||{};return`<div class="da-c"><input class="num-dec" inputmode="decimal" id="da_${k}" placeholder="—" value="${esc(String(d.cant||'').replace('.',','))}"><select class="no-chip" id="da_${k}u">${CAT_U.map(u=>`<option${u===(d.u||(k[0]==='s'?'cc':'cc'))?' selected':''}>${u}</option>`).join('')}</select></div>`};
+  return`<h4 class="cp-h">Dosis por bomba y por tanque</h4><p class="nota" style="margin:0 0 6px">Se usan al pegar recetas y al elegir el producto. Si llena solo la bomba, el tanque se calcula (×10).</p>
+  <div class="da-g"><div></div><b>Bomba 20 L</b><b>Tanque 200 L</b><span>Foliar</span>${cel('fb')}${cel('ft')}<span>Al suelo</span>${cel('sb')}${cel('st')}</div>`}
+function leerDA(){const A={};DA_K.forEach(([k])=>{const i=$('#da_'+k);if(!i)return;const c=aNum(i.value);if(c)A[k]={cant:c,u:$('#da_'+k+'u').value}});
+  [['fb','ft'],['sb','st']].forEach(([b,t])=>{if(A[b]&&!A[t])A[t]={cant:+(A[b].cant*10).toFixed(2),u:A[b].u,calc:1};if(A[t]&&!A[b])A[b]={cant:+(A[t].cant/10).toFixed(3),u:A[t].u,calc:1}});return A}
+const tieneDA=A=>A&&Object.keys(A).length>0;
+function dosisDA(nom,para,suelo){const cp=CATP.find(p=>normNom(p.nom)===normNom(nom));const A=cp&&cp.dosisA;if(!tieneDA(A))return null;
+  const t=/200/.test(para||'')?'t':'b',k=(suelo?'s':'f')+t,k2=(suelo?'f':'s')+t,d=A[k]||A[k2];if(!d)return null;
+  return{cant:d.cant,u:d.u,para:t==='t'?'para 200 litros':'para 20 litros',src:(A[k]?'':'(sin dosis '+(suelo?'al suelo':'foliar')+') ')+'catálogo, '+(t==='t'?'tanque':'bomba')}}
 const leerDosis=cont=>[...cont.querySelectorAll('.cp-dr')].map(r=>({cultivo:r.querySelector('.d-cul').value,cant:aNum(r.querySelector('.d-cant').value),u:r.querySelector('.d-u').value,para:r.querySelector('.d-para').value})).filter(d=>d.cant);
 /* Ficha de un producto del catálogo AGROLEON: datos técnicos + alternativas ECUAQUIMICA + mis dosis */
 function verProducto(nom){const p=prodBase(nom);if(!p){const i=CATP.findIndex(x=>normNom(x.nom)===normNom(nom));return editarProducto(i,{nom})}
@@ -4030,6 +4052,7 @@ function verProducto(nom){const p=prodBase(nom);if(!p){const i=CATP.findIndex(x=
     ${!ecq&&altE.length?`<h4 class="cp-h e">Alternativa ECUAQUIMICA</h4><p class="nota" style="margin:0 0 6px">Ofrézcala primero en percha y en campo.</p><div class="cp-alts">${chips(altE)}</div>`:''}
     ${ecq&&altO.length?`<h4 class="cp-h">En percha, mismo ingrediente</h4><p class="nota" style="margin:0 0 6px">Productos de otras marcas con el mismo ingrediente activo.</p><div class="cp-alts">${chips(altO)}</div>`:''}
     ${!ecq&&!altE.length&&altO.length?`<h4 class="cp-h">Mismo ingrediente activo</h4><div class="cp-alts">${chips(altO)}</div>`:''}
+    ${bloqueDA(mio)}
     <h4 class="cp-h">Mis dosis por cultivo</h4><p class="nota" style="margin:0 0 4px">Se ponen solas en la receta al elegir este producto. Use la dosis de la etiqueta.</p>
     <div id="cpDos"></div><button type="button" class="btn sec2 peq" id="cpAddD" style="margin-top:8px">+ Agregar dosis</button>
     <label for="cpNota">Mis notas (intervalo, carencia, mezclas, precio)</label><textarea id="cpNota" placeholder="Opcional">${esc(mio.nota||'')}</textarea>
@@ -4040,8 +4063,8 @@ function verProducto(nom){const p=prodBase(nom);if(!p){const i=CATP.findIndex(x=
   $('#perfilC').querySelectorAll('.cp-alt').forEach(b=>b.onclick=()=>verProducto(b.dataset.n));
   const cerrar=()=>{$('#mCult').style.display='none'};$('#cpNo').onclick=cerrar;
   $('#cpOk').onclick=async()=>{const dosis=leerDosis(cont),nota=$('#cpNota').value.trim(),i=CATP.findIndex(x=>normNom(x.nom)===normNom(p.n));
-    const n={...(i>=0?CATP[i]:{id:Date.now()}),nom:p.n,marca:p.m,dosis,nota};if(i>=0)CATP[i]=n;else CATP.push(n);
-    if(!dosis.length&&!nota&&i>=0)CATP.splice(CATP.indexOf(n),1);await guardarCat();cerrar();toast('Guardado ✔');if(secAct==='catSec')pintarCatalogo()};
+    const n={...(i>=0?CATP[i]:{id:Date.now()}),nom:p.n,marca:p.m,dosis,nota,dosisA:leerDA()};if(i>=0)CATP[i]=n;else CATP.push(n);
+    if(!dosis.length&&!nota&&!tieneDA(n.dosisA)&&i>=0)CATP.splice(CATP.indexOf(n),1);await guardarCat();cerrar();toast('Guardado ✔');if(secAct==='catSec')pintarCatalogo()};
   $('#cpWa').onclick=()=>{const t=[`*${p.n}* (${p.m})`,p.g||'',`${p.k?'Composición':'Ingrediente activo'}: ${p.ia||''}`,`Formulación: ${p.f||''}`,`Uso: ${p.u||''}`,p.t?`Toxicología: ${p.t}`:'',`Presentaciones: ${p.p||''}`,
       ...leerDosis(cont).map(d=>`Dosis ${d.cultivo||'general'}: ${txtDosis(d)}`),'',`Disponible en AGROLEON · ${firmaNom()}, ${PERFIL.empresa||''}`].filter(x=>x!=='');compartirTexto(t.join('\n'))};
   $('#mCult').style.display='block';$('#mCult').scrollTop=0}
@@ -4053,7 +4076,7 @@ function editarProducto(i,seed){const p=i>=0?CATP[i]:{nom:'',cat:'',marca:'',ing
     <label>Tipo</label><div class="cs" id="cpCat">${CAT_T.map(t=>`<button type="button" data-v="${t}" class="${t===cat?'on':''}">${t}</button>`).join('')}</div>
     <label for="cpIng">Ingrediente activo / composición</label><input id="cpIng" value="${esc(p.ing||'')}" placeholder="Opcional">
     <label for="cpUso">Para qué sirve</label><textarea id="cpUso" placeholder="Plagas, enfermedades o deficiencias que controla">${esc(p.uso||'')}</textarea>
-    <label>Dosis por cultivo</label><div id="cpDos"></div><button type="button" class="btn sec2 peq" id="cpAddD" style="margin-top:8px">+ Agregar dosis</button>
+    ${bloqueDA(p)}<label>Dosis por cultivo</label><div id="cpDos"></div><button type="button" class="btn sec2 peq" id="cpAddD" style="margin-top:8px">+ Agregar dosis</button>
     <p class="nota">Se pone sola en la receta al elegir este producto. Use la dosis de la etiqueta registrada.</p>
     <label for="cpNota">Notas (intervalo, carencia, mezclas)</label><textarea id="cpNota" placeholder="Opcional">${esc(p.nota||'')}</textarea>
     <div class="acciones noprint" style="margin-top:16px"><button type="button" class="btn" id="cpOk">Guardar</button><button type="button" class="btn sec2" id="cpNo">Cerrar</button></div>
@@ -4064,7 +4087,7 @@ function editarProducto(i,seed){const p=i>=0?CATP[i]:{nom:'',cat:'',marca:'',ing
   $('#cpOk').onclick=async()=>{const nom=$('#cpNom').value.trim();if(!nom){$('#cpNom').focus();return toast('Escriba el nombre del producto')}
     if(prodBase(nom)){cerrar();return verProducto(nom)}
     if(CATP.some((x,j)=>j!==i&&normNom(x.nom)===normNom(nom)))return toast('Ya existe una ficha con ese nombre');
-    const n={id:p.id||Date.now(),nom,marca:$('#cpMar').value.trim(),cat,ing:$('#cpIng').value.trim(),uso:$('#cpUso').value.trim(),nota:$('#cpNota').value.trim(),dosis:leerDosis(cont)};
+    const n={id:p.id||Date.now(),nom,marca:$('#cpMar').value.trim(),cat,ing:$('#cpIng').value.trim(),uso:$('#cpUso').value.trim(),nota:$('#cpNota').value.trim(),dosis:leerDosis(cont),dosisA:leerDA()};
     if(i>=0)CATP[i]=n;else CATP.push(n);await guardarCat();cerrar();toast('Ficha guardada ✔');pintarCatalogo()};
   if(i>=0)$('#cpDel').onclick=()=>dialogo('¿Eliminar ficha?',p.nom,[['Cancelar'],['Eliminar',async()=>{CATP.splice(i,1);await guardarCat();cerrar();pintarCatalogo();toast('Ficha eliminada')}]]);
   $('#mCult').style.display='block';$('#mCult').scrollTop=0}
@@ -4650,34 +4673,52 @@ if($('#inFotoNov'))$('#inFotoNov').onchange=async e=>{for(const f of e.target.fi
 /* v13.9 quitar novedad */
 if($('#novQuitar'))$('#novQuitar').onclick=()=>{$('#noved').value='';$('#novedO').value='';fotosNovTmp=[];$('#novedV').querySelectorAll('input').forEach(c=>c.checked=false);pintarFotosNov();$('#novBox').hidden=true;$('#novAbrir').hidden=false;programarBorradorV()};
 
-/* v14.6 Pegar receta: convierte el texto de una receta (copiado de la foto) en un tratamiento */
-function leerReceta(txt){const R={productos:[],frecuencia:'',numAplic:'',obs:[]};
-  const UN=u=>{u=u.toLowerCase().replace(/\.$/,'');if(/^(ml|cc|cm3)$/.test(u))return'cc';if(/^(g|gr|grs|gramos?)$/.test(u))return'g';if(/^(kg|kilos?)$/.test(u))return'kg';if(/^(l|lt|lts|litros?)$/.test(u))return'L';if(/^(cucharadas?|cdas?)$/.test(u))return'cucharadas';if(/^(qq|quintal(es)?)$/.test(u))return'qq';return u};
-  txt.split(/\n|;/).map(l=>l.replace(/^[\s•*\-–·]+/,'').replace(/^\d+[.)]\s+/,'').trim()).filter(Boolean).forEach(l0=>{let l=' '+l0+' ';
+/* v14.6/14.9 Pegar receta: convierte el texto de una receta (copiado de la foto) en tratamientos */
+function catDe(nom){const k=normNom(nom),a=AGL.find(p=>normNom(p.n)===k);if(a)return a.c||'';const c=CATP.find(p=>normNom(p.nom)===k);return c?c.cat||'':''}
+function esFertSuelo(nom,u){const c=catDe(nom);if(c)return/granulado|enmienda/i.test(c);
+  return /^(sacos|qq)$/.test(u||'')||/\b(urea|muriato|sulfato de (potasio|amonio|magnesio)|dap|nitrato de (amonio|calcio|potasio)|cal agr|dolomita|kieserita|abono|guano|gallinaza|compost|bocashi)\b|\b\d{1,2}-\d{1,2}-\d{1,2}\b/i.test(nom)}
+function leerReceta(txt,env){const R={productos:[],frecuencia:'',numAplic:'',obs:[]},paraD=env==='t'?'para 200 litros':'para 20 litros';
+  const UN=u=>{u=u.toLowerCase().replace(/[.\s]/g,'');if(/^(ml|cc|cm3|cm³)$/.test(u))return'cc';if(/^(g|gr|grs|gramos?)$/.test(u))return'g';if(/^(kg|kgs|kilos?|kilogramos?)$/.test(u))return'kg';if(/^(l|lt|lts|litros?)$/.test(u))return'L';if(/^(cucharadas?|cdas?)$/.test(u))return'cucharadas';if(/^(qq|quintal(es)?)$/.test(u))return'qq';if(/^(sacos?|bultos?)$/.test(u))return'sacos';return u};
+  const NUM=x=>{x=String(x).trim();if(x==='½')return .5;if(x==='¼')return .25;const f=x.match(/^(\d+)\/(\d+)$/);if(f)return +f[1]/+f[2];return +x.replace(',','.')};
+  const NL='(?![a-záéíóúñ])';
+  txt.split(/\n|;/).map(l=>l.replace(/^[\s•*\-–·>]+/,'').replace(/^\d+\s*[.)-]\s+/,'').trim()).filter(Boolean).forEach(l0=>{let l=(' '+l0+' ').replace(/(\d+)\s*\/\s*([2348])(?=\s*(?:l|lt|lts|litros?|kg|kilos?|g|gr|grs|cc|ml|qq|sacos?)(?![a-záéíóúñ]))/ig,(m,x,y)=>String(+x/+y));
+    if(/^receta\b|^dr\.?\s|^ing\.?\s|^fecha\b|^cliente\b|^productor\b/i.test(l0)&&!/\d+\s*(cc|ml|gr?|kg|l)\b/i.test(l0))return;
     const fr=l.match(/cada\s+(\d+\s*(d[ií]as?|semanas?|meses?)|semana|mes|d[ií]a)/i);if(fr){R.frecuencia=fr[0].trim().toLowerCase().replace(/dias?\b/,m=>m.replace('i','í'));l=l.replace(fr[0],' ')}
-    const na=l.match(/(\d+)\s*(aplicaciones|aplicación|aplicacion|aplic\.?|veces)/i);if(na){R.numAplic=na[1];l=l.replace(na[0],' ')}
-    let para='',fac=1;const pm=l.match(/(?:\/|\bpor\b|\bx\b|\ben\b|\bpara\b)\s*(?:una?\s+|cada\s+)?(bomba|mochila|tanque|caneca|tambor|hect[aá]reas?|ha|plantas?|mata|(\d+(?:[.,]\d+)?)\s*(?:l|lt|lts|litros?)\b)/i);
+    const na=l.match(/(\d+)\s*(aplicaciones|aplicaci[oó]n|aplic\.?|veces)/i);if(na){R.numAplic=na[1];l=l.replace(na[0],' ')}
+    let para='',fac=1;const pm=l.match(new RegExp('(?:\\/|\\bpor\\b|\\bx\\b|\\ben\\b|\\bpara\\b)\\s*(?:una?\\s+|cada\\s+)?(bomba|mochila|tanque|caneca|tambor|hect[aá]reas?|has?'+NL+'|plantas?|matas?|(\\d+(?:[.,]\\d+)?)\\s*(?:l|lt|lts|litros?)'+NL+')','i'));
     if(pm){const w=pm[1].toLowerCase();if(/bomba|mochila/.test(w))para='para 20 litros';else if(/tanque|caneca|tambor/.test(w))para='para 200 litros';else if(/^h/.test(w))para='por hectárea';else if(/planta|mata/.test(w))para='por planta';
-      else{const n=+String(pm[2]).replace(',','.');if(n===1||n===20||n===200)para=n===1?'para 1 litro':'para '+n+' litros';else if(n>0){para='para 20 litros';fac=20/n}}l=l.replace(pm[0],' ')}
-    const dm=l.match(/(\d+(?:[.,]\d+)?)\s*(cc|ml|cm3|grs?|gramos?|g|kg|kilos?|lts?|litros?|l|cucharadas?|cdas?|qq|quintal(?:es)?)\b\.?/i);
-    let nom=l;if(dm)nom=nom.replace(dm[0],' ');nom=nom.replace(/\b(aplicar|dosis|usar|mezclar|con|de)\b\s*$/i,' ').replace(/^\s*(aplicar|usar|mezclar)\b/i,' ').replace(/[:=\-–,]+/g,' ').replace(/\s+/g,' ').trim();
-    const c=nom.length>=3?buscarProd(nom,1)[0]:null,ok=c&&(normNom(c.nom)===normNom(nom)||c.s>=2);
-    if(!dm&&!ok){if(/^receta\b/i.test(l0))return;if(fr||na){if(nom.length>3)R.obs.push(l0)}else R.obs.push(l0);return}
-    let cant=dm?+dm[1].replace(',','.')*fac:'';if(cant!=='')cant=Math.round(cant*100)/100;
-    R.productos.push({nom:ok?c.nom:nom.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/ (De|Del|La|El|Y|En|Con) /g,m=>m.toLowerCase()),cant:cant===''?'':String(cant),u:dm?UN(dm[2]):'',para:para||(dm&&/^(qq)$/.test(UN(dm[2]))?'en total':'para 20 litros'),dudoso:!ok})});
+      else{const n=NUM(pm[2]);if(n===1||n===20||n===200)para=n===1?'para 1 litro':'para '+n+' litros';else if(n>0){para=paraD;fac=(env==='t'?200:20)/n}}l=l.replace(pm[0],' ')}
+    const dm=l.match(new RegExp('(\\d+\\/\\d+|\\d+(?:[.,]\\d+)?|½|¼)\\s*(c\\.\\s?c\\.?|cc|cm3|cm³|ml|grs?\\.?|gramos?|g\\.?|kgs?\\.?|kilogramos?|kilos?|lts?\\.?|litros?|l\\.?|cucharadas?|cdas?\\.?|qq|quintal(?:es)?|sacos?|bultos?)'+NL,'i'));
+    let nom=l;if(dm)nom=nom.replace(dm[0],' ');nom=nom.replace(/(\d)-(\d)/g,'$1~$2').replace(/\b(dosis|aplicar|usar|mezclar|agregar)\b/ig,' ').replace(/[:=\-–,.]+/g,' ').replace(/~/g,'-').replace(/\b(con|de|del|y)\s*$/i,' ').replace(/\s+/g,' ').trim();
+    let c=nom.length>=3?buscarProd(nom,1)[0]:null,ok=c&&(normNom(c.nom)===normNom(nom)||c.s>=2);
+    {const k=nom.match(/\b\d{1,2}-\d{1,2}-\d{1,2}\b/);if(!ok&&k){const g=AGL.find(p=>p.n.includes(k[0]));if(g){c={nom:g.n};ok=true}}}
+    if(!dm&&!ok){if(fr||na){if(nom.length>3)R.obs.push(l0)}else R.obs.push(l0);return}
+    const u=dm?UN(dm[2]):'';let cant=dm?NUM(dm[1])*fac:'';if(cant!=='')cant=Math.round(cant*100)/100;
+    const nm=ok?c.nom:nom.toLowerCase().replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase()).replace(/ (De|Del|La|El|Y|En|Con) /g,m=>m.toLowerCase());
+    const fert=esFertSuelo(nm,u);
+    let P={nom:nm,cant:cant===''?'':String(cant),u,para:fert?'en total':(para||paraD),dudoso:!ok,fert,auto:''};
+    if(fert&&!P.u)P.u='sacos';
+    if(!fert&&!P.cant){const d=dosisDA(nm,P.para,false);if(d){P.cant=String(d.cant);P.u=d.u;P.para=d.para;P.auto=1}}
+    if(!fert&&!P.u)P.u='cc';R.productos.push(P)});
   return R}
-function pegarReceta(cont){$('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Pegar receta</h2><div style="font-size:13px">Texto copiado de la foto de la receta</div></div></div>
-   <div class="cuerpo"><p class="nota" style="margin-top:0">Abra la foto de la receta, mantenga el dedo sobre el texto, toque <b>Copiar</b> y péguelo aquí. Un producto por línea. Ejemplo:<br><i>Cuprofix 50 g por bomba<br>Engeo 10 cc / 20 L<br>Aplicar cada 8 días, 3 aplicaciones</i></p>
+function pegarReceta(cont){let env='b';$('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Pegar receta</h2><div style="font-size:13px">Texto copiado de la foto de la receta</div></div></div>
+   <div class="cuerpo"><label>¿La receta es para?</label><div class="cs" id="prEnv"><button type="button" data-v="b" class="on">Bomba (20 L)</button><button type="button" data-v="t">Tanque (200 L)</button></div>
+    <p class="nota">Abra la foto de la receta, mantenga el dedo sobre el texto, toque <b>Copiar</b> y péguelo aquí. Sirve en mayúsculas o minúsculas, un producto por línea. Ejemplo:<br><i>CUPROFIX 50 GR<br>ENGEO 10 CC<br>UREA 2 SACOS<br>APLICAR CADA 8 DÍAS</i></p>
     <textarea id="prTxt" rows="9" placeholder="Pegue aquí el texto de la receta"></textarea>
+    <p class="nota">Los fertilizantes de suelo (urea, muriato, 10-30-10, cal…) van solos a un tratamiento <b>Al suelo</b>; solo complete cuántos sacos si la receta no lo dice.</p>
     <div class="acciones noprint" style="margin-top:12px"><button type="button" class="btn" id="prGo">Leer receta</button><button type="button" class="btn sec2" id="prNo">Cancelar</button></div></div>`;
+  $('#prEnv').onclick=e=>{const b=e.target.closest('button');if(!b)return;env=b.dataset.v;$('#prEnv').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
   $('#prNo').onclick=()=>{$('#mCult').style.display='none'};
-  $('#prGo').onclick=()=>{const R=leerReceta($('#prTxt').value);if(!R.productos.length)return toast('No encontré productos con dosis. Revise el texto.');
-    const d=addTrat(cont,{productos:R.productos.map(p=>({nom:p.nom,cant:p.cant,u:p.u||'cc',para:p.para})),numAplic:R.numAplic,frecuencia:R.frecuencia,obs:R.obs.join('. ')});
+  $('#prGo').onclick=()=>{const R=leerReceta($('#prTxt').value,env);if(!R.productos.length)return toast('No encontré productos. Revise el texto.');
+    const FO=R.productos.filter(p=>!p.fert),FE=R.productos.filter(p=>p.fert),mp=p=>({nom:p.nom,cant:p.cant,u:p.u,para:p.para});let d1=null;
+    if(FO.length)d1=addTrat(cont,{productos:FO.map(mp),aplicacion:'Foliar',numAplic:R.numAplic,frecuencia:R.frecuencia,obs:R.obs.join('. ')});
+    if(FE.length){const d2=addTrat(cont,{problemas:['Fertilización'],objetivos:{},aplicacion:'Al suelo',productos:FE.map(mp),numAplic:FO.length?'':R.numAplic,frecuencia:FO.length?'':R.frecuencia,obs:FO.length?'':R.obs.join('. ')});
+      try{const ap=d2.querySelector('.t-apl');if(ap)ap.value='Al suelo';d2.querySelectorAll('.prod').forEach((f,i)=>{const p=FE[i];ajustarProd(f,'fer',{u:p.u,para:'en total'});if(p.cant)f.querySelector('.p-cant').value=String(p.cant).replace('.',',')})}catch(e){}d1=d1||d2}
     $('#mCult').style.display='none';try{programarBorradorV()}catch(e){}
-    setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),150);
-    const n=R.productos.length,du=R.productos.filter(p=>p.dudoso).map(p=>p.nom);
-    if(du.length)dialogo('Receta leída',`${n} producto${n>1?'s':''} agregado${n>1?'s':''}. No están en el catálogo, revíselos: ${du.join(', ')}. Marque también el problema que controla.`,[['Entendido']]);
-    else toast(`${n} producto${n>1?'s':''} agregado${n>1?'s':''} · marque el problema que controla`)};
+    setTimeout(()=>d1&&d1.scrollIntoView({behavior:'smooth',block:'start'}),150);
+    const n=R.productos.length,du=R.productos.filter(p=>p.dudoso).map(p=>p.nom),sinC=R.productos.filter(p=>!p.cant).map(p=>p.nom),au=R.productos.filter(p=>p.auto).length;
+    const msg=[`${n} producto${n>1?'s':''} agregado${n>1?'s':''}${FE.length?` (${FE.length} al suelo)`:''}.`,au?`${au} con la dosis de su catálogo (${env==='t'?'tanque':'bomba'}).`:'',sinC.length?`Falta la cantidad de: ${sinC.join(', ')}.`:'',du.length?`No están en el catálogo, revíselos: ${du.join(', ')}.`:'',FO.length?'Marque el problema que controla.':''].filter(Boolean).join(' ');
+    if(du.length||sinC.length)dialogo('Receta leída',msg,[['Entendido']]);else toast(msg)};
   $('#mCult').style.display='block';$('#mCult').scrollTop=0;setTimeout(()=>{try{$('#prTxt').focus()}catch(e){}},300)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rx-pg');if(!b)return;const c=b.closest('.cult');if(c)pegarReceta(c.querySelector('.c-trats'))});
 
@@ -4685,6 +4726,97 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function recortar43(src){return new Promise(ok=>{const im=new Image();im.onload=()=>{try{const W=640,H=480,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   const r=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*r,h=im.naturalHeight*r;g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(im,(W-w)/2,(H-h)/2,w,h);ok(c.toDataURL('image/jpeg',0.85))}catch(e){ok(src)}};im.onerror=()=>ok(src);im.src=src})}
 {const i0=informe;informe=function(){const r=i0.apply(this,arguments);document.querySelectorAll('#informe .ib-evid img').forEach(async im=>{if(im.dataset.r)return;im.dataset.r=1;im.src=await recortar43(im.src)});return r}}
+
+/* ===== v15.0 Flujo de receta ===== */
+const icoCulSvg=c=>{const k=typeof claveCul==='function'?claveCul(c):'';const g=(typeof ICO_CUL!=='undefined'&&(ICO_CUL[k]||ICO_CUL.otro))||'<circle cx="12" cy="12" r="7" fill="#4F8A2B"/>';return`<svg viewBox="0 0 24 24" aria-hidden="true">${g}</svg>`};
+function txtAddCult(){const n=document.querySelectorAll('#cultivos .cult').length,t=$('#addCultT');if(t)t.textContent=n?'Agregar otro cultivo de la finca':'Seleccionar cultivo';const b=$('#addCult');if(b)b.classList.toggle('sec2',!!n)}
+function elegirCultivo(){const usados=[...document.querySelectorAll('#cultivos .c-cul')].map(s=>s.value);
+  $('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Seleccionar cultivo</h2><div style="font-size:13px">Toque el cultivo que va a registrar</div></div></div>
+   <div class="cuerpo"><div class="cul-g">${CULTIVOS.map(c=>`<button type="button" class="cul-b${usados.includes(c)?' us':''}" data-c="${esc(c)}">${icoCulSvg(c)}<span>${esc(c)}</span>${usados.includes(c)?'<small>ya agregado</small>':''}</button>`).join('')}</div>
+   <div class="acciones noprint" style="margin-top:14px"><button type="button" class="btn sec2" id="culNo">Cancelar</button></div></div>`;
+  $('#culNo').onclick=()=>{$('#mCult').style.display='none'};
+  $('#perfilC').querySelectorAll('.cul-b').forEach(b=>b.onclick=()=>{$('#mCult').style.display='none';const d=addCultivo({cultivo:b.dataset.c});renumerar();txtAddCult();try{programarBorradorV()}catch(e){}
+    setTimeout(()=>{d.scrollIntoView({behavior:'smooth',block:'start'});const o=d.querySelector(b.dataset.c==='Otro'?'.c-otro':'.c-area');if(o)try{o.focus({preventScroll:true})}catch(e){}},120)});
+  $('#mCult').style.display='block';$('#mCult').scrollTop=0}
+if($('#addCult'))$('#addCult').onclick=elegirCultivo;
+{const mo=new MutationObserver(txtAddCult);if($('#cultivos'))mo.observe($('#cultivos'),{childList:true});txtAddCult()}
+{const bG=$('#btnGuardar'),g0=bG&&bG.onclick;if(bG&&g0)bG.onclick=function(e){if(secAct!=='mod'&&!document.querySelector('#cultivos .cult')&&$('#cultivos')&&$('#cultivos').offsetParent!==null){toast('Seleccione el cultivo de la visita');elegirCultivo();return}return g0.call(this,e)}}
+
+/* Fumigación en bomba (20 L) o tanque (200 L) dentro de cada tratamiento */
+const ENVP={b:'para 20 litros',t:'para 200 litros'};
+function envDe(d){return d.dataset.env||'b'}
+function aplicarEnv(d,v,cambiar){d.dataset.env=v;d.querySelectorAll('.t-envc button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(!cambiar)return;
+  const suelo=/drench|suelo|fertirr/i.test((d.querySelector('.t-apl')||{}).value||''),np=ENVP[v];let n=0;
+  d.querySelectorAll('.prod').forEach(f=>{const sp=f.querySelector('.p-para'),c=f.querySelector('.p-cant'),u=f.querySelector('.p-u'),nom=(f.querySelector('.p-nom')||{}).value||'';if(!sp)return;const old=sp.value;
+    if(!/^para (20|200) litros$/.test(old)&&c.value.trim())return;ponOpt(sp,np);
+    const dA=nom.trim()?dosisDA(nom,np,suelo):null;
+    if(dA){c.value=String(dA.cant).replace('.',',');ponOpt(u,dA.u);n++}
+    else if(c.value.trim()&&old!==np&&/^para (20|200) litros$/.test(old)){const x=aNum(c.value);if(x){const y=v==='t'?x*10:x/10;c.value=String(+y.toFixed(3)).replace('.',',')}}
+    c.dispatchEvent(new Event('input',{bubbles:true}))});
+  if(n)toast(`${n} dosis del catálogo para ${v==='t'?'tanque (200 L)':'bomba (20 L)'}`)}
+{const a0=addTrat;addTrat=function(cont,t){t=t||{};const d=a0(cont,t);try{
+  const ps=(t.productos||[]).map(p=>p.para||''),env=t.env||(ps.some(x=>/200/.test(x))&&!ps.some(x=>/para 20 litros/.test(x))?'t':'b');
+  const e=document.createElement('div');e.className='t-env';e.innerHTML=`<span>Fumigación en</span><div class="cs t-envc"><button type="button" data-v="b">20 L (Bomba)</button><button type="button" data-v="t">200 L (Tanque)</button></div>`;
+  const ref=d.querySelector('.t-probs');d.insertBefore(e,ref);aplicarEnv(d,env,false);
+  e.querySelectorAll('button').forEach(b=>b.onclick=()=>aplicarEnv(d,b.dataset.v,true))}catch(x){console.error(x)}return d}}
+{const p0=addProd;addProd=function(cont,p){p=p||{};const tr=cont&&cont.closest&&cont.closest('.trat');
+  if(tr&&!p.para)p={...p,para:ENVP[envDe(tr)]};
+  if(p.nom&&(p.cant==null||p.cant==='')&&!p.dosis){const suelo=tr&&/drench|suelo|fertirr/i.test((tr.querySelector('.t-apl')||{}).value||'');const dA=dosisDA(p.nom,p.para||ENVP[tr?envDe(tr):'b'],suelo);if(dA)p={...p,cant:dA.cant,u:dA.u,para:dA.para}}
+  return p0(cont,p)}}
+
+/* Herramientas de receta dentro del cultivo */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rx-foto');if(!b)return;const i=$('#inFotoRec');if(i)i.click()});
+{const pf=pintarFotosRec;pintarFotosRec=function(){const r=pf.apply(this,arguments);try{const fs=document.querySelector('.fs-rec');if(fs){fs.hidden=!fotosRecTmp.length;const R=$('#recBox');if(R)R.hidden=!fotosRecTmp.length;const A=$('#recAbrir');if(A)A.hidden=true}}catch(x){}return r}}
+try{pintarFotosRec()}catch(e){}
+
+/* Plantillas de recetas en el catálogo */
+const DL_PROD=()=>{let dl=$('#dlProdAll');if(!dl){dl=document.createElement('datalist');dl.id='dlProdAll';document.body.appendChild(dl)}dl.innerHTML=[...new Set([...AGL.map(p=>p.n),...CATP.map(p=>p.nom)])].map(n=>`<option value="${esc(n)}">`).join('');return'dlProdAll'};
+async function verPlantillas(){const L=await plantillas();
+  $('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Plantillas de recetas</h2><div style="font-size:13px">Recetas listas por cultivo · se cargan con un toque en la visita</div></div></div>
+   <div class="cuerpo"><button type="button" class="btn full" id="plNueva">+ Nueva plantilla</button>
+   ${L.length?`<div class="mas-l" style="margin-top:12px">${L.slice().sort((a,b)=>(a.cultivo||'').localeCompare(b.cultivo||'')||a.nombre.localeCompare(b.nombre)).map(p=>`<button type="button" class="mas-i pl-ed" data-id="${p.id}" style="grid-template-columns:34px 1fr 18px">${icoCulSvg(p.cultivo||'')}<span><b>${esc(p.nombre)}</b><small>${esc(p.cultivo||'Cualquier cultivo')} · ${p.env==='t'?'Tanque 200 L':'Bomba 20 L'} · ${esc((p.tratamientos||[]).flatMap(t=>(t.productos||[]).map(x=>x.nom)).filter(Boolean).slice(0,4).join(', '))}</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')}</div>`:'<p class="nota" style="margin-top:12px">Aún no tiene plantillas. Cree una por cada manejo que repite (ej.: Cacao – monilia, Pitahaya – inducción floral).</p>'}
+   <div class="acciones noprint" style="margin-top:14px"><button type="button" class="btn sec2" id="plCerrar">Cerrar</button></div></div>`;
+  $('#plCerrar').onclick=()=>{$('#mCult').style.display='none'};$('#plNueva').onclick=()=>editarPlantilla(null);
+  $('#perfilC').querySelectorAll('.pl-ed').forEach(b=>b.onclick=()=>editarPlantilla(L.find(x=>String(x.id)===b.dataset.id)));
+  $('#mCult').style.display='block';$('#mCult').scrollTop=0}
+function editarPlantilla(p0){const P=p0?JSON.parse(JSON.stringify(p0)):{id:Date.now(),nombre:'',cultivo:'',env:'b',tratamientos:[{problemas:[],aplicacion:'Foliar',productos:[{}]}]};const dl=DL_PROD();
+  const filaP=(x,j)=>`<div class="pe-p" data-j="${j}"><input class="pe-nom" list="${dl}" placeholder="Producto" value="${esc(x.nom||'')}"><input class="pe-cant num-dec" inputmode="decimal" placeholder="Dosis" value="${esc(String(x.cant||'').replace('.',','))}"><select class="pe-u no-chip">${CAT_U.concat(['sacos']).map(u=>`<option${u===(x.u||'cc')?' selected':''}>${u}</option>`).join('')}</select><button type="button" class="xq pe-xp" aria-label="Quitar producto">×</button></div>`;
+  const bloque=(t,i)=>`<div class="pe-t" data-i="${i}"><div class="pe-h"><b>Tratamiento ${i+1}</b>${P.tratamientos.length>1?`<button type="button" class="pe-xt">Quitar</button>`:''}</div>
+    <label>Controla</label><div class="cs pe-pr">${PROBS.map(x=>`<button type="button" data-v="${esc(x)}" class="${(t.problemas||[]).includes(x)?'on':''}">${esc(x)}</button>`).join('')}</div>
+    <div class="fila"><div><label>Aplicación</label><select class="pe-apl no-chip">${APLIC.map(a=>`<option${a===(t.aplicacion||'Foliar')?' selected':''}>${a}</option>`).join('')}</select></div><div><label>Objetivo</label><input class="pe-obj" value="${esc(t.objetivo||Object.values(t.objetivos||{})[0]||'')}" placeholder="Ej.: control de monilia"></div></div>
+    <label>Productos <small class="nota">(dosis por ${P.env==='t'?'tanque 200 L':'bomba 20 L'}; vacía = la del catálogo)</small></label><div class="pe-ps">${(t.productos&&t.productos.length?t.productos:[{}]).map(filaP).join('')}</div>
+    <button type="button" class="lnk-limpiar pe-ap" style="text-align:left;margin:4px 0;color:var(--acc)">+ Agregar producto</button>
+    <div class="fila"><div><label>N.º aplicaciones</label><input class="pe-num" inputmode="numeric" value="${esc(t.numAplic||'')}"></div><div><label>Frecuencia</label><input class="pe-fre" value="${esc(t.frecuencia||'')}" placeholder="cada 8 días"></div></div>
+    <label>Observación</label><input class="pe-obs" value="${esc(t.obs||'')}" placeholder="Ej.: agregar adherente"></div>`;
+  const leer=()=>{P.nombre=$('#peNom').value.trim();P.tratamientos=[...document.querySelectorAll('#peTs .pe-t')].map(b=>{const pr=[...b.querySelectorAll('.pe-pr .on')].map(x=>x.dataset.v),ob=b.querySelector('.pe-obj').value.trim(),fe=/fertiliz|suelo|drench/i.test(b.querySelector('.pe-apl').value)&&!/drench/i.test(b.querySelector('.pe-apl').value);
+    return{problemas:pr,objetivos:ob?{[pr[0]||'']:ob}:{},problema:pr.join(' + '),objetivo:ob,aplicacion:b.querySelector('.pe-apl').value,numAplic:b.querySelector('.pe-num').value.trim(),frecuencia:b.querySelector('.pe-fre').value.trim(),obs:b.querySelector('.pe-obs').value.trim(),
+      productos:[...b.querySelectorAll('.pe-p')].map(r=>{const nom=r.querySelector('.pe-nom').value.trim(),c=aNum(r.querySelector('.pe-cant').value),u=r.querySelector('.pe-u').value,fer=/^(sacos|qq)$/.test(u)||pr.length&&pr.every(x=>x==='Fertilización');
+        return nom?{nom,cant:c?String(c):'',u,dosis:c?c+' '+u:'',para:fer?'en total':ENVP[P.env]}:null}).filter(Boolean)}})};
+  const pintar=()=>{$('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>${p0?'Editar plantilla':'Nueva plantilla'}</h2><div style="font-size:13px">Receta lista para cargar en la visita</div></div></div>
+   <div class="cuerpo"><label for="peNom">Nombre de la plantilla *</label><input id="peNom" value="${esc(P.nombre)}" placeholder="Ej.: Cacao – monilia">
+    <label>Cultivo</label><div class="cs" id="peCul">${CULTIVOS.filter(c=>c!=='Otro').map(c=>`<button type="button" data-v="${esc(c)}" class="${c===P.cultivo?'on':''}">${esc(c)}</button>`).join('')}</div>
+    <label>Fumigación en</label><div class="cs" id="peEnv"><button type="button" data-v="b" class="${P.env!=='t'?'on':''}">20 L (Bomba)</button><button type="button" data-v="t" class="${P.env==='t'?'on':''}">200 L (Tanque)</button></div>
+    <div id="peTs">${P.tratamientos.map(bloque).join('')}</div>
+    <button type="button" class="btn sec2 full" id="peAddT" style="margin-top:10px">+ Agregar tratamiento</button>
+    <div class="acciones noprint" style="margin-top:16px"><button type="button" class="btn" id="peOk">Guardar plantilla</button><button type="button" class="btn sec2" id="peNo">Volver</button></div>
+    ${p0?'<button type="button" class="lnk-limpiar" id="peDel" style="color:var(--rojo)">Eliminar plantilla</button>':''}</div>`;
+    $('#peCul').onclick=e=>{const b=e.target.closest('button');if(!b)return;P.cultivo=P.cultivo===b.dataset.v?'':b.dataset.v;$('#peCul').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===P.cultivo))};
+    $('#peEnv').onclick=e=>{const b=e.target.closest('button');if(!b)return;leer();P.env=b.dataset.v;pintar()};
+    document.querySelectorAll('#peTs .pe-t').forEach(b=>{const i=+b.dataset.i;
+      b.querySelector('.pe-pr').onclick=e=>{const x=e.target.closest('button');if(x)x.classList.toggle('on')};
+      b.querySelector('.pe-ap').onclick=()=>{leer();P.tratamientos[i].productos.push({});pintar()};
+      const xt=b.querySelector('.pe-xt');if(xt)xt.onclick=()=>{leer();P.tratamientos.splice(i,1);pintar()};
+      b.querySelectorAll('.pe-xp').forEach(x=>x.onclick=()=>{leer();const j=+x.closest('.pe-p').dataset.j;P.tratamientos[i].productos.splice(j,1);if(!P.tratamientos[i].productos.length)P.tratamientos[i].productos=[{}];pintar()});
+      b.querySelectorAll('.pe-nom').forEach(n=>n.onchange=()=>{const r=n.closest('.pe-p'),c=r.querySelector('.pe-cant');if(c.value.trim())return;const d=dosisDA(n.value,ENVP[P.env],/drench|suelo/i.test(b.querySelector('.pe-apl').value));if(d){c.value=String(d.cant).replace('.',',');ponOpt(r.querySelector('.pe-u'),d.u);toast('Dosis del catálogo puesta')}})});
+    $('#peAddT').onclick=()=>{leer();P.tratamientos.push({problemas:[],aplicacion:'Foliar',productos:[{}]});pintar()};
+    $('#peNo').onclick=verPlantillas;
+    $('#peOk').onclick=async()=>{leer();if(!P.nombre){$('#peNom').focus();return toast('Escriba el nombre de la plantilla')}
+      P.tratamientos=P.tratamientos.filter(t=>t.productos.length);if(!P.tratamientos.length)return toast('Agregue al menos un producto');
+      P.tratamientos.forEach(t=>t.env=P.env);const L=await plantillas(),i=L.findIndex(x=>x.id===P.id);if(i>=0)L[i]=P;else L.push(P);await guardarPlantillas(L);toast('Plantilla guardada ✔');verPlantillas()};
+    if(p0)$('#peDel').onclick=()=>dialogo('¿Eliminar plantilla?',P.nombre,[['Cancelar'],['Eliminar',async()=>{const L=await plantillas();await guardarPlantillas(L.filter(x=>x.id!==P.id));toast('Plantilla eliminada');verPlantillas()}]]);
+    $('#mCult').scrollTop=0};
+  pintar();$('#mCult').style.display='block'}
+if($('#catPlant'))$('#catPlant').onclick=verPlantillas;
 
 </script>
 <script type="text/plain" id="pdflib">/* html2canvas 1.4.1 + jsPDF 2.5.1 (MIT) – generación de PDF sin conexión */
