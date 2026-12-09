@@ -1560,6 +1560,7 @@ main,.sec{max-width:100vw;overflow-x:clip}
  :root:not([data-theme=light]) .nov-box{background:rgba(251,146,60,.10);border-color:rgba(251,146,60,.35)}:root:not([data-theme=light]) .nov-box .nov-cab{color:#FBBF77}:root:not([data-theme=light]) .nov-box .nov-cab button{color:#FDBA74}:root:not([data-theme=light]) .nov-box input[type=text]{background:rgba(255,255,255,.06)}}
 </style>
 <style>
+.un-l{display:flex;flex-direction:column;gap:8px}.un-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center;border-bottom:1px solid var(--sep);padding:6px 0}.un-r small{display:block;color:var(--txt2);font-size:12px}.un-r select{width:100%!important;min-width:0}
 .qd{grid-column:1/-1;margin-top:6px;padding:8px 10px;border-radius:12px;background:#FFF4E5;color:#92400E;font-size:13.5px;line-height:1.5}.qd-b{border:0;background:#D97706;color:#fff;font-weight:700;border-radius:999px;padding:4px 12px;margin:2px 2px;font-size:13.5px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .qd{background:rgba(251,146,60,.14);color:#FBBF77}}
 .cul-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cul-b{border:1.5px solid var(--sep);background:var(--card);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 14px inherit;color:var(--txt)}.cul-b svg{width:38px;height:38px}.cul-b small{font-size:11px;color:var(--txt2);font-weight:500}.cul-b.us{opacity:.6}
@@ -2833,7 +2834,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='15.4';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='15.5';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -4096,9 +4097,9 @@ function editarProducto(i,seed){const p=i>=0?CATP[i]:{nom:'',cat:'',marca:'',ing
     if(i>=0)CATP[i]=n;else CATP.push(n);await guardarCat();cerrar();toast('Ficha guardada ✔');pintarCatalogo()};
   if(i>=0)$('#cpDel').onclick=()=>dialogo('¿Eliminar ficha?',p.nom,[['Cancelar'],['Eliminar',async()=>{CATP.splice(i,1);await guardarCat();cerrar();pintarCatalogo();toast('Ficha eliminada')}]]);
   $('#mCult').style.display='block';$('#mCult').scrollTop=0}
-{const _mp=memoriaProductos;memoriaProductos=function(){const M=_mp();
-  AGL.forEach(p=>{const k=normNom(p.n);if(!M[k])M[k]={nom:p.n,n:0,f:'',ult:null};M[k].marca=p.m;M[k].ecq=esEcq(p.m);M[k].ia=p.ia||''});
-  CATP.forEach(p=>{const k=normNom(p.nom);if(k&&!M[k])M[k]={nom:p.nom,n:0,f:'',ult:null,marca:p.marca||''}});return M}}
+{const _mp=memoriaProductos;memoriaProductos=function(){const H=_mp(),M={};
+  AGL.forEach(p=>{const k=normNom(p.n),h=H[k]||{};M[k]={nom:p.n,n:h.n||0,f:h.f||'',ult:h.ult||null,marca:p.m,ecq:esEcq(p.m),ia:p.ia||''}});
+  CATP.forEach(p=>{const k=normNom(p.nom);if(k&&!M[k]){const h=H[k]||{};M[k]={nom:p.nom,n:h.n||0,f:h.f||'',ult:h.ult||null,marca:p.marca||''}}});return M}}
 
 /* ---------- Kits agrícolas: facturación, pagos, entregas y seguros ---------- */
 // Cada fila: {id,emp,lugar,kit,fecha,nom,ced,tel,valor,seguro,pago:'si'|'no'|'atc',ent,liq,obs}
@@ -4559,7 +4560,6 @@ const PED_EST={borrador:['Borrador','#8E8E93'],enviado:['Enviado','#0A84FF'],ent
 function presDe(nom){const b=prodBase(nom);if(!b||!b.p)return[];return[...new Set(b.p.split(/\s*[·,;]\s*|\s+-\s+/).map(x=>x.trim()).filter(Boolean))]}
 function buscarProd(q,n){q=normNom(q);if(!q)return[];const M=new Map();
   AGL.forEach(p=>M.set(normNom(p.n),{nom:p.n,marca:p.m,ia:p.ia||''}));CATP.forEach(p=>{const k=normNom(p.nom);if(!M.has(k))M.set(k,{nom:p.nom,marca:p.marca||'',ia:p.ing||''})});
-  Object.values(memoriaProductos()).forEach(m=>{const k=normNom(m.nom);if(!M.has(k))M.set(k,{nom:m.nom,marca:'',ia:''})});
   return[...M.values()].map(p=>{const k=normNom(p.nom),pal=k.split(/[\s-]+/);const s=k.startsWith(q)?3:pal.some(w=>w.startsWith(q))?2:k.includes(q)?1:q.length>3&&normNom(p.ia).includes(q)?.5:0;return{...p,s}})
     .filter(p=>p.s).sort((a,b)=>b.s-a.s||(esEcq(b.marca)-esEcq(a.marca))||a.nom.localeCompare(b.nom,'es')).slice(0,n||8)}
 // Lee una lista escrita o dictada: "12 Guadaña 1 L", "Engeo 100cc x 6", "Cal agrícola 50 kg - 20"
@@ -4684,7 +4684,7 @@ function esFertSuelo(nom,u){const c=catDe(nom);if(c)return/granulado|enmienda/i.
   return /^(sacos|qq)$/.test(u||'')||/\b(urea|muriato|sulfato de (potasio|amonio|magnesio)|dap|nitrato de (amonio|calcio|potasio)|cal agr|dolomita|kieserita|abono|guano|gallinaza|compost|bocashi)\b|\b\d{1,2}-\d{1,2}-\d{1,2}\b/i.test(nom)}
 const RX_STOP=new Set(['accion','combat','fuego','amigo','tiempo','campo','vida','raiz','fruto','flor','total','super','plus','max','gold','verde','agua','cal']);
 let _rxIdx=null;
-function idxProductos(){if(_rxIdx)return _rxIdx;const T=s=>normNom(s).replace(/[^a-z0-9ñ]+/g,' ').trim();let H=[];try{H=Object.values(usoProductos()).map(u=>u.nom)}catch(e){}const names=[...new Set([...AGL.map(p=>p.n),...CATP.map(p=>p.nom),...H].filter(Boolean))];
+function idxProductos(){if(_rxIdx)return _rxIdx;const T=s=>normNom(s).replace(/[^a-z0-9ñ]+/g,' ').trim();const names=[...new Set([...AGL.map(p=>p.n),...CATP.map(p=>p.nom)].filter(Boolean))];
   const fw={};names.forEach(n=>{const w=T(n).split(' ')[0];fw[w]=(fw[w]||0)+1});const L=[];
   names.forEach(n=>{const t=T(n),A=new Set([t]);const w=t.split(' ');if(w[0].length>=5&&fw[w[0]]===1&&!RX_STOP.has(w[0]))A.add(w[0]);
     if(/^yara\w+ /.test(t))A.add('yara '+w.slice(1).join(' '));{const k=t.match(/\b\d{1,2} \d{1,2} \d{1,2}\b/);if(k)A.add(k[0])}if(t.replace(/ /g,'').length>=7)A.add('#'+t.replace(/ /g,''));
@@ -4835,7 +4835,7 @@ if($('#catPlant'))$('#catPlant').onclick=verPlantillas;
 /* v15.2 «¿Quiso decir…?» para nombres de productos mal escritos */
 function distDL(a,b){const n=a.length,m=b.length;if(!n)return m;if(!m)return n;const d=[];for(let i=0;i<=n;i++){d[i]=[i];}for(let j=0;j<=m;j++)d[0][j]=j;
   for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[n][m]}
-function nombresProd(){let H=[];try{H=Object.values(usoProductos()).map(u=>u.nom)}catch(e){}return[...new Set([...AGL.map(p=>p.n),...CATP.map(p=>p.nom),...H].filter(Boolean))]}
+function nombresProd(){return[...new Set([...AGL.map(p=>p.n),...CATP.map(p=>p.nom)].filter(Boolean))]}
 const cmpN=x=>normNom(x).replace(/[^a-z0-9ñ]/g,'');
 function conocido(nom){const k=cmpN(nom);return !!k&&nombresProd().some(n=>cmpN(n)===k)}
 function sugerirProd(nom,max){const q=cmpN(nom);if(q.length<3)return[];const R=[];
@@ -4845,10 +4845,12 @@ function sugerirProd(nom,max){const q=cmpN(nom);if(q.length<3)return[];const R=[
     if(best<99)R.push({n,d:best})});
   const vis=new Set();return R.sort((a,b)=>a.d-b.d||(b.n===b.n.toUpperCase())-(a.n===a.n.toUpperCase())||a.n.length-b.n.length).filter(x=>{const k=cmpN(x.n);if(vis.has(k))return false;vis.add(k);return true}).slice(0,max||3).map(x=>x.n)}
 function revisarNombre(inp){if(!inp)return;const box=inp.closest('.prod,.pe-p');if(!box)return;let h=box.querySelector('.qd');const v=inp.value.trim();
-  const S=v&&!conocido(v)?sugerirProd(v):[];if(!S.length){if(h)h.remove();return}
+  const exacto=v?nombresProd().find(n=>cmpN(n)===cmpN(v)):null;if(exacto&&exacto!==v){inp.value=exacto}
+  const S=v&&!exacto?sugerirProd(v):[];if(!S.length&&!(v&&!exacto)){if(h)h.remove();return}
   if(!h){h=document.createElement('div');h.className='qd';(inp.parentElement.classList.contains('prod')||inp.parentElement.classList.contains('pe-p')?box:inp.parentElement).appendChild(h)}
-  const html=`¿Quiso decir ${S.map(x=>`<button type="button" class="qd-b" data-n="${esc(x)}">${esc(x)}</button>`).join(' ')}?`;try{if($('#sug'))$('#sug').hidden=true}catch(e){}if(h.dataset.k===html)return;h.dataset.k=html;h.innerHTML=html;
-  h.querySelectorAll('.qd-b').forEach(b=>b.onclick=()=>{inp.value=b.dataset.n;h.remove();const c=box.querySelector('.p-cant,.pe-cant');
+  const html=S.length?`¿Quiso decir ${S.map(x=>`<button type="button" class="qd-b" data-n="${esc(x)}">${esc(x)}</button>`).join(' ')}?`:`«${esc(v)}» no está en el catálogo. <button type="button" class="qd-b qd-new">+ Agregar al catálogo</button>`;try{if($('#sug'))$('#sug').hidden=true}catch(e){}if(h.dataset.k===html)return;h.dataset.k=html;h.innerHTML=html;
+  {const nb=h.querySelector('.qd-new');if(nb)nb.onclick=()=>{window._qdInp=inp;editarProducto(-1,{nom:v})}}
+  h.querySelectorAll('.qd-b:not(.qd-new)').forEach(b=>b.onclick=()=>{inp.value=b.dataset.n;h.remove();const c=box.querySelector('.p-cant,.pe-cant');
     if(box.classList.contains('prod')){try{ponerDosis(inp)}catch(e){}}else if(c&&!c.value.trim()){const pe=document.getElementById('peEnv'),env=pe&&pe.querySelector('.on')?pe.querySelector('.on').dataset.v:'b',d=dosisDA(inp.value,ENVP[env],false);if(d){c.value=String(d.cant).replace('.',',');ponOpt(box.querySelector('.pe-u'),d.u)}}
     inp.dispatchEvent(new Event('input',{bubbles:true}));toast('Nombre corregido: '+b.dataset.n)})}
 document.addEventListener('change',e=>{const t=e.target;if(t.classList&&(t.classList.contains('p-nom')||t.classList.contains('pe-nom')))revisarNombre(t)});
@@ -4862,6 +4864,64 @@ function envVis(t){const e=t&&t.querySelector('.t-env');if(e)e.hidden=esTratSuel
 {const r0=refrescarChips;refrescarChips=function(cult){const r=r0.apply(this,arguments);try{(cult||document).querySelectorAll('.trat').forEach(envVis)}catch(e){}return r}}
 document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('t-apl')){const tr=t.closest('.trat');envVis(tr);if(esTratSuelo(tr))tr.querySelectorAll('.prod').forEach(f=>{const n=(f.querySelector('.p-nom')||{}).value||'',c=f.querySelector('.p-cant');if(n&&c&&!c.value.trim()){const d=dosisSuelo(n);if(d){c.value=String(d.cant).replace('.',',');ponOpt(f.querySelector('.p-u'),d.u);ponOpt(f.querySelector('.p-para'),d.para)}}})}});
 document.querySelectorAll('.trat').forEach(envVis);
+
+/* v15.5 Unificar nombres de productos con el catálogo */
+const catNom=()=>[...new Set([...AGL.map(p=>p.n),...CATP.map(p=>p.nom)].filter(Boolean))];
+function mejorCatalogo(nom){const C=catNom(),q=cmpN(nom),qw=normNom(nom).split(/[^a-z0-9ñ]+/).filter(Boolean);if(!q)return[];
+  const ex=C.find(n=>cmpN(n)===q);if(ex)return[{n:ex,k:'exacto'}];const R=new Map(),add=(n,sc,k)=>{const o=R.get(n);if(!o||o.sc<sc)R.set(n,{n,sc,k})};
+  const fw={};C.forEach(n=>{const w=normNom(n).split(/[^a-z0-9ñ]+/)[0];fw[w]=(fw[w]||0)+1});
+  C.forEach(n=>{const cw=normNom(n).split(/[^a-z0-9ñ]+/).filter(Boolean),cn=cmpN(n);
+    if(cw[0]===q&&fw[cw[0]]===1)add(n,90,'nombre corto');
+    if(cmpN(cw.filter(w=>!/^\d+$/.test(w)).join(''))===q)add(n,88,'sin número');
+    if(qw.length&&qw.every(w=>cw.includes(w)))add(n,70+(fw[cw[0]]===1?5:0),'contiene');
+    if(q.length>=5&&cn.startsWith(q))add(n,65,'empieza igual');
+    {const cs=cw.filter(w=>!/^\d+$/.test(w)&&w.length>2);if(cs.length>=2&&cs.every(w=>qw.includes(w)))add(n,72+cs.length+(cs[cs.length-1]===qw[qw.length-1]?1:0),'contiene')}
+    if(/^yara/.test(q)&&cn.startsWith('yara')&&cmpN(cw.slice(1).join(''))===q.replace(/^yara\w*?(?=[a-z])/,'').replace(/^yara/,''))add(n,80,'Yara')});
+  sugerirProd(nom,3).forEach((n,i)=>add(n,60-i,'parecido'));
+  return[...R.values()].sort((a,b)=>b.sc-a.sc).slice(0,4)}
+async function escanearNombres(){const usos=new Map();const reg=(nom,ref)=>{const k=cmpN(nom);if(!k)return;const o=usos.get(k)||{nom,n:0,refs:[]};o.n++;o.refs.push(ref);usos.set(k,o)};
+  cache.forEach(v=>(v.cultivos||[]).forEach((c,ci)=>(c.tratamientos||[]).forEach((t,ti)=>(t.productos||[]).forEach((p,pi)=>reg(p.nom,{t:'v',id:v.id,ci,ti,pi})))));
+  acts.forEach(a=>{if(Array.isArray(a.trats))a.trats.forEach((t,ti)=>(t.productos||[]).forEach((p,pi)=>reg(p.nom,{t:'a',id:a.id,ti,pi})))});
+  const PL=await plantillas();PL.forEach(pl=>(pl.tratamientos||[]).forEach((t,ti)=>(t.productos||[]).forEach((p,pi)=>reg(p.nom,{t:'p',id:pl.id,ti,pi}))));
+  (PEDIDOS||[]).forEach(pd=>(pd.items||[]).forEach((it,ii)=>reg(it.nom,{t:'d',id:pd.id,ii})));
+  const C=new Set(catNom()),out=[];usos.forEach(o=>{if(C.has(o.nom))return;const P=mejorCatalogo(o.nom);out.push({...o,P})});
+  return{out:out.sort((a,b)=>b.n-a.n),PL}}
+async function aplicarUnif(mapa,PL){const log=[],vs=new Map(),as=new Map();let plCh=false,pdCh=false;
+  const set=(obj,key,nuevo,ref)=>{if(!obj||obj[key]===nuevo)return;log.push({...ref,old:obj[key],nuevo});obj[key]=nuevo};
+  Object.entries(mapa).forEach(([k,{nuevo,refs}])=>refs.forEach(r=>{
+    if(r.t==='v'){const v=cache.find(x=>x.id===r.id);const p=v&&v.cultivos[r.ci]&&v.cultivos[r.ci].tratamientos[r.ti]&&v.cultivos[r.ci].tratamientos[r.ti].productos[r.pi];if(p){set(p,'nom',nuevo,r);vs.set(v.id,v)}}
+    else if(r.t==='a'){const a=acts.find(x=>x.id===r.id);const p=a&&a.trats[r.ti]&&a.trats[r.ti].productos[r.pi];if(p){set(p,'nom',nuevo,r);as.set(a.id,a)}}
+    else if(r.t==='p'){const pl=PL.find(x=>x.id===r.id);const p=pl&&pl.tratamientos[r.ti]&&pl.tratamientos[r.ti].productos[r.pi];if(p){set(p,'nom',nuevo,r);plCh=true}}
+    else if(r.t==='d'){const pd=PEDIDOS.find(x=>x.id===r.id);const it=pd&&pd.items[r.ii];if(it){set(it,'nom',nuevo,r);const g=AGL.find(x=>x.n===nuevo);if(g){it.marca=g.m;it.dudoso=false}pdCh=true}}}));
+  for(const v of vs.values())await guardarDB(v);for(const a of as.values())await guardarA(a);if(plCh)await guardarPlantillas(PL);if(pdCh)await borrGuardar('pedidos',{lista:PEDIDOS});
+  await borrGuardar('unifRespaldo',{fecha:new Date().toISOString(),log});return log.length}
+async function deshacerUnif(){const r=await borrLeer('unifRespaldo');const log=r&&r.log||[];if(!log.length)return toast('No hay cambios para deshacer');
+  const PL=await plantillas(),vs=new Map(),as=new Map();let plCh=false,pdCh=false;
+  log.forEach(r=>{if(r.t==='v'){const v=cache.find(x=>x.id===r.id);const p=v&&v.cultivos[r.ci].tratamientos[r.ti].productos[r.pi];if(p){p.nom=r.old;vs.set(v.id,v)}}
+    else if(r.t==='a'){const a=acts.find(x=>x.id===r.id);const p=a&&a.trats[r.ti].productos[r.pi];if(p){p.nom=r.old;as.set(a.id,a)}}
+    else if(r.t==='p'){const pl=PL.find(x=>x.id===r.id);const p=pl&&pl.tratamientos[r.ti].productos[r.pi];if(p){p.nom=r.old;plCh=true}}
+    else if(r.t==='d'){const pd=PEDIDOS.find(x=>x.id===r.id);const it=pd&&pd.items[r.ii];if(it){it.nom=r.old;pdCh=true}}});
+  for(const v of vs.values())await guardarDB(v);for(const a of as.values())await guardarA(a);if(plCh)await guardarPlantillas(PL);if(pdCh)await borrGuardar('pedidos',{lista:PEDIDOS});
+  await borrGuardar('unifRespaldo',{fecha:'',log:[]});toast(`Se restauraron ${log.length} nombres`);verUnificar()}
+async function verUnificar(){const {out,PL}=await escanearNombres();const r=await borrLeer('unifRespaldo');const hayLog=r&&r.log&&r.log.length;
+  const opt=o=>{const P=o.P||[];return`<select class="no-chip un-s" data-k="${esc(cmpN(o.nom))}">${P.map((p,i)=>`<option value="${esc(p.n)}"${i===0?' selected':''}>→ ${esc(p.n)}${p.k==='exacto'?' (mayúsculas)':''}</option>`).join('')}<option value="__catalogo__"${P.length?'':' selected'}>+ Crear en el catálogo con este nombre</option><option value="__igual__">Dejar como está</option></select>`};
+  $('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Unificar con el catálogo</h2><div style="font-size:13px">Recetas, ensayos, plantillas y pedidos</div></div></div>
+   <div class="cuerpo">${out.length?`<p class="nota" style="margin-top:0">Estos nombres no son del catálogo. Revise a cuál producto corresponde cada uno; al unificar se cambian en <b>todas</b> las recetas guardadas.</p>
+    <div class="un-l">${out.map(o=>`<div class="un-r"><div><b>${esc(o.nom)}</b><small>${o.n} uso${o.n>1?'s':''}</small></div>${opt(o)}</div>`).join('')}</div>
+    <div class="acciones noprint" style="margin-top:14px"><button type="button" class="btn" id="unOk">Unificar ${out.length} nombre${out.length>1?'s':''}</button><button type="button" class="btn sec2" id="unNo">Cerrar</button></div>`
+    :`<div class="vacio" style="padding:24px 8px">✔ Todas sus recetas ya usan nombres del catálogo.</div><div class="acciones noprint"><button type="button" class="btn sec2" id="unNo">Cerrar</button></div>`}
+    ${hayLog?`<button type="button" class="lnk-limpiar" id="unUndo">Deshacer la última unificación (${r.log.length} cambios)</button>`:''}</div>`;
+  $('#unNo').onclick=()=>{$('#mCult').style.display='none'};if(hayLog)$('#unUndo').onclick=()=>dialogo('Deshacer unificación','Se devolverán los nombres anteriores en las recetas.',[['Cancelar'],['Deshacer',deshacerUnif]]);
+  if(out.length)$('#unOk').onclick=()=>{const mapa={},nuevos=[];let n=0;
+    $('#perfilC').querySelectorAll('.un-s').forEach(sl=>{const o=out.find(x=>cmpN(x.nom)===sl.dataset.k);if(!o)return;let v=sl.value;if(v==='__igual__')return;if(v==='__catalogo__'){v=o.nom.trim();nuevos.push(v)}mapa[sl.dataset.k]={nuevo:v,refs:o.refs};n+=o.n});
+    if(!Object.keys(mapa).length)return toast('No eligió ningún cambio');
+    dialogo('Unificar nombres',`Se cambiarán ${n} usos en sus recetas${nuevos.length?` y se crearán ${nuevos.length} productos propios en el catálogo`:''}. Podrá deshacerlo desde esta misma pantalla.`,[['Cancelar'],['Unificar',async()=>{
+      nuevos.forEach(nm=>{if(!CATP.some(x=>cmpN(x.nom)===cmpN(nm)))CATP.push({id:Date.now()+Math.random(),nom:nm,cat:'',marca:'',ing:'',uso:'',nota:'',dosis:[]})});if(nuevos.length)await guardarCat();
+      const c=await aplicarUnif(mapa,PL);_rxIdx=null;toast(`✔ ${c} nombres unificados con el catálogo`);verUnificar()}]])};
+  $('#mCult').style.display='block';$('#mCult').scrollTop=0}
+{const f=document.createElement('button');f.type='button';f.className='btn sec2 full';f.id='catUnif';f.style.marginTop='8px';f.textContent='🔄 Unificar recetas con el catálogo';const nb=$('#catPlant');if(nb&&nb.parentElement)nb.parentElement.after(f);f.onclick=verUnificar}
+setTimeout(async()=>{try{let vis=null;try{vis=localStorage.getItem('unifAviso')}catch(e){}if(vis)return;const {out}=await escanearNombres();if(!out.length)return;
+  try{localStorage.setItem('unifAviso','1')}catch(e){}dialogo('Unificar nombres de productos',`Encontré ${out.length} nombre${out.length>1?'s':''} de productos en sus recetas que no son del catálogo (ej.: ${out.slice(0,3).map(o=>o.nom).join(', ')}). ¿Quiere revisarlos y unificarlos ahora?`,[['Más tarde'],['Revisar',verUnificar]])}catch(e){}},2500);
 
 </script>
 <script type="text/plain" id="pdflib">/* html2canvas 1.4.1 + jsPDF 2.5.1 (MIT) – generación de PDF sin conexión */
