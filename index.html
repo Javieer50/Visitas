@@ -2358,6 +2358,7 @@ const MODS={
   campos:[...F_FH,{k:'titulo',l:'Nombre del evento',ty:'text',req:1},
    {k:'tipoE',l:'Tipo',ty:'sel',op:['Evento de la empresa (AGROLEON / ECUAQUIMICA)','Evento externo','Feria agropecuaria','Día de campo','Reunión con productores','Reunión con empresa o institución','Capacitación recibida','Otro']},{k:'asist',l:'N.º de asistentes',ty:'num',ph:'Se cuenta solo si agrega los nombres abajo'},
    {k:'entidad',l:'Empresa o institución',ty:'text',ph:'Ej.: MAG, GAD Municipal, INIAP, Asociación…',dep:{k:'tipoE',v:'Reunión con empresa o institución'}},
+   {k:'dc_finca',l:'Finca donde se realizó *',ty:'text',ph:'Ej.: Finca La Esperanza, comunidad San Luis',dep:{k:'tipoE',v:'Día de campo'}},{k:'dc_prod',l:'Productor (dueño de la finca) *',ty:'text',ph:'Nombre y apellido',dep:{k:'tipoE',v:'Día de campo'}},{k:'dc_tel',l:'Teléfono del productor',ty:'text',tel:1,ph:'09…',dep:{k:'tipoE',v:'Día de campo'}},{k:'dc_cultivo',l:'Cultivo *',ty:'cult',half:1,dep:{k:'tipoE',v:'Día de campo'}},{k:'dc_ha',l:'Hectáreas',ty:'text',dec:1,half:1,ph:'Ej.: 2,5',dep:{k:'tipoE',v:'Día de campo'}},
    {k:'sucursal',l:'Sucursal',ty:'suc'},{k:'lugar',l:'Lugar',ty:'text'},
    {k:'personas',l:'Personas asistentes',ty:'nombres',add:'Agregar asistente',ph:'Nombre y cargo. Ej.: Juan Pérez – técnico MAG'},
    {k:'acomps',l:'Acompañantes',ty:'nombres',add:'Agregar acompañante',ph:'Ej.: vendedor AGROLEON, ATC ECUAQUIMICA'},
@@ -2605,6 +2606,8 @@ function campoHTML(f,val){if(f.ty==='libre')return`<div class="keep-libre libre-
   if(f.ty==='pends')return`<div class="sub" style="margin-top:22px">${f.l}</div><div class="nota">Lo que se acordó o quedó por hacer. Aparecerá en <b>Pendientes</b> del inicio hasta que lo marque como cumplido.</div><div class="pd-lista" id="${id}" data-v="${esc(JSON.stringify(Array.isArray(v)?v:[]))}"></div><button type="button" class="t-addP pd-add" data-for="${id}"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Agregar acuerdo o pendiente</button>`;
   if(f.ty==='nombres')return`<label>${f.l}</label><div class="nm-lista" id="${id}" data-k="${f.k}" data-ph="${esc(f.ph||'')}" data-v="${esc(JSON.stringify(Array.isArray(v)?v:(v?[v]:[])))}"></div><button type="button" class="t-addP nm-add" data-for="${id}"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>${esc(f.add||'Agregar')}</button>`;
   if(f.ty==='cult')return lab+`<input id="${id}" value="${esc(v)}">`;
+  if(f.dec)return lab+`<input id="${id}" inputmode="decimal" class="num-dec" value="${esc(v)}"${f.ph?` placeholder="${esc(f.ph)}"`:''}>`;
+  if(f.tel)return lab+`<input id="${id}" type="tel" inputmode="tel" value="${esc(v)}"${f.ph?` placeholder="${esc(f.ph)}"`:''}>`;
   const t={date:'date',time:'time',num:'number'}[f.ty]||'text';
   return lab+`<input id="${id}" type="${t}"${t==='number'?' inputmode="numeric" min="0"':''} value="${esc(v)}"${f.ph?` placeholder="${esc(f.ph)}"`:''}${req}>`}
 const OPCIONALES={percha:['consultas','prods','pends'],charla:['cultivo','org','prods','pends'],ensayo:['area','proxEval','pends'],activ:['acomp','personas','material','pends'],
@@ -2678,7 +2681,7 @@ function resumenAct(a,sinPend){const m=MODS[a.mod];if(!m)return'';if(a.libre)ret
   if(a.mod==='vehiculo'){if(a.lugar)x.push(a.lugar);if(a.valor)x.push('$'+a.valor)}
   if(a.mod==='imprev'){x.push(a.jornada||'');if(a.afecto)x.push(a.afecto);if(a.obs)x.push(String(a.obs).split('\n')[0]);if(a.quien)x.push('Informado a '+a.quien)}
   if(!sinPend&&(a.pends||[]).length)x.push('Acuerdos: '+a.pends.map(p=>p.t).join('; '));
-  if(a.mod==='evento'){if(a.tipoE)x.push(a.tipoE+(a.entidad?': '+a.entidad:''));if(a.lugar)x.push(a.lugar);if(a.asist)x.push(a.asist+' asistentes');
+  if(a.mod==='evento'){if(a.tipoE)x.push(a.tipoE+(a.entidad?': '+a.entidad:''));if(a.tipoE==='Día de campo'){if(a.dc_finca)x.push(a.dc_finca);if(a.dc_prod)x.push('Productor: '+a.dc_prod+(a.dc_tel?' ('+a.dc_tel+')':''));if(a.dc_cultivo)x.push(a.dc_cultivo+(a.dc_ha?' '+String(a.dc_ha).replace('.',',')+' ha':''))}if(a.lugar)x.push(a.lugar);if(a.asist)x.push(a.asist+' asistentes');
     if((a.personas||[]).length)x.push('Asistentes: '+a.personas.join(', '));if((a.acomps||[]).length)x.push('Acompañantes: '+a.acomps.join(', '))}
   return x.filter(Boolean).join(' · ')}
 function pintarHist(){const L=acts.filter(a=>a.mod===modK),m=MODS[modK];
@@ -2838,7 +2841,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='15.11';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='15.13';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -3517,6 +3520,7 @@ function informe(mes){const P=typeof mes==='string'?{...perDe(mes),t:'mes',txt:n
   const haTot=Object.values(area).reduce((a,b)=>a+b,0);
   const cul={};D.V.forEach(v=>(v.cultivos||[]).forEach(c=>{const n=nomCult(c);cul[n]=cul[n]||{v:0,p:new Set(),ha:0};cul[n].v++;cul[n].p.add(key(v.productor))}));
   Object.entries(area).forEach(([k,ha])=>{const c=k.split('|')[1];if(cul[c])cul[c].ha+=ha});
+  D.A.filter(a=>a.mod==='evento'&&a.tipoE==='Día de campo'&&(a.dc_cultivo||'').trim()).forEach(a=>{const n=a.dc_cultivo.trim();cul[n]=cul[n]||{v:0,p:new Set(),ha:0};cul[n].v++;if(a.dc_prod)cul[n].p.add(key(a.dc_prod));cul[n].ha+=+String(a.dc_ha||0).replace(',','.')||0});
   // registro diario
   const items=[...D.V.map(v=>({f:v.fecha,hi:v.horaInicio,hf:v.horaFin,tipo:'Visita de campo',suc:v.sucursal,nov:novTxt(v),det:[v.productor,(t=>t?'Tel. '+t:'')(v.telefono||(cache.find(x=>x.telefono&&key(x.productor)===key(v.productor))||{}).telefono||''),(v.cultivos||[]).map(c=>nomCult(c)+(c.area?' '+fmtArea(c):'')).join(', '),(v.comunidad||'').split('\n')[0],(v.acomp||'').trim()?'Acompañante: '+v.acomp.trim():''].filter(Boolean).join(' · '),obs:[v.obsGen,...(v.cultivos||[]).flatMap(c=>[c.obs,...(c.tratamientos||[]).map(t=>t.obs)])].filter(x=>x&&String(x).trim()).join('. ')})),
     ...D.A.flatMap(a=>{if(a.libre){const T=diasDe(a);return T.filter(f=>enPer(f,P)).map(f=>({f,hi:'',hf:'',tipo:'Día libre',suc:'',det:[a.lib_mot||'',T.length>1?'día '+(T.indexOf(f)+1)+' de '+T.length+' (del '+fmtF(a.lib_de)+' al '+fmtF(a.lib_ha)+')':''].filter(Boolean).join(' · ')}))}
@@ -4888,6 +4892,7 @@ function mejorCatalogo(nom){const C=catNom(),q=cmpN(nom),qw=normNom(nom).split(/
     if(/^yara/.test(q)&&cn.startsWith('yara')&&cmpN(cw.slice(1).join(''))===q.replace(/^yara\w*?(?=[a-z])/,'').replace(/^yara/,''))add(n,80,'Yara')});
   {const qq=qw.filter(w=>w.length>=4);if(qq.length)C.forEach(n=>{const cw=normNom(n).split(/[^a-z0-9ñ]+/).filter(w=>w.length>=3);if(qq.every(w=>cw.some(c=>distDL(w,c)<=(w.length>=6?2:1))))add(n,66+qq.length,'parecido')})}
   sugerirProd(nom,3).forEach((n,i)=>add(n,60-i,'parecido'));
+  if(!R.size)buscarCatalogo(nom).filter(x=>x.s===6||x.s===4).slice(0,3).forEach((x,i)=>add(x.n,55-i,'mismo ingrediente'));
   return[...R.values()].sort((a,b)=>b.sc-a.sc).slice(0,4)}
 async function escanearNombres(){const usos=new Map();const reg=(nom,ref)=>{const k=cmpN(nom);if(!k)return;const o=usos.get(k)||{nom,n:0,refs:[]};o.n++;o.refs.push(ref);usos.set(k,o)};
   cache.forEach(v=>(v.cultivos||[]).forEach((c,ci)=>(c.tratamientos||[]).forEach((t,ti)=>(t.productos||[]).forEach((p,pi)=>reg(p.nom,{t:'v',id:v.id,ci,ti,pi})))));
@@ -4915,7 +4920,7 @@ async function deshacerUnif(){const r=await borrLeer('unifRespaldo');const log=r
   for(const v of vs.values())await guardarDB(v);for(const a of as.values())await guardarA(a);if(plCh)await guardarPlantillas(PL);if(pdCh)await borrGuardar('pedidos',{lista:PEDIDOS});
   await borrGuardar('unifRespaldo',{fecha:'',log:[]});toast(`Se restauraron ${log.length} nombres`);verUnificar()}
 async function verUnificar(){const {out,PL,DES}=await escanearNombres();const r=await borrLeer('unifRespaldo');const hayLog=r&&r.log&&r.log.length;
-  const opt=o=>{const P=o.P||[];return`<select class="no-chip un-s" data-k="${esc(cmpN(o.nom))}">${P.map((p,i)=>`<option value="${esc(p.n)}"${i===0?' selected':''}>→ ${esc(p.n)}${p.k==='exacto'?' (mayúsculas)':''}</option>`).join('')}<option value="__buscar__">🔎 Buscar otro producto del catálogo…</option><option value="__catalogo__"${P.length?'':' selected'}>+ Crear en el catálogo con este nombre</option><option value="__igual__">✕ Descartar (no unificar)</option></select><div class="un-b" hidden><input type="search" class="un-q" placeholder="Nombre o ingrediente activo" autocomplete="off"><div class="un-res"></div><small class="un-m"></small></div>`};
+  const opt=o=>{const P=o.P||[];return`<select class="no-chip un-s" data-k="${esc(cmpN(o.nom))}">${P.map((p,i)=>`<option value="${esc(p.n)}"${i===0?' selected':''}>→ ${esc(p.n)}${p.k==='exacto'?' (mayúsculas)':p.k==='mismo ingrediente'?' (mismo ingrediente)':''}</option>`).join('')}<option value="__buscar__">🔎 Buscar otro producto del catálogo…</option><option value="__catalogo__"${P.length?'':' selected'}>+ Crear en el catálogo con este nombre</option><option value="__igual__">✕ Descartar (no unificar)</option></select><div class="un-b" hidden><input type="search" class="un-q" placeholder="Nombre o ingrediente activo" autocomplete="off"><div class="un-res"></div><small class="un-m"></small></div>`};
   $('#perfilC').innerHTML=`<div class="cab"><img class="lgA" src="${LOGO_A}" alt=""><div><h2>Unificar con el catálogo</h2><div style="font-size:13px">Recetas, ensayos, plantillas y pedidos</div></div></div>
    <div class="cuerpo">${out.length?`<p class="nota" style="margin-top:0">Estos nombres no son del catálogo. Revise a cuál producto corresponde cada uno; al unificar se cambian en <b>todas</b> las recetas guardadas.</p>
     <div class="un-l">${out.map(o=>`<div class="un-r"><div><b>${esc(o.nom)}</b><small>${o.n} uso${o.n>1?'s':''}</small></div><div class="un-c">${opt(o)}</div></div>`).join('')}</div>
@@ -5005,6 +5010,9 @@ function buscarCatalogo(q0){const q=normNom(q0).trim();if(q.length<2)return[];co
     if(qw.length&&qw.every(w=>iw.some(i=>i.startsWith(w)||distDL(w,i)<=(w.length>=6?2:1))))return 6;
     if(qw.length&&qw.every(w=>nw.some(i=>distDL(w,i)<=(w.length>=6?2:1))))return 5;if(q.length>=4&&ia.includes(q))return 4;return 0};
   return L.map(x=>({...x,s:sc(x)})).filter(x=>x.s).sort((a,b)=>b.s-a.s||esEcq(b.m)-esEcq(a.m)||a.n.localeCompare(b.n,'es')).slice(0,8)}
+
+/* v15.13 Día de campo: datos obligatorios solo cuando el tipo es Día de campo */
+{const gm0=guardarMod;guardarMod=function(){try{if(modK==='evento'){const t=$('#m_tipoE');if(t&&t.value==='Día de campo'){const f=[['m_dc_finca','la finca'],['m_dc_prod','el productor'],['m_dc_cultivo','el cultivo']].find(([i])=>!($('#'+i)&&$('#'+i).value.trim()));if(f){toast('Escriba '+f[1]+' del día de campo');const e=$('#'+f[0]);if(e){e.scrollIntoView({block:'center'});e.focus()}return}}}}catch(e){}return gm0.apply(this,arguments)}}
 
 </script>
 <script type="text/plain" id="pdflib">/* html2canvas 1.4.1 + jsPDF 2.5.1 (MIT) – generación de PDF sin conexión */
