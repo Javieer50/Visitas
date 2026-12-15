@@ -1598,6 +1598,12 @@ main,.sec{max-width:100vw;overflow-x:clip}
 @media (max-width:480px){.ib .ib-evid{grid-template-columns:repeat(2,minmax(0,1fr))}}.pdfx .ib .ib-evid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .ib .concl{font-size:13.5px;line-height:1.5}
 </style>
+<style>
+.iv-t{width:100%;border-collapse:collapse;font-size:13px}.iv-t th{background:#1F4E8C!important;color:#fff!important;text-align:left;padding:8px}.iv-t td{vertical-align:top;padding:9px 8px;border-bottom:1px solid #DCE3EC;color:#15202B}
+.iv-f{width:92px;line-height:1.3;color:#15202B}.iv-f b{color:#1F4E8C}.iv-s{width:120px}.iv-suc{display:inline-block;background:#C62828;color:#fff!important;font-weight:800;font-size:12.5px;border-radius:6px;padding:4px 8px;margin:0 4px 4px 0;line-height:1.25}.iv-sn{color:#8A96A3}
+.iv-a div{margin-bottom:3px;line-height:1.4}.iv-h{width:84px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#4A5560}
+.iv .ib-main{padding-top:16px}
+</style>
 </head>
 <body>
 <div class="topbar" id="topbar"><div class="in"><button type="button" id="btnBack" hidden aria-label="Volver al inicio"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Inicio</button><img class="lgA" alt="AGROLEON"><div class="tt" id="tbTitle">Inicio</div>
@@ -1845,6 +1851,8 @@ main,.sec{max-width:100vw;overflow-x:clip}
       <button class="btn" id="btnInf" type="button">Generar informe</button>
       <button class="btn sec2" id="btnCsvMes" type="button">Excel del periodo</button>
     </div>
+    <button class="btn full" id="btnVia" type="button" style="margin-top:10px;background:linear-gradient(135deg,#C62828,#9F1D1D)">🧾 Informe corto para viáticos</button>
+    <p class="nota" style="margin-top:6px">El informe corto solo lista lo realizado cada día y resalta la sucursal, para presentar con sus facturas.</p>
   </fieldset>
   <div class="stat" id="statMes"></div>
   <fieldset><legend>Este mes por sucursal</legend><div id="tSuc"></div></fieldset>
@@ -2842,7 +2850,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='15.14';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='15.15';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -3572,6 +3580,27 @@ function informe(mes){const P=typeof mes==='string'?{...perDe(mes),t:'mes',txt:n
   $('#bPdfInf').onclick=()=>compartirPDF($('#informe'),`Informe_AGROLEON_${ckey}.pdf`);
   $('#mInf').style.display='block';$('#mInf').scrollTop=0}
 $('#mInf').onclick=e=>{if(e.target.id==='mInf')e.target.style.display='none'};
+/* v15.15 Informe corto para viáticos: solo lo realizado por día, con la sucursal resaltada */
+$('#btnVia').onclick=()=>{const P=periodo();if(P)informeViaticos(P)};
+function informeViaticos(mes){const P=typeof mes==='string'?{...perDe(mes),t:'mes',txt:nomMes(mes.slice(0,7))}:mes;const D=datosMes(P);
+  const cor=t=>String(t||'').replace(/\s+/g,' ').trim();
+  const it=[...D.V.map(v=>({f:v.fecha,hi:v.horaInicio,hf:v.horaFin,suc:v.sucursal,t:'Visita de campo'+(/^primera/i.test(v.tipo||'')?' (cliente nuevo)':''),d:[v.productor,(v.cultivos||[]).map(c=>nomCult(c)+(c.area?' '+fmtArea(c):'')).join(', '),(v.comunidad||'').split('\n')[0]].filter(Boolean).join(' · ')})),
+    ...D.A.filter(a=>!a.libre).map(a=>({f:a.fecha,hi:hAct(a)[0],hf:hAct(a)[1],suc:a.sucursal,t:a.mod==='evento'?(a.tipoE==='Día de campo'?'Día de campo':(a.titulo||'Evento')):tAct(a),d:a.mod==='evento'&&a.tipoE==='Día de campo'?[a.dc_finca,a.dc_prod,a.dc_cultivo].filter(Boolean).join(' · '):a.mod==='percha'?(a.acts||[]).filter(x=>normNom(x)!==normNom(tAct(a))).join(', '):a.mod==='kits'?(a.lugar||''):a.mod==='imprev'?(a.tipoI||''):a.mod==='vehiculo'?(a.tipoV||a.motivo||''):a.mod==='evento'?(a.lugar||''):''}))]
+    .sort((a,b)=>(a.f+(a.hi||'')).localeCompare(b.f+(b.hi||'')));
+  const porDia={};it.forEach(x=>(porDia[x.f]=porDia[x.f]||[]).push(x));
+  const M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const dl=f=>{const d=new Date(f+'T12:00:00'),n=DIAS[d.getDay()];return`<b>${n[0].toUpperCase()+n.slice(1)}</b><br>${d.getDate()} de ${M[d.getMonth()]}`};
+  const hor=L=>{const h=L.map(x=>x.hi).filter(Boolean).sort(),f=L.map(x=>x.hf).filter(Boolean).sort();return h.length?esc(h[0])+(f.length?'–'+esc(f[f.length-1]):''):'—'};
+  const filas=Object.entries(porDia).map(([f,L])=>{const S=[...new Set(L.map(x=>x.suc).filter(Boolean))];
+    return`<tr><td class="iv-f">${dl(f)}</td><td class="iv-s">${S.length?S.map(s=>`<span class="iv-suc">${esc(s)}</span>`).join(''):'<span class="iv-sn">—</span>'}</td><td class="iv-a">${L.map(x=>`<div>• <b>${esc(cor(x.t))}</b>${x.d?' — '+esc(cor(x.d)):''}</div>`).join('')}</td><td class="iv-h">${hor(L)}</td></tr>`}).join('');
+  $('#informe').innerHTML=`<div class="ib iv">
+   <div class="ib-head"><img class="ib-la" src="${LOGO_A}" alt=""><div class="ib-ht"><small>INFORME DE ACTIVIDADES · VIÁTICOS</small><div class="ib-mes">${esc(P.txt)}</div>
+    <div class="ib-quien">${esc(firmaNom())} · ${esc(PERFIL.cargo||'Promotor de Mostrador')}<br>Para: ${esc(GERENTE)}, Gerente AGROLEON</div></div><img class="ib-le" src="${LOGO_E}" alt=""></div>
+   <div class="ib-main inf">${filas?`<div class="tw"><table class="iv-t"><tr><th>Fecha</th><th>Sucursal</th><th>Actividades realizadas</th><th>Horario</th></tr>${filas}</table></div>`:'<div class="vacio" style="padding:24px">No hay actividades registradas en este periodo.</div>'}</div></div>
+  <div class="cuerpo inf"><div class="acciones noprint"><button class="btn" id="bPdfVia">Guardar PDF / Compartir</button><button class="btn sec2" onclick="$('#mInf').style.display='none'">Cerrar</button></div>
+   <p class="nota noprint">Informe corto, sin fotos ni conclusiones. Para el informe completo use «Generar informe».</p></div>`;
+  $('#bPdfVia').onclick=()=>compartirPDF($('#informe'),`Viaticos_${(P.d||'').slice(0,7)}${P.t==='mes'?'':'_'+P.h}.pdf`);
+  $('#mInf').style.display='block';$('#mInf').scrollTop=0}
 
 /* ---------- PDF para compartir (menú Compartir del iPhone) ---------- */
 let _pdfLib=null;
