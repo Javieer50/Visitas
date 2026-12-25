@@ -3102,7 +3102,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='17.2';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='17.3';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -4462,7 +4462,10 @@ function editarProducto(i,seed){const p=i>=0?CATP[i]:{nom:'',cat:'',marca:'',ing
 
 /* ---------- Kits agrícolas: facturación, pagos, entregas y seguros ---------- */
 // Cada fila: {id,emp,lugar,kit,fecha,nom,ced,tel,valor,seguro,pago:'si'|'no'|'atc',ent,liq,obs}
-let FACT=[],FMETA={},kcVista='res',kcEmp='',kcLug='',kcKit='',kcEst='',kcQ='';
+let FACT=[],FMETA={},kcVista='res',kcEmp='',kcLug='',kcKit='',kcEst='',kcQ='',kcTec='';
+/* técnico MAG de cada kit: lo asignado, el de su jornada o el de la jornada donde aparece el productor */
+function tecDe(f){if(!f)return'';if(f.tec)return f.tec;if(f.src==='j')return(f.a&&f.a.tecMag)||'';const k=normNom(f.nomMag||f.nom);for(const a of acts){if(a.mod!=='kits'||!a.tecMag)continue;if((a.benef||[]).some(b=>normNom(b.nom)===k))return a.tecMag}return''}
+const tecsKits=T=>[...new Set(T.map(tecDe).filter(Boolean).map(x=>x.trim()))].sort((a,b)=>a.localeCompare(b,'es'));
 let PAGOS=[];const guardarPagos=()=>borrGuardar('kitsPagos',{lista:PAGOS});
 async function cargarFact(){const dp=await borrLeer('kitsPagos');PAGOS=dp&&Array.isArray(dp.lista)?dp.lista:[];const d=await borrLeer('kitsFact');FACT=d&&Array.isArray(d.filas)?d.filas:[];FMETA=d&&d.meta||{};
   let c=0;FACT.forEach(f=>{if(normNom(f.lugar)==='pablo sexto'){f.lugar='Macas';c++}});if(c)await guardarFact()}
@@ -4521,15 +4524,16 @@ function kcResumen(T){const s=sumar(T),C=custodia(T),E=empresas(T);
    ${kcBotones()}`;
   ligarKcBotones();if($('#kcLiqN'))$('#kcLiqN').onclick=()=>nuevoPagoSeg(null);
   $('#kcBox').querySelectorAll('[data-f]').forEach(r=>r.onclick=()=>{if(r.dataset.f==='pagos'){kcVista='seg';return pintarKitsCtl()}kcVista='lis';kcEmp='ECUAQUIMICA';kcEst=r.dataset.f==='mio'?'liq':r.dataset.f;pintarKitsCtl()})}
-function filtrar(T){const q=normNom(kcQ);return T.filter(f=>(!kcEmp||f.emp===kcEmp)&&(!kcLug||f.lugar===kcLug)&&(!kcKit||f.kit===kcKit)&&
+function filtrar(T){const q=normNom(kcQ);return T.filter(f=>(!kcEmp||f.emp===kcEmp)&&(!kcTec||(kcTec==='-'?!tecDe(f):normNom(tecDe(f))===normNom(kcTec)))&&(!kcLug||f.lugar===kcLug)&&(!kcKit||f.kit===kcKit)&&
   (!kcEst||(kcEst==='np'?f.pago==='no':kcEst==='atc'||kcEst==='suc'?f.pago===kcEst&&(!esEmpEcq(f.emp)||!f.liq||kcEst==='atc'):kcEst==='mi'?f.pago==='si':kcEst==='pe'?!f.ent:kcEst==='en'?f.ent:kcEst==='liq'?esEmpEcq(f.emp)&&f.pago==='si'&&!f.liq:true))&&
-  (!q||normNom([f.nom,f.nomMag,f.ced,f.tel,f.lugar,f.kit,f.parroquia,f.factura].join(' ')).includes(q)))}
+  (!q||normNom([f.nom,f.nomMag,f.ced,f.tel,f.lugar,f.kit,f.parroquia,f.factura,tecDe(f)].join(' ')).includes(q)))}
 function kcLista(T){const op=(arr,v,t)=>`<option value="">${t}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
   const base=T.filter(f=>!kcEmp||f.emp===kcEmp),F=filtrar(T).sort((a,b)=>(esEmpEcq(b.emp)-esEmpEcq(a.emp))||(a.emp||'').localeCompare(b.emp||'')||(a.lugar||'').localeCompare(b.lugar||'')||(a.kit||'').localeCompare(b.kit||'')||(a.fecha||'').localeCompare(b.fecha||'')||a.nom.localeCompare(b.nom));
   const s=sumar(F);let g0='',k0='';
   $('#kcBox').innerHTML=`<div class="buscador"><svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="kcQ" type="search" placeholder="Nombre, cédula o teléfono" value="${esc(kcQ)}"></div>
    <div class="kc-f"><select id="kcE" class="no-chip">${op(empresas(T),kcEmp,'Todas las empresas')}</select><select id="kcL" class="no-chip">${op([...new Set(base.map(f=>f.lugar).filter(Boolean))].sort(),kcLug,'Todos los lugares')}</select>
     <select id="kcK" class="no-chip">${op([...new Set(base.map(f=>f.kit).filter(Boolean))].sort(),kcKit,'Todos los kits')}</select>
+    <select id="kcT" class="no-chip"><option value="">Todos los técnicos MAG</option>${tecsKits(T).map(t=>`<option${t===kcTec?' selected':''}>${esc(t)}</option>`).join('')}<option value="-"${kcTec==='-'?' selected':''}>Sin técnico asignado</option></select>
     <select id="kcS" class="no-chip"><option value="">Todos</option>${[['np','No pagado'],['mi','Pagado a mí'],['atc','Pagado al ATC'],['suc','Pagado en sucursal'],['pe','Por entregar'],['en','Entregado'],['liq','Seguro por liquidar (ECQ)']].map(([v,t])=>`<option value="${v}"${v===kcEst?' selected':''}>${t}</option>`).join('')}</select></div>
    ${kcSelMode==='del'?'<div class="kc-delb">Toque los productores que quiere eliminar, o use <b>Seleccionar todos</b> (respeta los filtros de arriba).</div>':''}
    <p class="nota" style="margin:8px 2px 4px"><b>${s.n}</b> productor${s.n!==1?'es':''} · kits ${money(s.v)} · seguros ${money(s.s)} · ${s.np} sin pagar · ${s.pe} por entregar</p>
@@ -4538,20 +4542,20 @@ function kcLista(T){const op=(arr,v,t)=>`<option value="">${t}</option>`+arr.map
    ${F.map(f=>{let h='';const g=(f.emp||'')+' · '+(f.lugar||'Sin lugar');if(g!==g0){h+=`<h3 class="ag-t">${esc(g)}</h3>`;g0=g;k0=''}
      if((f.kit||'')!==k0&&f.kit){h+=`<p class="kc-kit">Kit ${esc(f.kit)}</p>`};k0=f.kit||'';const ecq=esEmpEcq(f.emp);
      const sl=kcSel.has(String(f.id));
-     return h+`<div class="kc-r${f.pago==='no'?' np':''}${kcSelMode?' sel':''}${sl?' on':''}" data-r="${esc(f.id)}">${kcSelMode?`<span class="kc-ck">${sl?'✓':''}</span>`:''}<div class="kc-n" data-id="${esc(f.id)}"><b>${esc(f.nom)}</b><small>${[f.ced?'C.I. '+f.ced:'',fmtF(f.fecha),f.valor?'Kit '+money(f.valor):'',f.seguro?'Seguro '+money(f.seguro):'',f.tel?'Tel. '+f.tel:'',f.src==='j'?'(de jornada)':''].filter(Boolean).map(esc).join(' · ')}</small></div>
+     return h+`<div class="kc-r${f.pago==='no'?' np':''}${kcSelMode?' sel':''}${sl?' on':''}" data-r="${esc(f.id)}">${kcSelMode?`<span class="kc-ck">${sl?'✓':''}</span>`:''}<div class="kc-n" data-id="${esc(f.id)}"><b>${esc(f.nom)}</b><small>${[f.ced?'C.I. '+f.ced:'',fmtF(f.fecha),f.valor?'Kit '+money(f.valor):'',f.seguro?'Seguro '+money(f.seguro):'',f.tel?'Tel. '+f.tel:'',tecDe(f)?'MAG: '+tecDe(f):'',f.src==='j'?'(de jornada)':''].filter(Boolean).map(esc).join(' · ')}</small></div>
       ${kcSelMode?`<div class="kc-est">${esc([PAGO[f.pago],f.ent?'Entregado':'Por entregar',ecq?(f.liq?'Seguro liquidado':'Seguro por liquidar'):''].filter(Boolean).join(' · '))}</div></div>`:`<div class="kc-b"><button type="button" data-id="${esc(f.id)}" data-c="pago" class="p-${f.pago}">${PAGO_C[f.pago]||'No pagado'}</button>
        <button type="button" data-id="${esc(f.id)}" data-c="ent" class="${f.ent?'on':''}">${f.ent?'✓ Entregado':'Por entregar'}</button>
        ${ecq?`<button type="button" data-id="${esc(f.id)}" data-c="liq" class="${f.liq?'on':''}">${f.liq?'✓ Seguro liquidado':'Seguro por liquidar'}</button>`:'<span class="kc-ag">Seguro queda en AGROLEON</span>'}</div></div>`}`}).join('')||'<div class="vacio" style="padding:30px 10px">Nadie coincide con el filtro.</div>'}
    ${kcSelMode?'':kcBotones()}
    ${kcSelMode==='del'?`<div class="kc-bar del"><b>${F.filter(f=>kcSel.has(String(f.id))).length} seleccionados</b><div><button type="button" data-m="del" class="rojo">🗑 Eliminar (${F.filter(f=>kcSel.has(String(f.id))).length})</button></div></div>`
-    :kcSelMode?`<div class="kc-bar"><b>${F.filter(f=>kcSel.has(String(f.id))).length} selec.</b><div><button type="button" data-m="pago">Pago</button><button type="button" data-m="ent">Entrega</button><button type="button" data-m="liq">Seguro</button><button type="button" data-m="del" class="rojo" aria-label="Eliminar">🗑</button></div></div>`:''}`;
+    :kcSelMode?`<div class="kc-bar"><b>${F.filter(f=>kcSel.has(String(f.id))).length} selec.</b><div><button type="button" data-m="pago">Pago</button><button type="button" data-m="ent">Entrega</button><button type="button" data-m="liq">Seguro</button><button type="button" data-m="tec">MAG</button><button type="button" data-m="del" class="rojo" aria-label="Eliminar">🗑</button></div></div>`:''}`;
   if(!kcSelMode)ligarKcBotones();const re=()=>{kcVista='lis';pintarKitsCtl()};
   $('#kcSelM').onclick=()=>{kcSelMode=!kcSelMode;kcSel.clear();const y=scrollY;re();scrollTo(0,y)};
   if($('#kcTodos'))$('#kcTodos').onclick=()=>{const all=F.every(f=>kcSel.has(String(f.id)));F.forEach(f=>all?kcSel.delete(String(f.id)):kcSel.add(String(f.id)));const y=scrollY;re();scrollTo(0,y)};
   if(kcSelMode){$('#kcBox').querySelectorAll('[data-r]').forEach(r=>r.onclick=()=>{const id=r.dataset.r;kcSel.has(id)?kcSel.delete(id):kcSel.add(id);const y=scrollY;re();scrollTo(0,y)});
     $('#kcBox').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>accionMasiva(b.dataset.m,F))}
   $('#kcQ').oninput=e=>{kcQ=e.target.value;clearTimeout(window._kq);window._kq=setTimeout(()=>{re();const i=$('#kcQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},350)};
-  $('#kcE').onchange=e=>{kcEmp=e.target.value;kcLug='';kcKit='';kcSel.clear();re()};$('#kcL').onchange=e=>{kcLug=e.target.value;kcSel.clear();re()};$('#kcK').onchange=e=>{kcKit=e.target.value;kcSel.clear();re()};$('#kcS').onchange=e=>{kcEst=e.target.value;kcSel.clear();re()};
+  $('#kcE').onchange=e=>{kcEmp=e.target.value;kcLug='';kcKit='';kcSel.clear();re()};$('#kcL').onchange=e=>{kcLug=e.target.value;kcSel.clear();re()};$('#kcK').onchange=e=>{kcKit=e.target.value;kcSel.clear();re()};$('#kcS').onchange=e=>{kcEst=e.target.value;kcSel.clear();re()};$('#kcT').onchange=e=>{kcTec=e.target.value;kcSel.clear();re()};
   const fila=id=>T.find(f=>String(f.id)===id);
   if(kcSelMode)return;
   $('#kcBox').querySelectorAll('.kc-n').forEach(n=>n.onclick=()=>editarFila(fila(n.dataset.id)));
@@ -4565,6 +4569,9 @@ function accionMasiva(m,T){const L=T.filter(f=>kcSel.has(String(f.id)));if(!L.le
     await guardarFilas(X.map(f=>({...f,[campo]:val})));toast(`${X.length} actualizado${X.length>1?'s':''} ✔${campo==='liq'&&X.length<L.length?' (FARMAGRO no aplica)':''}`);kcSel.clear();kcSelMode=false;pintarKitsCtl()};
   const n=L.length+' productor'+(L.length>1?'es':'');
   if(m==='del')return dialogo('¿Está seguro?',`Se eliminarán ${n} del control de kits${L.length<=3?': '+L.map(f=>f.nom).join(', '):''}. Si luego sube el Excel del ministerio, podrá elegir volver a cargarlos.`,[['Cancelar'],['Eliminar',async()=>{await eliminarFilas(L);toast(`${L.length} eliminado${L.length>1?'s':''} ✔`);kcSel.clear();kcSelMode=false;pintarKitsCtl()}]]);
+  if(m==='tec'){const X=L.filter(f=>f.src!=='j');if(!X.length)return toast('Los de jornada toman el técnico de su jornada');
+    dialogo('Técnico MAG · '+n,'Escriba el nombre del técnico del MAG para los seleccionados.',[['Cancelar'],['Guardar',async()=>{const v=(($('#dlgM input')||{}).value||'').trim();await guardarFilas(X.map(f=>({...f,tec:v})));toast(v?'Técnico asignado ✔':'Técnico quitado');kcSel.clear();kcSelMode=false;pintarKitsCtl()}]]);
+    setTimeout(()=>{const m=$('#dlgM');if(m&&!m.querySelector('input')){const i=document.createElement('input');i.setAttribute('list','tecMagL');i.placeholder='Ej.: Ivan Torres';i.style.cssText='display:block;width:100%;margin-top:12px';const d=document.createElement('datalist');d.id='tecMagL';d.innerHTML=[...new Set(['Ivan Torres','Kathy Medina',...tecsKits(todasFilas())])].map(x=>`<option value="${esc(x)}">`).join('');m.appendChild(i);m.appendChild(d);i.focus()}},50);return}
   if(m==='pago')dialogo('Pago · '+n,'¿Quién recibió el dinero?',[...Object.entries(PAGO).map(([v,t])=>[t,()=>hacer('pago',v)]),['Cancelar']]);
   if(m==='ent')dialogo('Entrega · '+n,'Marcar el kit como:',[['Entregado',()=>hacer('ent',true)],['Por entregar',()=>hacer('ent',false)],['Cancelar']]);
   if(m==='liq'){const E=L.filter(f=>esEmpEcq(f.emp)),Y=E.filter(f=>f.liq);if(!E.length)return toast('Ningún seleccionado es de ECUAQUIMICA');
@@ -4597,6 +4604,7 @@ function editarFila(f0){const T=todasFilas(),f=f0?{...f0}:{id:'f'+Date.now(),emp
     <div class="fila"><div><label for="fCed">Cédula</label><input id="fCed" inputmode="numeric" value="${esc(f.ced)}"></div><div><label for="fTel">Teléfono</label><input id="fTel" inputmode="tel" value="${esc(f.tel)}"></div></div>
     <div class="fila"><div><label for="fVal">Valor kit ($)</label><input id="fVal" inputmode="decimal" value="${esc(String(f.valor||'').replace('.',','))}"></div><div><label for="fSeg">Seguro ($)</label><input id="fSeg" inputmode="decimal" value="${esc(String(f.seguro||'').replace('.',','))}"></div></div>
     <label for="fFec">Fecha de facturación</label><input type="date" id="fFec" value="${esc(f.fecha)}">
+    <label for="fTec">Técnico MAG</label><input id="fTec" list="fTecL" value="${esc(f.tec||(jor?tecDe(f):''))}" placeholder="${esc(!f.tec&&tecDe(f)?tecDe(f)+' (de su jornada)':'Ej.: Ivan Torres')}"${jor?' disabled':''}>${dl('fTecL',['Ivan Torres','Kathy Medina',...tecsKits(T)])}
     <label>Pago</label><div class="cs" id="fPag">${Object.entries(PAGO).map(([v,t])=>`<button type="button" data-v="${v}" class="${v===f.pago?'on':''}">${t}</button>`).join('')}</div>
     <div class="mi-l" style="margin-top:10px"><label class="sw-l"><input type="checkbox" id="fEnt"${f.ent?' checked':''}><span class="sw"></span><span><b>Kit entregado</b></span></label>
      <input type="checkbox" id="fLiq"${f.liq?' checked':''} hidden></div>${esEmpEcq(f.emp)?`<p class="nota">${f.liq?'✓ Seguro pagado a ECUAQUIMICA'+(f.liqFecha?' el '+fmtF(f.liqFecha):''):'Seguro aún no pagado a ECUAQUIMICA. Regístrelo en <b>Seguros → Registrar pago</b>.'}</p>`:''}
@@ -4608,7 +4616,7 @@ function editarFila(f0){const T=todasFilas(),f=f0?{...f0}:{id:'f'+Date.now(),emp
   const cerrar=()=>{$('#mCult').style.display='none'};$('#fNo').onclick=cerrar;
   $('#fOk').onclick=async()=>{const nom=$('#fNom').value.trim().toUpperCase();if(!nom){$('#fNom').focus();return toast('Escriba el nombre del productor')}
     const n={...f,nom,lugar:$('#fLug').value.trim(),kit:$('#fKit').value.trim(),ced:$('#fCed').value.replace(/\D/g,''),tel:$('#fTel').value.trim(),valor:aNum($('#fVal').value)||0,seguro:aNum($('#fSeg').value)||0,
-      fecha:$('#fFec').value,ent:$('#fEnt').checked,liq:$('#fLiq').checked,obs:$('#fObs').value.trim()};n.valor=+n.valor||0;n.seguro=+n.seguro||0;
+      fecha:$('#fFec').value,ent:$('#fEnt').checked,liq:$('#fLiq').checked,obs:$('#fObs').value.trim()};if(!jor)n.tec=$('#fTec').value.trim();n.valor=+n.valor||0;n.seguro=+n.seguro||0;
     await guardarFila(n);cerrar();toast('Guardado ✔');pintarKitsCtl()};
   if($('#fDel'))$('#fDel').onclick=()=>dialogo('¿Eliminar de la facturación?',f.nom,[['Cancelar'],['Eliminar',async()=>{FACT=FACT.filter(x=>x.id!==f.id);await guardarFact();cerrar();pintarKitsCtl()}]]);
   $('#mCult').style.display='block';$('#mCult').scrollTop=0}
@@ -4738,7 +4746,7 @@ async function leerExcelMag(file){const u8=new Uint8Array(await file.arrayBuffer
     const ll=utmALatLon(v('COORD_X'),v('COORD_Y'),17);
     const o={tramite:tr,estado:v('ESTADO VENTA'),activa:normNom(v('ESTADO VENTA'))==='activo',fecha:v('VENTA').slice(0,10),emp,ced:v('CED. BENEFICIARIO').replace(/\D/g,''),nomMag:v('NOMBRE BENEFICIARIO').toUpperCase(),
       tel:v('BENEF. TELEFONO').replace(/[^\d+]/g,''),canton:v('PREDIO CANTON'),parroquia:v('PREDIO PARROQUIA'),recinto:v('RECINTO'),kit,kitCod:code,valor:numMag(v('TOTAL VENTA')),seguro:numMag(v('PAGO AGRICULTOR')),
-      factura:v('No. FACTURA'),enlace:v('ENLACE FACTURA'),firma:v('ESTADO FIRMA ELECTRONICA'),lat:ll?ll.lat:'',lon:ll?ll.lon:''};
+      tec:(()=>{const i=H.findIndex(x=>/T[EÉ]CNICO/i.test(x));return i<0?'':titulo(String(r[i]||'').trim().toLowerCase())})(),factura:v('No. FACTURA'),enlace:v('ENLACE FACTURA'),firma:v('ESTADO FIRMA ELECTRONICA'),lat:ll?ll.lat:'',lon:ll?ll.lon:''};
     vistos.set(tr,o)});
   vistos.forEach(o=>filas.push(o));return{filas,desde:per[1]||'',hasta:per[2]||'',total:filas.length}}
 const codKit=k=>(String(k||'').match(/(\d+)\s*$/)||[])[1]||'';
@@ -4764,9 +4772,9 @@ async function previaMag(file,incl,M0){let M=M0;if(!M){try{toast('Leyendo archiv
     <p class="nota">Lo que usted marcó (pagos, entregas, seguros, lugar y observaciones) no se cambia.</p>
     <div class="acciones noprint" style="margin-top:14px"><button type="button" class="btn" id="mgOk"${P.nuevos.length+P.cambios.length+P.retirar.length+P.iguales.length?'':' disabled'}>${P.nuevos.length||P.cambios.length||P.retirar.length?'Cargar al control de kits':'Actualizar datos del ministerio'}</button><button type="button" class="btn sec2" onclick="$('#mCult').style.display='none'">Cancelar</button></div></div>`;
   $('#mgOk').onclick=async()=>{let n=0;
-    const ext=o=>({tramite:o.tramite,factura:o.factura,enlace:o.enlace,firma:o.firma,canton:o.canton,parroquia:o.parroquia,recinto:o.recinto,nomMag:o.nomMag,...(o.lat?{lat:o.lat,lon:o.lon}:{})});
+    const ext=o=>({tramite:o.tramite,factura:o.factura,enlace:o.enlace,firma:o.firma,canton:o.canton,parroquia:o.parroquia,recinto:o.recinto,nomMag:o.nomMag,...(o.tec?{tec:o.tec}:{}),...(o.lat?{lat:o.lat,lon:o.lon}:{})});
     [...P.iguales,...P.cambios].forEach(({f,o})=>{const i=FACT.findIndex(x=>x.id===f.id);if(i<0)return;const x=FACT[i];
-      FACT[i]={...x,...ext(o),valor:o.valor,seguro:o.seguro,fecha:o.fecha,emp:o.emp,kit:codKit(x.kit)===o.kitCod?x.kit:o.kit,tel:x.tel||o.tel}});
+      FACT[i]={...x,...ext(o),tec:x.tec||o.tec||'',valor:o.valor,seguro:o.seguro,fecha:o.fecha,emp:o.emp,kit:codKit(x.kit)===o.kitCod?x.kit:o.kit,tel:x.tel||o.tel}});
     P.nuevos.forEach(o=>{FACT.push({id:'m'+o.tramite,emp:o.emp,lugar:lugarDeCanton(o.canton),kit:o.kit,fecha:o.fecha,nom:o.nomMag,ced:o.ced,tel:o.tel,valor:o.valor,seguro:o.seguro,pago:'no',ent:false,liq:false,obs:'',...ext(o)});n++});
     P.retirar.forEach(({f})=>{const i=FACT.findIndex(x=>x.id===f.id);if(i>=0)FACT[i]={...FACT[i],anul:true}});
     if(incl){const K=new Set();M.filas.filter(o=>o.activa).forEach(o=>{K.add('t'+o.tramite);K.add('c'+o.ced+'|'+o.kitCod)});FMETA.borrados=(FMETA.borrados||[]).filter(k=>!K.has(k))}
@@ -6035,16 +6043,19 @@ const PG={
   <button class="btn2 press" data-vreg="" style="margin-top:8px">Otro registro (llantas, reparación, matrícula…)</button>
   <div class="sec">Historial</div>
   <div class="card">${H.slice(0,30).map(a=>`<button class="row press" data-act="${a.id}"><span class="circ" style="background:rgba(148,163,184,.2);width:36px;height:36px">${ic('car','#CBD5E1',18)}</span><span class="f"><b>${esc(a.tipoV||'Vehículo')}</b><small>${fmtF(a.fecha)}${a.km?' · '+fk(kmNum(a.km))+' km':''}${a.lugar?' · '+esc(a.lugar):''}</small></span><b style="font-size:14px">${a.valor?'$'+esc(a.valor):''}</b></button>`).join('')||'<p class="note" style="padding:12px">Aún sin registros del vehículo</p>'}</div>`,after:e=>setTimeout(()=>e.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%'),300)}},
- kits:()=>{const T=todasFilas(),s=sumar(T),C=custodia(T);const E=T.filter(f=>esEmpEcq(f.emp)&&f.pago!=='no'),liq=E.filter(f=>f.liq).length;
+ kits:()=>{const T0=todasFilas(),TC=tecsKits(T0);if(kcTec&&kcTec!=='-'&&!TC.includes(kcTec))kcTec='';const T=T0.filter(f=>!kcTec||(kcTec==='-'?!tecDe(f):tecDe(f)===kcTec)),s=sumar(T),C=custodia(T);const E=T.filter(f=>esEmpEcq(f.emp)&&f.pago!=='no'),liq=E.filter(f=>f.liq).length;
   const pc=(a,b)=>b?Math.round(a/b*100):0;const PE=T.filter(f=>!f.ent).slice(0,8);
-  return{title:'Kits',back:'Atrás',sub:[...new Set(T.map(f=>f.emp).filter(Boolean))].join(' · ')||'ECUAQUIMICA · FARMAGRO',body:`
+  return{title:'Kits',back:'Atrás',sub:[...new Set(T0.map(f=>f.emp).filter(Boolean))].join(' · ')||'ECUAQUIMICA · FARMAGRO',body:`
+  ${T0.length?`<div style="font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin:0 4px 6px">Técnico MAG</div><div class="hs" id="chTec" style="margin-bottom:12px">${[['','Todos'],...TC.map(t=>[t,t]),['-','Sin técnico']].map(([k,t])=>`<button class="chip${k===kcTec?' on':''}" data-k="${esc(k)}">${esc(t)}${k?' · '+(k==='-'?T0.filter(f=>!tecDe(f)).length:T0.filter(f=>tecDe(f)===k).length):''}</button>`).join('')}</div>`:''}
   ${s.n?`<div class="glass" style="border-radius:26px;padding:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center">
    ${[['Pagados',pc(s.pag,s.n),'var(--mint)',s.pag+'/'+s.n],['Entregados',pc(s.ent,s.n),'var(--org)',s.ent+'/'+s.n],['Seguros liquidados',pc(liq,E.length),'#7DD3FC',liq+'/'+E.length]].map(([t,p,c,x])=>`<div><div style="position:relative;width:80px;height:80px;margin:0 auto"><svg viewBox="0 0 80 80" width="80" height="80"><circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="8"/><circle class="rg" cx="40" cy="40" r="32" fill="none" stroke="${c}" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 201" data-p="${p}" transform="rotate(-90 40 40)" style="transition:stroke-dasharray 1.1s var(--sp)"/></svg><b style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px">${p}%</b></div><small style="display:block;font-size:12px;color:var(--sub);margin-top:6px">${t}<br>${x}</small></div>`).join('')}</div>`
    :`<div class="card" style="padding:16px;color:var(--sub)">Aún no hay kits facturados. Sube el Excel del ministerio desde el control completo.</div>`}
   ${C.vm?`<div class="card" style="padding:14px 16px;margin-top:10px;background:rgba(253,186,116,.15);border-color:rgba(253,186,116,.4);display:flex;align-items:center;gap:12px"><span style="flex:1"><small style="color:var(--org);font-weight:700;font-size:12.5px">Seguros en tu custodia</small><b style="display:block;font-size:26px">${money(C.vm)}</b><small style="color:var(--sub);font-size:12px">${C.mio.length} productores · por entregar a ECUAQUIMICA</small></span><button class="pill press" data-old="kitsCtl" style="background:var(--org);color:#3D1600;font-weight:800">Liquidar</button></div>`:''}
   ${PE.length?`<div class="sec">Por entregar · ${s.pe}</div><div class="card">${PE.map(f=>`<div class="row"><span class="f"><b>${esc(f.nom||'')}</b><small>${esc([f.kit,sucC(f.lugar||f.suc),f.emp].filter(Boolean).join(' · '))}</small></span><span class="tag" style="background:rgba(255,255,255,.1);color:${f.pago!=='no'?'var(--mint)':'var(--amber)'}">${f.pago!=='no'?'Pagado':'Falta pagar'}</span></div>`).join('')}</div>`:''}
-  <button class="btn press" data-old="kitsCtl" style="margin-top:14px">Abrir control completo</button>`,
-  after:e=>setTimeout(()=>e.querySelectorAll('.rg').forEach(c=>c.setAttribute('stroke-dasharray',(c.dataset.p*2.01)+' 201')),300)}}
+  <button class="btn press" data-kcl="1" style="margin-top:14px">${kcTec?'Ver lista de este técnico':'Abrir control completo'}</button>`,
+  after:e=>{setTimeout(()=>e.querySelectorAll('.rg').forEach(c=>c.setAttribute('stroke-dasharray',(c.dataset.p*2.01)+' 201')),300);
+   e.querySelectorAll('#chTec [data-k]').forEach(b=>b.onclick=()=>{kcTec=b.dataset.k;tick();rep()});
+   e.querySelector('[data-kcl]').onclick=()=>{if(kcTec)kcVista='lis';clasica('kitsCtl')}}}}
 };
 
 /* ---------- v17.2 · secciones de Más con el diseño nuevo ---------- */
@@ -6055,7 +6066,7 @@ const kpis=L=>`<div class="grid3" style="margin-top:12px">${L.map(([n,t,c],i)=>`
 const kpiTxt=L=>`<div class="grid3" style="margin-top:12px">${L.map(([n,t],i)=>`<div class="kpi card ent" style="animation-delay:${i*50}ms"><b>${n}</b><span>${t}</span></div>`).join('')}</div>`;
 const vacio=t=>`<div class="card" style="padding:22px 16px;text-align:center;color:var(--sub);font-size:14.5px;line-height:1.5">${t}</div>`;
 const COLT=k=>({vis:'#3B7550',rem:'#0F766E'})[k]||(MODS[k]?MODS[k].c.split(',')[0]:'#555');
-function rep(){const st=q('#stack'),e=st.lastElementChild,top=stack[stack.length-1];if(!e||!top)return setTab(tab,false);const[fn,a]=top;const sc=e.querySelector('.scroll').scrollTop;let o;try{o=fn(...a)}catch(x){return}const n=pageEl(o);st.replaceChild(n,e);n.querySelector('.scroll').scrollTop=sc;o.after&&o.after(n)}
+function rep(){const st=q('#stack'),e=st.lastElementChild,top=stack[stack.length-1];if(!e||!top)return setTab(tab,false);const[fn,a]=top;const sc=e.querySelector('.scroll').scrollTop;let o;try{o=fn(...a)}catch(x){return}if(o.back&&e._o&&e._o.back)o.back=e._o.back;const n=pageEl(o);st.replaceChild(n,e);n.querySelector('.scroll').scrollTop=sc;o.after&&o.after(n)}
 async function editarAct(a){if(!a)return;ocultar();await abrirMod(a.mod);nuevoMod(a);$('#borrM').hidden=true;verVista('form');scrollTo(0,0)}
 function ligar(e,sel,fn){e.querySelectorAll(sel+' [data-k]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();fn(b.dataset.k);tick();rep()})}
 Object.assign(PG,{
