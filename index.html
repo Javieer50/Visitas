@@ -3123,7 +3123,7 @@ async function importarGE(){const sucD=$('#impSuc').value,culD=$('#impCul').valu
   dialogo('Importación lista',`${nuevos} productor${nuevos!==1?'es':''} nuevo${nuevos!==1?'s':''}${act?` y ${act} ya registrado${act!==1?'s':''} actualizado${act!==1?'s':''}`:''}. Cuando los visite, sus datos se cargarán solos.`,[['Entendido']])}
 $('#mImp').onclick=e=>{if(e.target.id==='mImp')e.target.style.display='none'};
 
-const VERSION='17.14';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
+const VERSION='17.15';document.querySelectorAll('.vers').forEach(x=>x.textContent=VERSION);
 /* ---------- Mi perfil ---------- */
 const PERFIL_DEF={sucs10:1,nombre:'Javier Enrique Rivas Cañar',titulo:'Ing.',profesion:'Ingeniero Agrónomo',cargo:'Promotor de Mostrador',empresa:'ECUAQUIMICA',cliente:'AGROLEON',
   telefono:'0959014370',correo:'jrivas@ecuaquimica.com.ec',base:'Sucúa (Matriz)',sucursales:['Sucúa (Matriz)','Tena','Puyo','Macas','Santa Ana (Macas)','Logroño','Méndez','Limón Indanza','Gualaquiza','Yantzaza'],foto:'',meta:''};
@@ -3890,11 +3890,19 @@ async function compartirPDF(hoja,nombre){toast('Preparando PDF…');
   const w=document.createElement('div');w.className='pdfx';const c=hoja.cloneNode(true);c.removeAttribute('id');w.appendChild(c);document.body.appendChild(w);
   const cc=c.querySelector('[contenteditable]');if(cc)cc.removeAttribute('contenteditable');
   let file;try{await new Promise(r=>setTimeout(r,60));
-    const esc2=2,cv=await html2canvas(c,{scale:esc2,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:760});
+    const esc2=2;let med=null;
+    /* se mide en la misma copia que dibuja html2canvas, así los cortes coinciden con la imagen */
+    const medir=(root)=>{const t0=root.getBoundingClientRect().top,caja=e=>{const r=e.getBoundingClientRect();return[Math.round((r.top-t0)*esc2),Math.round((r.bottom-t0)*esc2)]};
+      return{fij:[...root.querySelectorAll('figure,tr,.kpi,.firma,p,li,h4,h5,.act,.ib-r,.fotos img')].map(caja),todo:[...root.querySelectorAll('h4,h5,tr,.act,.dia,.kpi,.firma,p,li,.fotos img,.concl,figure,.ib-r')].map(caja)}};
+    const cv=await html2canvas(c,{scale:esc2,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:760,onclone:(d,el)=>{try{med=medir(el||d.body)}catch(e){}}});
     const W=cv.width,pagH=Math.floor(W*297/210),top0=c.getBoundingClientRect().top;
-    const cortes=[...c.querySelectorAll('h4,h5,tr,.act,.dia,.kpi,.firma,p,.fotos img,.concl,.evid figure')].map(e=>Math.round((e.getBoundingClientRect().top-top0)*esc2)).filter(y=>y>0).sort((a,b)=>a-b);
+    /* cortes de página: nunca dentro de una foto con su texto, una fila o un bloque */
+    if(!med)med=medir(c);
+    const fijos=med.fij.filter(([t,b])=>b>t&&b-t<pagH*0.6);
+    const dentro=y=>fijos.some(([t,b])=>y>t-4&&y<b+4);
+    const cortes=[...new Set(med.todo.flatMap(([t,b])=>[t-8,b+10]))].filter(y=>y>0&&!dentro(y)).sort((a,b)=>a-b);
     const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'});let y=0,n=0;
-    while(y<cv.height-4){let fin=Math.min(y+pagH,cv.height);if(fin<cv.height){const ok=cortes.filter(z=>z>y+pagH*0.5&&z<=fin);if(ok.length)fin=ok[ok.length-1]}
+    while(y<cv.height-4){let fin=Math.min(y+pagH,cv.height);if(fin<cv.height){let ok=cortes.filter(z=>z>y+pagH*0.5&&z<=fin);if(!ok.length)ok=cortes.filter(z=>z>y+pagH*0.2&&z<=fin);if(ok.length)fin=ok[ok.length-1]}
       const h=fin-y,pc=document.createElement('canvas');pc.width=W;pc.height=h;const g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,h);g.drawImage(cv,0,y,W,h,0,0,W,h);
       if(n++)pdf.addPage();pdf.addImage(pc.toDataURL('image/jpeg',0.9),'JPEG',0,0,210,h*210/W);y=fin}
     file=new File([pdf.output('blob')],nombre,{type:'application/pdf'})}
